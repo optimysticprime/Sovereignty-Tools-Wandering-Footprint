@@ -241,9 +241,9 @@
     .geo-bloom{opacity:.9}
   }
 
-  /* Four-step structure: jump links, numbered step heads, collapsed
+  /* Five-step structure: jump links, numbered step heads, collapsed
      advanced sections, and the optional master-key sub-block. */
-  .jump-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+  .jump-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 4px}
   .jump-nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;
     border:1.5px solid var(--accent);border-radius:12px;background:var(--accent-soft);color:var(--ink);
     font-weight:800;text-decoration:none;padding:8px 4px;font-size:.98rem}
@@ -271,9 +271,14 @@
   .next-step a{display:inline-flex;align-items:center;min-height:52px;margin-top:10px;padding:10px 18px;
     border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none}
   .form-title{margin:24px 0 6px;font-size:1.08rem}
+  .signer-row{display:grid;grid-template-columns:1fr 76px 52px;gap:8px;margin-top:10px}
+  .signer-row input.addr-input{font-size:.92rem;min-width:0}
+  .signer-row .signer-weight{text-align:center;padding:10px 6px}
+  .signer-row .signer-remove{min-height:54px;padding:10px 4px}
   @media (max-width:560px){
     .jump-nav{gap:6px}
-    .jump-nav a{font-size:.92rem;padding:8px 2px}
+    .jump-nav a{font-size:.86rem;padding:8px 2px}
+    .signer-row{grid-template-columns:1fr 64px 48px;gap:6px}
     details.adv-section>summary{padding:16px 14px}
     .adv-body{padding:0 14px 16px}
   }
@@ -292,13 +297,14 @@
     </svg></span>
     <h1>Make a vanity XRPL address — then change its lock</h1>
   </div>
-  <p class="lede">Four steps, in order. <strong>1</strong> Make an address with your word in it. <strong>2</strong> Rekey it right away, so the seed that appeared on a screen is not the only lock. Steps <strong>3</strong> and <strong>4</strong> are advanced extras most people never need — they stay folded away until you open them. Nothing is sent anywhere and nothing is stored: save this page as one file, switch on airplane mode, and open the saved file to search or sign.</p>
+  <p class="lede">Five steps, in order. <strong>1</strong> Make an address with your word in it. <strong>2</strong> Rekey it right away, so the seed that appeared on a screen is not the only lock. Steps <strong>3</strong>, <strong>4</strong> and <strong>5</strong> are advanced extras most people never need — minting wallet, close &amp; merge, and a multisig treasury — and they stay folded away until you open them. Nothing is sent anywhere and nothing is stored: save this page as one file, switch on airplane mode, and open the saved file to search or sign.</p>
 
   <nav class="jump-nav" aria-label="Jump to a step">
     <a href="#step-1">1 · Make</a>
     <a href="#step-2">2 · Rekey</a>
     <a href="#step-3">3 · Minter</a>
     <a href="#step-4">4 · Merge</a>
+    <a href="#step-5">5 · Multisig</a>
   </nav>
 
   <section class="card" aria-labelledby="ready-h">
@@ -990,9 +996,295 @@
     </div>
   </details>
 
+  <details class="card adv-section step" id="step-5">
+    <summary>
+      <span class="step-num" aria-hidden="true">5</span>
+      <h2 id="step-5-h">Advanced: multisig treasury
+        <span class="adv-sub">Several assigned wallets, a quorum of votes, no single key in control. Tap to open.</span>
+      </h2>
+    </summary>
+    <div class="adv-body">
+      <p><strong>Multisig means no one key controls the account.</strong> You give the account a <strong>signer list</strong>: assigned wallets, each with a <strong>weight</strong> (its number of votes). The <strong>quorum</strong> is how many votes a transaction needs before the ledger accepts it — for example 3 assigned wallets of weight 1 each, quorum 2: any 2 of the 3 must sign. Once that is proven working, you disable the master key (step 2, optional block), and from then on <strong>no single key — including the original seed — can move anything alone</strong>.</p>
+      <p>If one assigned wallet is compromised or lost, the others use their quorum to <strong>replace that signer</strong> with a fresh wallet. The account, its address, its collection and its royalties never move. That is also how a treasury should work: a transaction is prepared unsigned, sent to the assigned wallets, each one signs it, the signatures are combined, and once quorum is met anyone can submit it. Nobody — including you — can spend treasury funds alone. That is governance enforced by the ledger, not by trust.</p>
+      <div class="warn-box">
+        <p style="margin:0 0 10px"><strong>Read this before setting up multisig:</strong></p>
+        <ul class="plain">
+          <li><strong>Losing quorum locks the account forever.</strong> In a 2-of-3 list, losing any two signer seeds (with the master disabled) means nobody can ever sign again. There is no recovery and no support desk.</li>
+          <li><strong>Signer seeds go on paper, in separate locations</strong> — and for a treasury, ideally with separate people. One house fire or one theft must not take quorum with it.</li>
+          <li><strong>The signer list costs a 0.2 XRP owner reserve</strong> while it exists, on top of the 1 XRP base reserve. Fund the account for both, plus fees.</li>
+          <li><strong>Multisig transactions cost a higher fee</strong> — roughly (number of signers + 1) × the base fee. Part B below works this out for you.</li>
+          <li><strong>Test on a throwaway account first</strong>, including the replace-a-signer drill, before any real treasury or issuer uses this. Practise the whole flow where a mistake costs nothing.</li>
+        </ul>
+      </div>
+
+      <div class="checklist-box">
+        <h3>Order of operations — do not skip ahead</h3>
+        <ol>
+          <li><strong>Fund the account</strong> (base reserve + 0.2 XRP signer-list reserve + a buffer). Make each assigned signer wallet offline and write every seed on paper, labelled, in separate locations.</li>
+          <li><strong>Set the signer list</strong> in part A below, signed by the master seed. Verify on an explorer that the account shows your signer list and quorum.</li>
+          <li><strong>TEST a real multisig transaction</strong> in part B — a tiny payment signed by quorum and combined here — and confirm it validates. This proves the assigned wallets really can act together.</li>
+          <li><strong>Only then disable the master key</strong>, in step 2’s optional block. Never disable it before the test in step 3 passes.</li>
+          <li><strong>Replacing a compromised signer:</strong> prepare a new signer-list transaction in part A (fresh wallet in place of the compromised one), copy it as unsigned JSON into part B, have quorum sign it, combine, submit. The compromised wallet is voted out by the others.</li>
+          <li><strong>Emergency:</strong> if a signer seed may have leaked, replace that signer first and ask questions later. One leaked signer cannot act alone — that is the protection — but it must not stay on the list.</li>
+        </ol>
+      </div>
+
+      <h3 class="form-title">Part A — set or replace the signer list</h3>
+      <p class="small">Signed by the master seed (the only seed typed in part A), or by the current regular key if the master is already disabled. Only the assigned wallets’ <strong>addresses</strong> go in the list — never their seeds. If the master is disabled and there is no regular key, a signer-list change must itself be multi-signed: fill this in, copy it as unsigned JSON, and use part B.</p>
+
+    <label class="field" for="ms-action">What do you want to do?</label>
+    <select id="ms-action" class="js-action" data-default="set-signer-list">
+      <option value="set-signer-list" selected>Set or replace the signer list</option>
+      <option value="remove-signer-list">Remove the signer list entirely</option>
+    </select>
+    <p class="small js-action-help" id="ms-action-help" style="margin-top:8px"></p>
+
+    <label class="field" for="ms-account">Treasury account address — the account getting the signer list (starts with r)</label>
+    <input type="text" class="addr-input js-clear" id="ms-account" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p class="small" style="margin-top:8px">The account itself — already funded, with its Sequence fetched in the online check. It cannot be one of its own signers.</p>
+
+    <label class="field" for="ms-signer-role">Signing with</label>
+    <select id="ms-signer-role" class="js-signer-role">
+      <option value="master" selected>The master seed (kept offline on paper)</option>
+      <option value="regular">The current regular-key seed (master already disabled)</option>
+    </select>
+
+    <label class="field" for="ms-session-seed">Signing seed made or pinned this session (optional shortcut)</label>
+    <select id="ms-session-seed" class="js-session-seed">
+      <option value="">— or type the signing seed from paper below —</option>
+    </select>
+    <p class="small" style="margin-top:8px">Picking one fills in the signing seed below for you. Only pick the seed that belongs to the treasury account above — never an assigned signer’s seed.</p>
+
+    <label class="field js-seed-label" for="ms-seed" id="ms-seed-label">Master seed — signs this change; the ONLY seed typed in part A; keep it on paper</label>
+    <input type="password" class="js-seed" id="ms-seed" placeholder="sEd…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div class="btn-row">
+      <button type="button" class="js-toggle-seed" id="ms-toggle-seed">Show seed while I check it</button>
+    </div>
+    <p class="small" style="margin-top:8px">Typed here only to sign, held only in memory, never stored or sent. The page checks it produces the account above and refuses to sign if it does not match.</p>
+
+    <div id="ms-second-wrap" class="js-second-wrap hidden" data-default-needs-second="0">
+      <label class="field js-second-label" for="ms-second" id="ms-second-label">New wallet address (not needed for this action)</label>
+      <input type="text" class="addr-input js-clear" id="ms-second" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="small js-second-help" id="ms-second-help" style="margin-top:8px">Address only — its seed does not go on this page.</p>
+    </div>
+
+    <div id="ms-tag-wrap" class="js-tag-wrap hidden">
+      <label class="field" for="ms-tag">Destination tag (optional)</label>
+      <input type="number" class="js-clear" id="ms-tag" min="0" step="1" inputmode="numeric" placeholder="Only if the receiving account asks for one">
+      <p class="small" style="margin-top:8px">Leave this empty unless the destination is an exchange or service that told you a destination tag.</p>
+    </div>
+
+    <div id="ms-signer-wrap">
+      <label class="field" for="ms-quorum">Quorum — votes needed to act (for example 2 in a 2-of-3 list)</label>
+      <input type="number" class="js-clear" id="ms-quorum" min="1" step="1" inputmode="numeric" placeholder="2">
+      <label class="field">Assigned signer wallets — address and weight (votes) each</label>
+      <p class="small" style="margin-top:0">Addresses only — their seeds stay on paper with their holders. Weight 1 each and quorum 2, with three wallets, is the usual starting point. Up to 32 signers.</p>
+      <div id="ms-entries"></div>
+      <div class="btn-row">
+        <button type="button" id="ms-add-signer">Add another signer wallet</button>
+      </div>
+      <p class="small" id="ms-total-weight" style="margin-top:10px" aria-live="polite"></p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label class="field" for="ms-sequence">Sequence — copy from the online check</label>
+        <input type="number" class="js-clear" id="ms-sequence" min="0" step="1" inputmode="numeric" placeholder="e.g. 12345678">
+      </div>
+      <div>
+        <label class="field" for="ms-fee">Fee (drops)</label>
+        <input type="number" class="js-fee" id="ms-fee" value="12" data-default="12" min="1" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. Fee: the base fee is 10 drops; 12 gives a little headroom. Setting the list also locks a 0.2 XRP owner reserve while the list exists.</p>
+
+    <label class="field" for="ms-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <input type="number" class="js-clear" id="ms-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
+    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). The signed blob expires after that ledger, so submit it promptly. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <label class="check-row js-confirm-wrap hidden" id="ms-no-lll-wrap" for="ms-no-lll">
+      <input type="checkbox" class="js-confirm" id="ms-no-lll">
+      <span>I understand this signed blob will never expire
+        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="ms-fee-confirm-wrap" for="ms-fee-confirm">
+      <input type="checkbox" class="js-confirm" id="ms-fee-confirm">
+      <span class="js-fee-confirm-text" id="ms-fee-confirm-text">I understand this fee is unusually large</span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="ms-disable-wrap" for="ms-disable-confirm">
+      <input type="checkbox" class="js-confirm" id="ms-disable-confirm">
+      <span>The regular key is set, tested, and backed up on paper
+        <span class="small">I understand that once the master is disabled it cannot be undone without the regular key or a signer quorum.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="ms-delete-wrap" for="ms-delete-confirm">
+      <input type="checkbox" class="js-confirm" id="ms-delete-confirm">
+      <span>I understand closing this account is permanent
+        <span class="small">Eligibility was checked online first.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="ms-remove-wrap" for="ms-remove-confirm">
+      <input type="checkbox" class="js-confirm" id="ms-remove-confirm">
+      <span>Remove the signer list — another way to sign still exists
+        <span class="small">I understand that after removal, only the master key (or regular key) can sign. If the master is disabled and there is no regular key, removing the list would lock this account forever.</span>
+      </span>
+    </label>
+
+    <p class="small" style="margin-top:16px"><strong>Transaction preview</strong> — exactly the fields that will be signed, in plain JSON. The binary blob orders fields canonically and adds the signing public key and signature; after signing, this preview shows those too.</p>
+    <pre class="json-preview js-preview" id="ms-preview" aria-live="polite"></pre>
+    <div class="js-warnings" id="ms-warnings"></div>
+
+    <div class="btn-row">
+      <button type="button" class="primary js-sign-btn" id="ms-sign" disabled>Sign offline — signer list</button>
+      <button type="button" class="danger" id="ms-wipe">Wipe secrets in part A</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" id="ms-copy-json">Copy this as unsigned JSON for multi-signing in part B</button>
+    </div>
+    <p class="small" style="margin-top:8px">Use the unsigned-JSON copy when the master is already disabled: quorum signs the signer-list change in part B instead. The unsigned JSON is not secret — send it to the assigned wallets.</p>
+    <p class="feedback js-feedback" id="ms-feedback" aria-live="polite"></p>
+
+    <div id="ms-blob-wrap" class="js-blob-wrap hidden">
+      <label class="field" for="ms-blob">Signed blob — safe to paste online; not secret</label>
+      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="ms-blob" readonly spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button type="button" id="ms-copy-blob">Copy signed blob</button>
+      </div>
+      <div class="good-box">
+        <strong>After submitting,</strong> wait until the transaction is validated, then check the account on an explorer to confirm the signer list and quorum are really there. Then TEST a multisig transaction in part B before disabling the master key. Never enter any seed into Guardian or any website.
+      </div>
+    </div>
+
+      <h3 class="form-title">Part B — multi-sign a transaction</h3>
+      <p class="small">The treasury flow, in three moves: <strong>prepare</strong> one unsigned transaction and send the same JSON to every assigned wallet; <strong>each signer signs it offline</strong> with their own seed and sends back a small contribution (not secret); <strong>combine</strong> the contributions here and submit the final blob once quorum is met. Every signer must sign the <em>identical</em> transaction — if anyone edits it, their signature will not match and this page will say so.</p>
+
+      <label class="field" for="msign-mode">Prepare the unsigned transaction</label>
+      <select id="msign-mode">
+        <option value="build-payment" selected>Build a simple XRP payment</option>
+        <option value="paste-json">Paste unsigned transaction JSON</option>
+      </select>
+
+      <div id="mp-build-wrap">
+        <label class="field" for="mp-account">Treasury account address — the multisig account paying (starts with r)</label>
+        <input type="text" class="addr-input js-clear" id="mp-account" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label class="field" for="mp-destination">Destination address — who receives the XRP (starts with r, address only)</label>
+        <input type="text" class="addr-input js-clear" id="mp-destination" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <div class="two-col">
+          <div>
+            <label class="field" for="mp-amount">Amount (XRP)</label>
+            <input type="text" class="addr-input js-clear" id="mp-amount" placeholder="e.g. 25 or 0.5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="decimal">
+          </div>
+          <div>
+            <label class="field" for="mp-tag">Destination tag (optional)</label>
+            <input type="number" class="js-clear" id="mp-tag" min="0" step="1" inputmode="numeric" placeholder="Only if asked for one">
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <label class="field" for="mp-sequence">Sequence — copy from the online check</label>
+            <input type="number" class="js-clear" id="mp-sequence" min="0" step="1" inputmode="numeric" placeholder="e.g. 12345678">
+          </div>
+          <div>
+            <label class="field" for="mp-fee">Fee (drops)</label>
+            <input type="number" class="js-fee" id="mp-fee" value="36" data-default="36" min="1" step="1" inputmode="numeric">
+          </div>
+        </div>
+        <label class="field" for="mp-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+        <input type="number" class="js-clear" id="mp-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
+        <p class="small" style="margin-top:8px">Fetch the treasury account’s Sequence and the LastLedgerSequence online first, then work offline. Give signers enough time: the transaction expires after LastLedgerSequence, so for a treasury vote consider a later expiry than usual — and fetch fresh numbers and start again if it passes.</p>
+      </div>
+
+      <div id="mp-paste-wrap" class="hidden">
+        <label class="field" for="mp-json">Unsigned transaction JSON — paste exactly what every signer will sign</label>
+        <textarea class="blob-output mono js-clear" id="mp-json" spellcheck="false" placeholder="{&quot;TransactionType&quot;:&quot;Payment&quot;,&quot;Account&quot;:&quot;r…&quot;,&quot;Destination&quot;:&quot;r…&quot;,&quot;Amount&quot;:&quot;1000000&quot;,&quot;Sequence&quot;:43,&quot;Fee&quot;:&quot;36&quot;,&quot;SigningPubKey&quot;:&quot;&quot;}"></textarea>
+        <p class="small" style="margin-top:8px">Supported here: Payment (XRP amount in drops), SignerListSet, SetRegularKey, AccountSet and AccountDelete, with their usual fields. Anything this page does not understand is refused by name rather than silently dropped — a dropped field would change what you are signing. <span class="mono">SigningPubKey</span> must be empty: that is what marks a transaction for multi-signing.</p>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label class="field" for="mp-expected-signers">Signers who will sign</label>
+          <input type="number" class="js-clear" id="mp-expected-signers" min="1" max="32" step="1" inputmode="numeric" placeholder="2">
+        </div>
+        <div>
+          <label class="field" for="mp-base-fee">Base fee (drops)</label>
+          <input type="number" class="js-clear" id="mp-base-fee" min="1" step="1" inputmode="numeric" placeholder="12">
+        </div>
+      </div>
+      <p class="small" id="mp-fee-help" style="margin-top:8px" aria-live="polite"></p>
+      <div class="btn-row">
+        <button type="button" id="mp-use-fee">Use the suggested multisig fee</button>
+        <button type="button" id="mp-copy-json">Copy unsigned JSON to send to signers</button>
+      </div>
+
+      <p class="small" style="margin-top:16px"><strong>Unsigned transaction preview</strong> — this exact transaction is what each signer signs. Read every field before signing: account, destination, amount, fee, expiry.</p>
+      <pre class="json-preview js-preview" id="mp-preview" aria-live="polite"></pre>
+      <div class="js-warnings" id="mp-warnings"></div>
+      <p class="feedback js-feedback" id="mp-feedback" aria-live="polite"></p>
+
+      <h3 class="form-title">Sign as one assigned wallet — airplane mode on</h3>
+      <p class="small">Each signer does this on their own device, offline, with <strong>their own seed — the only seed typed here</strong>. The contribution it produces is not secret and can be sent back to whoever is combining. Never send your seed to the combiner, or to anyone.</p>
+      <label class="field" for="ms2-seed">Your signer seed — signs this transaction; the ONLY seed typed here; keep it on paper</label>
+      <input type="password" class="js-seed" id="ms2-seed" placeholder="sEd…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="btn-row">
+        <button type="button" class="js-toggle-seed" id="ms2-toggle-seed">Show seed while I check it</button>
+      </div>
+      <p class="small" style="margin-top:8px">Typed here only to sign, held only in memory, never stored or sent. The page shows which signer address it produces, and refuses if that address is the treasury account itself.</p>
+      <div class="btn-row">
+        <button type="button" class="primary js-sign-btn" id="ms2-sign" disabled>Sign offline as this signer</button>
+      </div>
+      <p class="feedback js-feedback" id="ms2-feedback" aria-live="polite"></p>
+      <div id="ms2-contribution-wrap" class="js-blob-wrap hidden">
+        <label class="field" for="ms2-contribution">Your signer contribution — safe to send to the combiner; not secret</label>
+        <textarea class="blob-output mono js-blob" aria-label="Signer contribution — safe to send to the combiner; not secret" id="ms2-contribution" readonly spellcheck="false"></textarea>
+        <div class="btn-row">
+          <button type="button" id="ms2-copy-contribution">Copy my contribution</button>
+          <button type="button" id="ms2-add-to-combine">Add it to the combine box below</button>
+        </div>
+      </div>
+
+      <h3 class="form-title">Combine contributions and finish</h3>
+      <p class="small">Paste every signer’s contribution — a JSON list, one contribution, or one per line. This page checks each Ed25519 signature really matches the unsigned transaction above, sorts the signers the way the ledger requires, and assembles the final blob. Anyone can combine and submit; combining needs no seed.</p>
+      <label class="field" for="mc-contributions">Signer contributions</label>
+      <textarea class="blob-output mono js-clear" id="mc-contributions" spellcheck="false" placeholder="{&quot;Account&quot;:&quot;r…&quot;,&quot;SigningPubKey&quot;:&quot;ED…&quot;,&quot;TxnSignature&quot;:&quot;…&quot;}"></textarea>
+      <div class="two-col">
+        <div>
+          <label class="field" for="mc-quorum">Quorum — votes needed</label>
+          <input type="number" class="js-clear" id="mc-quorum" min="1" step="1" inputmode="numeric" placeholder="2">
+        </div>
+        <div>
+          <label class="field" for="mc-weights">Signer weights (optional)</label>
+          <textarea class="mono js-clear" id="mc-weights" rows="2" spellcheck="false" placeholder="One per line: r… 1 — leave empty if every signer weighs 1"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary js-sign-btn" id="mc-combine" disabled>Combine into the final signed blob</button>
+      </div>
+      <p class="feedback js-feedback" id="mc-feedback" aria-live="polite"></p>
+      <div class="js-warnings" id="mc-warnings"></div>
+      <pre class="json-preview js-preview" id="mc-preview" aria-live="polite"></pre>
+      <div id="mc-blob-wrap" class="js-blob-wrap hidden">
+        <label class="field" for="mc-blob">Final multisigned blob — safe to paste online; not secret</label>
+        <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit — promptly, before it expires. Anyone holding the blob can submit it, and it can only do this one action.</strong></p>
+        <textarea class="blob-output mono js-blob" aria-label="Final multisigned blob — safe to paste online; not secret" id="mc-blob" readonly spellcheck="false"></textarea>
+        <div class="btn-row">
+          <button type="button" id="mc-copy-blob">Copy final blob</button>
+        </div>
+        <div class="good-box">
+          <strong>After submitting,</strong> wait until the transaction is validated, then verify on an explorer that it did exactly what the preview showed. Never enter any seed into Guardian or any website.
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:22px">
+        <button type="button" class="danger" id="step5-wipe">Wipe secrets in step 5 (parts A and B)</button>
+      </div>
+      <p class="feedback" id="step5-wipe-feedback" aria-live="polite"></p>
+    </div>
+  </details>
+
   <section class="card" aria-labelledby="finish-h">
     <h2 id="finish-h">Finish: wipe everything</h2>
-    <p>When every seed you need is written on paper and checked, wipe this page. Wiping clears matches and pins from step 1, generated wallets and signing seeds from steps 2–4, and every signed blob — all sections at once. Anything not on paper is gone forever.</p>
+    <p>When every seed you need is written on paper and checked, wipe this page. Wiping clears matches and pins from step 1, generated wallets and signing seeds from steps 2–5, signer contributions, and every signed blob — all sections at once. Anything not on paper is gone forever.</p>
     <button type="button" class="danger big" id="wipe-btn-bottom" disabled>Wipe everything, all sections</button>
     <p class="feedback" id="wipe-bottom-feedback" aria-live="polite"></p>
   </section>
@@ -1697,9 +1989,19 @@ var TX_FIELD_DEFS = {
   Account: [8, 1, true],
   Destination: [8, 3, true],
   RegularKey: [8, 8, true],
-  NFTokenMinter: [8, 9, true]
+  NFTokenMinter: [8, 9, true],
+  SignerWeight: [1, 3, false],
+  NetworkID: [2, 1, false],
+  SourceTag: [2, 3, false],
+  TicketSequence: [2, 41, false],
+  SignerQuorum: [2, 35, false],
+  Amount: [6, 1, false],
+  InvoiceID: [5, 17, false],
+  Signers: [15, 3, false],
+  SignerEntries: [15, 4, false]
 };
-var TX_TYPE_VALUES = { AccountSet: 3, SetRegularKey: 5, AccountDelete: 21 };
+var TX_TYPE_VALUES = { Payment: 0, AccountSet: 3, SetRegularKey: 5,
+  SignerListSet: 12, AccountDelete: 21 };
 function accountIdFromAddress(address) {
   if (typeof address !== 'string') return null;
   var payload = base58CheckDecode(address.trim());
@@ -1790,8 +2092,29 @@ function txFieldsFromJson(tx, signingPubKeyBytes, signatureBytes) {
     txField('SigningPubKey', signingPubKeyBytes),
     txField('Account', accountIdFromAddress(tx.Account))
   ];
+  if (tx.Flags !== undefined && tx.Flags !== null) {
+    fields.push(txField('Flags', uintBytes(tx.Flags, 4)));
+  }
+  if (tx.SourceTag !== undefined && tx.SourceTag !== null) {
+    fields.push(txField('SourceTag', uintBytes(tx.SourceTag, 4)));
+  }
+  if (tx.NetworkID !== undefined && tx.NetworkID !== null) {
+    fields.push(txField('NetworkID', uintBytes(tx.NetworkID, 4)));
+  }
+  if (tx.TicketSequence !== undefined && tx.TicketSequence !== null) {
+    fields.push(txField('TicketSequence', uintBytes(tx.TicketSequence, 4)));
+  }
+  if (tx.SignerQuorum !== undefined && tx.SignerQuorum !== null) {
+    fields.push(txField('SignerQuorum', uintBytes(tx.SignerQuorum, 4)));
+  }
   if (tx.LastLedgerSequence !== undefined && tx.LastLedgerSequence !== null) {
     fields.push(txField('LastLedgerSequence', uintBytes(tx.LastLedgerSequence, 4)));
+  }
+  if (tx.Amount !== undefined && tx.Amount !== null) {
+    fields.push(txField('Amount', xrpAmountBytes(tx.Amount)));
+  }
+  if (tx.InvoiceID !== undefined && tx.InvoiceID !== null) {
+    fields.push(txField('InvoiceID', hexToBytes(tx.InvoiceID)));
   }
   if (tx.SetFlag !== undefined) fields.push(txField('SetFlag', uintBytes(tx.SetFlag, 4)));
   if (tx.ClearFlag !== undefined) fields.push(txField('ClearFlag', uintBytes(tx.ClearFlag, 4)));
@@ -1799,6 +2122,16 @@ function txFieldsFromJson(tx, signingPubKeyBytes, signatureBytes) {
   if (tx.Destination !== undefined) fields.push(txField('Destination', accountIdFromAddress(tx.Destination)));
   if (tx.RegularKey !== undefined) fields.push(txField('RegularKey', accountIdFromAddress(tx.RegularKey)));
   if (tx.NFTokenMinter !== undefined) fields.push(txField('NFTokenMinter', accountIdFromAddress(tx.NFTokenMinter)));
+  if (tx.SignerEntries !== undefined && tx.SignerEntries !== null) {
+    fields.push(txField('SignerEntries', serializeSignerEntries(tx.SignerEntries.map(function (item) {
+      return item.SignerEntry;
+    }))));
+  }
+  if (tx.Signers !== undefined && tx.Signers !== null) {
+    fields.push(txField('Signers', serializeSigners(tx.Signers.map(function (item) {
+      return item.Signer;
+    }))));
+  }
   if (signatureBytes) fields.push(txField('TxnSignature', signatureBytes));
   return fields;
 }
@@ -1847,6 +2180,206 @@ function signRekeyTxNative(entropy16, tx) {
   }).then(function (signature) {
     return finishSignedTx(tx, publicKey, new Uint8Array(signature));
   });
+}
+
+/* ---- Multisig: signer lists and multi-signing (step 5) ----
+   Extra field definitions follow ripple-binary-codec definitions.json:
+   SignerWeight (UInt16,3), NetworkID (UInt32,1), SourceTag (UInt32,3),
+   TicketSequence (UInt32,41), SignerQuorum (UInt32,35),
+   Amount (Amount,1), InvoiceID (Hash256,17 — type code 5),
+   SignerEntry (STObject,11 — type code 14), Signer (STObject,16),
+   Signers (STArray,3 — type code 15, NOT a signing field),
+   SignerEntries (STArray,4); Payment=0, SignerListSet=12.
+   An STArray value is its entries followed by the array end marker
+   (0xF1); each STObject entry ends with the object end marker (0xE1).
+   Multi-signing payload: the "SMT" + zero prefix (0x534D5400), the
+   serialized transaction with an empty SigningPubKey and no Signers,
+   then the signer's 20-byte account ID. All of this was cross-checked
+   byte-for-byte against xrpl.js (encode, Wallet.sign with multisign,
+   multisign, encodeForMultiSigning) during development, and the
+   self-test below re-checks fixed known answers on every open. */
+function serializeSignerEntries(entries) {
+  var parts = [];
+  var total = 0;
+  entries.forEach(function (entry) {
+    var chunks = [
+      fieldHeader(14, 11),                    /* SignerEntry object */
+      fieldHeader(1, 3), uintBytes(entry.SignerWeight, 2),
+      fieldHeader(8, 1), vlLengthPrefix(20), accountIdFromAddress(entry.Account),
+      new Uint8Array([0xe1])                  /* object end marker */
+    ];
+    chunks.forEach(function (chunk) { parts.push(chunk); total += chunk.length; });
+  });
+  parts.push(new Uint8Array([0xf1])); total += 1;   /* array end marker */
+  var out = new Uint8Array(total);
+  var offset = 0;
+  parts.forEach(function (part) { out.set(part, offset); offset += part.length; });
+  return out;
+}
+function compareAccountIds(a, b) {
+  var idA = accountIdFromAddress(a);
+  var idB = accountIdFromAddress(b);
+  for (var i = 0; i < 20; i++) {
+    if (idA[i] !== idB[i]) return idA[i] - idB[i];
+  }
+  return 0;
+}
+function serializeSigners(contributions) {
+  var parts = [];
+  var total = 0;
+  contributions.forEach(function (contribution) {
+    var pubKey = hexToBytes(contribution.SigningPubKey);
+    var signature = hexToBytes(contribution.TxnSignature);
+    var chunks = [
+      fieldHeader(14, 16),                    /* Signer object */
+      fieldHeader(7, 3), vlLengthPrefix(pubKey.length), pubKey,
+      fieldHeader(7, 4), vlLengthPrefix(signature.length), signature,
+      fieldHeader(8, 1), vlLengthPrefix(20), accountIdFromAddress(contribution.Account),
+      new Uint8Array([0xe1])                  /* object end marker */
+    ];
+    chunks.forEach(function (chunk) { parts.push(chunk); total += chunk.length; });
+  });
+  parts.push(new Uint8Array([0xf1])); total += 1;   /* array end marker */
+  var out = new Uint8Array(total);
+  var offset = 0;
+  parts.forEach(function (part) { out.set(part, offset); offset += part.length; });
+  return out;
+}
+/* Validate a signer list the way the ledger will, in plain language.
+   entries: [{Account, SignerWeight}]. Returns errors that must block
+   signing, warnings worth reading, and the total weight. */
+function validateSignerEntries(entries, account, quorum) {
+  var errors = [];
+  var warnings = [];
+  var totalWeight = 0;
+  var seen = {};
+  if (!entries.length) {
+    errors.push('Add at least one assigned signer wallet — address and weight. Three wallets of weight 1 with quorum 2 is the usual starting point.');
+  }
+  if (entries.length > 32) {
+    errors.push('A signer list holds at most 32 assigned wallets. Remove ' + (entries.length - 32) + '.');
+  }
+  entries.forEach(function (entry, index) {
+    var label = 'Signer ' + (index + 1);
+    if (!entry.Account || !accountIdFromAddress(entry.Account)) {
+      errors.push(label + ' is not a valid classic XRPL address (r…). Check every character — address only, never its seed.');
+    } else {
+      if (account && entry.Account === account) {
+        errors.push(label + ' is the account itself. An account cannot be its own signer — assign different wallets.');
+      }
+      if (seen[entry.Account]) {
+        errors.push(label + ' repeats an earlier signer address. Each assigned wallet may appear only once — combine its weight into one row instead.');
+      }
+      seen[entry.Account] = true;
+    }
+    if (!isFinite(entry.SignerWeight) || Math.floor(entry.SignerWeight) !== entry.SignerWeight ||
+        entry.SignerWeight < 1 || entry.SignerWeight > 65535) {
+      errors.push(label + ' needs a whole-number weight between 1 and 65535 (1 is usual).');
+    } else {
+      totalWeight += entry.SignerWeight;
+    }
+  });
+  if (quorum !== null && quorum !== undefined) {
+    if (!isFinite(quorum) || Math.floor(quorum) !== quorum || quorum < 1) {
+      errors.push('Quorum must be a whole number of votes, at least 1 — for example 2 in a 2-of-3 list.');
+    } else if (entries.length && totalWeight > 0 && quorum > totalWeight) {
+      errors.push('Quorum ' + quorum + ' can never be reached: the assigned wallets hold only ' + totalWeight +
+        ' vote' + (totalWeight === 1 ? '' : 's') + ' in total. Lower the quorum or raise the weights — as written, this list would lock the account.');
+    } else {
+      if (quorum === 1) {
+        warnings.push('Quorum 1 means any single assigned wallet can act alone. That is a list of spare keys, not multisig protection — raise the quorum if no one key should control this account.');
+      }
+      if (entries.length === 1) {
+        warnings.push('Only one assigned signer: that wallet alone controls the account, exactly like a regular key. Add more assigned wallets for real multisig protection.');
+      } else if (totalWeight > 0 && quorum === totalWeight) {
+        warnings.push('Quorum equals the total weight, so EVERY assigned wallet must sign every time. Losing any one signer seed then locks the account forever (once the master is disabled). A quorum below the total — like 2-of-3 — leaves room for one loss.');
+      }
+    }
+  }
+  return { errors: errors, warnings: warnings, totalWeight: totalWeight };
+}
+function buildSignerListTxJson(account, quorum, entries) {
+  var tx = { TransactionType: 'SignerListSet', Account: account, SignerQuorum: quorum };
+  if (quorum > 0) {
+    tx.SignerEntries = entries.map(function (entry) {
+      return { SignerEntry: { Account: entry.Account, SignerWeight: entry.SignerWeight } };
+    });
+  }
+  return tx;
+}
+function txMultiSigningData(tx, signerAddress) {
+  return concatBytes(
+    concatBytes(new Uint8Array([0x53, 0x4d, 0x54, 0x00]),
+      serializeTxFields(txFieldsFromJson(tx, new Uint8Array(0), null))),
+    accountIdFromAddress(signerAddress));
+}
+function multisigContributionPure(entropy16, tx) {
+  var secret = sha512(entropy16).slice(0, 32);
+  var publicKey = edPublicKeyPure(secret);
+  var signingPubKey = new Uint8Array(33);
+  signingPubKey[0] = 0xed;
+  signingPubKey.set(publicKey, 1);
+  var signerAddress = addressFromPublicKey(publicKey);
+  var signature = edSignPure(secret, txMultiSigningData(tx, signerAddress));
+  return {
+    Account: signerAddress,
+    SigningPubKey: bytesToHex(signingPubKey).toUpperCase(),
+    TxnSignature: bytesToHex(signature).toUpperCase()
+  };
+}
+function multisigContributionNative(entropy16, tx) {
+  if (!window.crypto || !window.crypto.subtle) {
+    return Promise.reject(new Error('WebCrypto unavailable'));
+  }
+  var secret = sha512(entropy16).slice(0, 32);
+  var publicKey = edPublicKeyPure(secret);
+  var signingPubKey = new Uint8Array(33);
+  signingPubKey[0] = 0xed;
+  signingPubKey.set(publicKey, 1);
+  var signerAddress = addressFromPublicKey(publicKey);
+  var data = txMultiSigningData(tx, signerAddress);
+  var pkcs8 = concatBytes(PKCS8_ED25519_PREFIX, secret);
+  return window.crypto.subtle.importKey(
+    'pkcs8', pkcs8, { name: 'Ed25519' }, false, ['sign']
+  ).then(function (key) {
+    return window.crypto.subtle.sign({ name: 'Ed25519' }, key, data);
+  }).then(function (signature) {
+    return {
+      Account: signerAddress,
+      SigningPubKey: bytesToHex(signingPubKey).toUpperCase(),
+      TxnSignature: bytesToHex(new Uint8Array(signature)).toUpperCase()
+    };
+  });
+}
+/* Check one contribution really signed this exact transaction.
+   Returns true/false for Ed25519 contributions, or null when the
+   contribution uses a key type this file cannot verify (secp256k1) —
+   combining still works, but the signature is taken on trust. */
+function verifyMultisigContribution(tx, contribution) {
+  var pubKey = hexToBytes(contribution.SigningPubKey || '');
+  var signature = hexToBytes(contribution.TxnSignature || '');
+  if (pubKey.length !== 33 || pubKey[0] !== 0xed || signature.length !== 64) return null;
+  if (!accountIdFromAddress(contribution.Account)) return false;
+  return edVerifyPure(pubKey.slice(1), txMultiSigningData(tx, contribution.Account), signature);
+}
+/* Assemble the final multisigned blob. Signers are sorted by account
+   ID, as the ledger requires, whatever order they arrived in. */
+function combineMultisignedTx(tx, contributions) {
+  var sorted = contributions.slice().sort(function (a, b) {
+    return compareAccountIds(a.Account, b.Account);
+  });
+  var finalTx = {};
+  Object.keys(tx).forEach(function (key) { finalTx[key] = tx[key]; });
+  finalTx.SigningPubKey = '';
+  finalTx.Signers = sorted.map(function (contribution) {
+    return { Signer: {
+      Account: contribution.Account,
+      SigningPubKey: contribution.SigningPubKey,
+      TxnSignature: contribution.TxnSignature
+    } };
+  });
+  var blob = serializeTxFields(txFieldsFromJson(finalTx, new Uint8Array(0), null));
+  return { blobHex: bytesToHex(blob).toUpperCase(), tx: finalTx, signers: sorted };
 }
 /* CRYPTO-END */
 
@@ -2091,6 +2624,7 @@ function signRekeyTxNative(entropy16, tx) {
   function anySecretsOnPage() {
     if (state.results.length > 0 || state.searching) return true;
     if (state.generated.regular || state.generated.minter) return true;
+    if ($('ms2-seed').value || $('ms2-contribution').value || $('mc-blob').value) return true;
     return forms.some(function (form) {
       return !!form.signedBlob || !!form.els.seed.value;
     });
@@ -2532,7 +3066,7 @@ function signRekeyTxNative(entropy16, tx) {
       wipeConfirmBox.className = 'warn-box hidden';
     }
   }
-  /* Wipe everything secret on the page, across all four steps:
+  /* Wipe everything secret on the page, across all five steps:
      stop any search at once, clear matches and pins, both generated
      wallets, every signing seed and every signed blob, and put every
      control back to a clean enabled state. */
@@ -2570,13 +3104,15 @@ function signRekeyTxNative(entropy16, tx) {
     clearGenerated('regular');
     clearGenerated('minter');
     forms.forEach(function (form) { resetForm(form); });
+    resetMultisigB();
+    $('step5-wipe-feedback').textContent = '';
     setInputsDisabled(false);
     rebuildSessionSeedPickers();
     updateAllPreviews();
     updateCounts();
     updateStats(true);
     updateStartButton();
-    var message = 'Everything wiped from this page, all sections: matches, pins, generated wallets, signing seeds and signed blobs. Anything you wrote on paper is now the only copy.';
+    var message = 'Everything wiped from this page, all sections: matches, pins, generated wallets, signing seeds, signer contributions and signed blobs. Anything you wrote on paper is now the only copy.';
     globalFeedback.textContent = message;
     wipeBottomFeedback.textContent = message;
   }
@@ -2846,12 +3382,12 @@ function signRekeyTxNative(entropy16, tx) {
     wipeBottomFeedback.textContent = '';
   });
 
-  /* ---------- Steps 2-4: offline signing, one form per step ----------
+  /* ---------- Steps 2-5: offline signing, one form per step ----------
      Each step has its own form and explains only itself, but all four
      forms share the same collect / preview / sign logic and the same
      cryptography above. Step 2 rekeys (plus the optional master-key
      sub-block), step 3 authorizes a minting wallet, step 4 closes
-     and merges an account. */
+     and merges an account, step 5 part A sets a signer list. */
   var ACTION_INFO = {
     'set-regular': {
       help: 'The master seed signs, and only the new wallet ADDRESS goes in below — never its seed. This replaces any existing regular key. The master key stays alive on paper.',
@@ -2879,6 +3415,14 @@ function signRekeyTxNative(entropy16, tx) {
     },
     'remove-minter': {
       help: 'Signed by the issuer master seed; no minting wallet address is needed. This revokes the authorized minting wallet immediately once validated. Do this first if a minting wallet seed may have leaked.',
+      secondLabel: '', secondHelp: '', needsSecond: false, forcedRole: null
+    },
+    'set-signer-list': {
+      help: 'The master seed signs (or the current regular key), and only the assigned wallets’ ADDRESSES go in the list below — never their seeds. This replaces any existing signer list. Setting the list locks a 0.2 XRP owner reserve while it exists. Do not disable the master key until a multisig transaction has been tested in part B.',
+      secondLabel: '', secondHelp: '', needsSecond: false, forcedRole: null
+    },
+    'remove-signer-list': {
+      help: 'Signed by the master seed (or the current regular key); no signer list is entered. This removes the assigned wallets entirely, leaving only the master or regular key able to sign. Never do this if the master is disabled and there is no regular key — that would lock the account forever.',
       secondLabel: '', secondHelp: '', needsSecond: false, forcedRole: null
     },
     'account-delete': {
@@ -2909,7 +3453,10 @@ function signRekeyTxNative(entropy16, tx) {
       preview: $(prefix + '-preview'), warnings: $(prefix + '-warnings'),
       sign: $(prefix + '-sign'), wipe: $(prefix + '-wipe'),
       feedback: $(prefix + '-feedback'), blobWrap: $(prefix + '-blob-wrap'),
-      blob: $(prefix + '-blob'), copyBlob: $(prefix + '-copy-blob')
+      blob: $(prefix + '-blob'), copyBlob: $(prefix + '-copy-blob'),
+      signerWrap: $(prefix + '-signer-wrap'), quorum: $(prefix + '-quorum'),
+      totalWeight: $(prefix + '-total-weight'),
+      removeWrap: $(prefix + '-remove-wrap'), removeConfirm: $(prefix + '-remove-confirm')
     };
     var form = { key: key, prefix: prefix, els: els, accountNoun: accountNoun,
       generatedSlot: generatedSlot, signedBlob: '' };
@@ -2923,6 +3470,7 @@ function signRekeyTxNative(entropy16, tx) {
     els.action.addEventListener('change', function () {
       els.deleteConfirm.checked = false;
       els.disable.checked = false;
+      if (els.removeConfirm) els.removeConfirm.checked = false;
       updatePreview(form);
     });
     els.seed.addEventListener('input', updateStartButton);
@@ -2970,6 +3518,7 @@ function signRekeyTxNative(entropy16, tx) {
   makeForm('masterToggle', 'dm', 'master account', null);
   makeForm('minter', 'mn', 'issuer account', 'minter');
   makeForm('merge', 'mg', 'account being closed', null);
+  makeForm('multisig', 'ms', 'treasury account', null);
 
   /* Jump links open the folded advanced sections they point at. */
   document.querySelectorAll('a[href^="#step-"]').forEach(function (link) {
@@ -3240,10 +3789,37 @@ function signRekeyTxNative(entropy16, tx) {
     if (action === 'remove-regular') {
       warnings.push('If the master key is disabled and there is no signer list, removing the regular key would remove the last way to sign — the ledger should refuse, but do not test it with real funds.');
     }
+    var signerEntries = null;
+    var signerQuorum = null;
+    if (action === 'set-signer-list') {
+      signerEntries = readSignerRows();
+      signerQuorum = parseWholeNumber(els.quorum);
+      var checkedList = validateSignerEntries(signerEntries, account, signerQuorum);
+      errors = errors.concat(checkedList.errors);
+      warnings = warnings.concat(checkedList.warnings);
+      warnings.push('Setting this list locks a 0.2 XRP owner reserve while it exists, on top of the base reserve. After it validates, TEST a multisig transaction in part B before disabling the master key in step 2.');
+    }
+    if (action === 'remove-signer-list') {
+      warnings.push('Removing the signer list leaves only the master key (or regular key) able to sign, and frees the 0.2 XRP owner reserve. If the master is disabled and there is no regular key, removal would lock this account forever.');
+      if (forSigning && els.removeConfirm && !els.removeConfirm.checked) {
+        errors.push('Tick the confirmation that another way to sign still exists before removing the signer list.');
+      }
+    }
     var tx = null;
     if (account && accountIdFromAddress(account) && (!info.needsSecond || (second && accountIdFromAddress(second)))) {
-      tx = buildRekeyTxJson(action, account, second,
-        action === 'account-delete' ? destinationTag : null);
+      if (action === 'set-signer-list') {
+        var listOk = signerEntries && signerEntries.length &&
+          signerEntries.every(function (entry) {
+            return accountIdFromAddress(entry.Account) &&
+              isFinite(entry.SignerWeight) && entry.SignerWeight >= 1;
+          }) && signerQuorum !== null && isFinite(signerQuorum) && signerQuorum >= 1;
+        tx = listOk ? buildSignerListTxJson(account, signerQuorum, signerEntries) : null;
+      } else if (action === 'remove-signer-list') {
+        tx = buildSignerListTxJson(account, 0, []);
+      } else {
+        tx = buildRekeyTxJson(action, account, second,
+          action === 'account-delete' ? destinationTag : null);
+      }
       if (tx) {
         tx.Sequence = (sequence === null || !isFinite(sequence)) ? '(look up in the online check)' : sequence;
         tx.Fee = (fee === null || !isFinite(fee)) ? '(drops)' : String(fee);
@@ -3252,6 +3828,7 @@ function signRekeyTxNative(entropy16, tx) {
     }
     return { action: action, info: info, account: account, second: second,
       destinationTag: destinationTag, sequence: sequence, fee: fee, lll: lll,
+      signerEntries: signerEntries, signerQuorum: signerQuorum,
       errors: errors, warnings: warnings, tx: tx };
   }
 
@@ -3282,10 +3859,31 @@ function signRekeyTxNative(entropy16, tx) {
     }
     els.seedLabel.textContent = els.signerRole.value === 'regular'
       ? 'Current regular-key seed — signs this change (exception: master is disabled); keep it on paper'
-      : 'Master seed — signs this change; the ONLY seed typed in this section; keep it on paper';
+      : form.key === 'multisig'
+        ? 'Master seed — signs this change; the ONLY seed typed in part A; keep it on paper'
+        : 'Master seed — signs this change; the ONLY seed typed in this section; keep it on paper';
     els.disableWrap.className = 'check-row js-confirm-wrap' +
       (els.action.value === 'disable-master' ? '' : ' hidden');
+    if (els.signerWrap) {
+      els.signerWrap.className = els.action.value === 'set-signer-list' ? '' : 'hidden';
+    }
+    if (els.removeWrap) {
+      els.removeWrap.className = 'check-row js-confirm-wrap' +
+        (els.action.value === 'remove-signer-list' ? '' : ' hidden');
+    }
     var collected = collectForm(form, false);
+    if (els.totalWeight && els.action.value === 'set-signer-list') {
+      var total = (collected.signerEntries || []).reduce(function (sum, entry) {
+        return sum + (isFinite(entry.SignerWeight) ? entry.SignerWeight : 0);
+      }, 0);
+      var count = (collected.signerEntries || []).length;
+      els.totalWeight.textContent = count
+        ? count + ' assigned wallet' + (count === 1 ? '' : 's') + ' holding ' + total +
+          ' vote' + (total === 1 ? '' : 's') + ' in total' +
+          (collected.signerQuorum !== null && isFinite(collected.signerQuorum)
+            ? '; quorum is ' + collected.signerQuorum + ' of ' + total + '.' : '.')
+        : 'No assigned wallets yet — add their addresses above (addresses only, never seeds).';
+    }
     els.noLllWrap.className = 'check-row js-confirm-wrap' +
       (collected.lll === null ? '' : ' hidden');
     if (collected.fee !== null && isFinite(collected.fee) && collected.fee > 100000 &&
@@ -3321,6 +3919,8 @@ function signRekeyTxNative(entropy16, tx) {
     forms.forEach(function (form) { form.els.sign.disabled = !state.selfTestPassed; });
     $('gen-regular-btn').disabled = !state.selfTestPassed;
     $('gen-minter-btn').disabled = !state.selfTestPassed;
+    $('ms2-sign').disabled = !state.selfTestPassed;
+    $('mc-combine').disabled = !state.selfTestPassed;
   }
 
   function verifyNote(action) {
@@ -3332,6 +3932,8 @@ function signRekeyTxNative(entropy16, tx) {
       case 'authorize-minter': return ' Verify on an explorer that the issuer account’s NFTokenMinter field shows your minting wallet address.';
       case 'remove-minter': return ' Verify on an explorer that the issuer account no longer shows an NFTokenMinter field.';
       case 'account-delete': return ' Submit it with fail_hard, and afterwards confirm on an explorer that the closed account is gone and the destination received the remaining XRP.';
+      case 'set-signer-list': return ' Verify on an explorer that the account shows this signer list and quorum, then TEST a multisig transaction in part B before disabling the master key.';
+      case 'remove-signer-list': return ' Verify on an explorer that the account no longer shows a signer list, and confirm the master or regular key still signs.';
       default: return '';
     }
   }
@@ -3432,6 +4034,8 @@ function signRekeyTxNative(entropy16, tx) {
     els.feeConfirm.checked = false;
     els.disable.checked = false;
     els.deleteConfirm.checked = false;
+    if (els.removeConfirm) els.removeConfirm.checked = false;
+    if (form.key === 'multisig') resetSignerRows();
     els.blob.value = '';
     els.blobWrap.className = 'js-blob-wrap hidden';
     els.feedback.textContent = '';
@@ -3450,6 +4054,7 @@ function signRekeyTxNative(entropy16, tx) {
     els.feeConfirm.checked = false;
     els.disable.checked = false;
     els.deleteConfirm.checked = false;
+    if (els.removeConfirm) els.removeConfirm.checked = false;
     rebuildSessionSeedPickers();
     updatePreview(form);
     els.feedback.textContent = 'Secrets wiped from this section: signing seed' +
@@ -3546,7 +4151,7 @@ function signRekeyTxNative(entropy16, tx) {
       if (option.value === engineSelect.value) option.setAttribute('selected', '');
       else option.removeAttribute('selected');
     });
-    /* Steps 2-4: never carry a seed, generated wallet, or blob into
+    /* Steps 2-5: never carry a seed, generated wallet, or blob into
        the saved copy. Every signing form resets to a clean start;
        the page script rebuilds help text and previews on open. */
     clone.querySelectorAll('.js-generated-result').forEach(function (el) { el.replaceChildren(); });
@@ -3600,6 +4205,27 @@ function signRekeyTxNative(entropy16, tx) {
     clone.querySelectorAll('.js-gen-btn, .js-sign-btn').forEach(function (el) {
       el.setAttribute('disabled', '');
     });
+    /* Step 5: signer rows are rebuilt empty on open, and part B
+       returns to the payment builder. Entered signer addresses,
+       contributions and blobs never travel into the saved copy. */
+    var cloneEntries = clone.querySelector('#ms-entries');
+    if (cloneEntries) cloneEntries.replaceChildren();
+    var cloneMode = clone.querySelector('#msign-mode');
+    if (cloneMode) {
+      cloneMode.querySelectorAll('option').forEach(function (option) {
+        if (option.value === 'build-payment') option.setAttribute('selected', '');
+        else option.removeAttribute('selected');
+      });
+    }
+    var cloneBuildWrap = clone.querySelector('#mp-build-wrap');
+    if (cloneBuildWrap) cloneBuildWrap.removeAttribute('class');
+    var clonePasteWrap = clone.querySelector('#mp-paste-wrap');
+    if (clonePasteWrap) clonePasteWrap.setAttribute('class', 'hidden');
+    var cloneSignerWrap = clone.querySelector('#ms-signer-wrap');
+    if (cloneSignerWrap) cloneSignerWrap.removeAttribute('class');
+    resetText('ms-total-weight', '');
+    resetText('mp-fee-help', '');
+    resetText('step5-wipe-feedback', '');
     clone.querySelectorAll('details').forEach(function (el) { el.removeAttribute('open'); });
     var html = '<!doctype html>\n' + clone.outerHTML;
     var blob = new Blob([html], { type: 'text/html' });
@@ -3628,6 +4254,683 @@ function signRekeyTxNative(entropy16, tx) {
   document.querySelectorAll('input[name="position"]').forEach(function (radio) {
     radio.addEventListener('change', updateEstimate);
   });
+
+
+  /* ---------- Step 5: multisig treasury ----------
+     Part A is a normal signing form (above) whose transaction is a
+     SignerListSet; its signer rows live here. Part B prepares one
+     unsigned transaction, lets each assigned wallet sign it offline
+     into a contribution, and combines contributions into the final
+     blob. No seed is ever needed to combine. */
+  function createSignerRow(address, weight) {
+    var row = document.createElement('div');
+    row.className = 'signer-row';
+    var addr = document.createElement('input');
+    addr.type = 'text';
+    addr.className = 'addr-input signer-addr';
+    addr.placeholder = 'r… signer wallet address';
+    addr.setAttribute('autocomplete', 'off');
+    addr.setAttribute('autocapitalize', 'none');
+    addr.setAttribute('autocorrect', 'off');
+    addr.setAttribute('spellcheck', 'false');
+    addr.setAttribute('aria-label', 'Assigned signer wallet address');
+    if (address) addr.value = address;
+    var weightInput = document.createElement('input');
+    weightInput.type = 'number';
+    weightInput.className = 'signer-weight';
+    weightInput.min = '1';
+    weightInput.max = '65535';
+    weightInput.step = '1';
+    weightInput.setAttribute('inputmode', 'numeric');
+    weightInput.setAttribute('aria-label', 'Signer weight (votes)');
+    weightInput.value = weight === undefined ? '1' : String(weight);
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'signer-remove';
+    remove.textContent = '✕';
+    remove.setAttribute('aria-label', 'Remove this signer wallet');
+    remove.addEventListener('click', function () {
+      var container = $('ms-entries');
+      if (container.children.length <= 1) {
+        addr.value = '';
+        weightInput.value = '1';
+      } else {
+        row.remove();
+      }
+      updatePreview(formsByKey.multisig);
+    });
+    row.appendChild(addr);
+    row.appendChild(weightInput);
+    row.appendChild(remove);
+    return row;
+  }
+  function resetSignerRows() {
+    var container = $('ms-entries');
+    if (!container) return;
+    container.replaceChildren();
+    for (var i = 0; i < 3; i++) container.appendChild(createSignerRow('', 1));
+    var quorum = $('ms-quorum');
+    if (quorum) quorum.value = '2';
+  }
+  function readSignerRows() {
+    var entries = [];
+    var container = $('ms-entries');
+    if (!container) return entries;
+    Array.prototype.forEach.call(container.children, function (row) {
+      var addr = row.querySelector('.signer-addr').value.trim();
+      var weightText = row.querySelector('.signer-weight').value.trim();
+      if (!addr && !weightText) return;
+      if (!addr && weightText === '1') return;   /* untouched spare row */
+      entries.push({
+        Account: addr,
+        SignerWeight: weightText ? Number(weightText) : NaN
+      });
+    });
+    return entries;
+  }
+  $('ms-add-signer').addEventListener('click', function () {
+    var container = $('ms-entries');
+    if (container.children.length >= 32) {
+      formsByKey.multisig.els.feedback.textContent = 'A signer list holds at most 32 assigned wallets.';
+      return;
+    }
+    var row = createSignerRow('', 1);
+    container.appendChild(row);
+    row.querySelector('.signer-addr').focus();
+    updatePreview(formsByKey.multisig);
+  });
+  $('ms-entries').addEventListener('input', function () {
+    updatePreview(formsByKey.multisig);
+  });
+  $('ms-quorum').addEventListener('input', function () {
+    updatePreview(formsByKey.multisig);
+  });
+
+  /* --- Part B: prepare, sign as one signer, combine --- */
+  var msContribution = '';
+  var msCombinedBlob = '';
+  function parseXrpToDrops(text) {
+    var trimmed = String(text).trim();
+    if (!/^\d+(\.\d{1,6})?$/.test(trimmed)) return null;
+    var parts = trimmed.split('.');
+    var drops = BigInt(parts[0]) * 1000000n +
+      BigInt(((parts[1] || '') + '000000').slice(0, 6));
+    if (drops <= 0n) return null;
+    return drops.toString();
+  }
+  function wholeNumberValue(input) {
+    var text = input.value.trim();
+    if (!text) return null;
+    if (!/^\d+$/.test(text)) return NaN;
+    return Number(text);
+  }
+  function suggestedMultisigFee() {
+    var signers = wholeNumberValue($('mp-expected-signers'));
+    var base = wholeNumberValue($('mp-base-fee'));
+    if (!isFinite(signers) || signers < 1) signers = 2;
+    if (!isFinite(base) || base < 1) base = 12;
+    return { signers: signers, base: base, fee: (signers + 1) * base };
+  }
+  /* Normalize a pasted unsigned transaction, refusing anything this
+     file does not understand by name. A silently dropped field would
+     change what the signers are actually signing. */
+  function normalizeUnsignedTx(input) {
+    var errors = [];
+    var warnings = [];
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { tx: null, errors: ['Paste one unsigned transaction as a JSON object.'], warnings: warnings };
+    }
+    var types = ['Payment', 'SignerListSet', 'SetRegularKey', 'AccountSet', 'AccountDelete'];
+    var allowed = {
+      TransactionType: 1, Account: 1, Sequence: 1, TicketSequence: 1, Fee: 1,
+      LastLedgerSequence: 1, Flags: 1, SourceTag: 1, NetworkID: 1,
+      SigningPubKey: 1, Destination: 1, DestinationTag: 1, Amount: 1,
+      RegularKey: 1, NFTokenMinter: 1, SetFlag: 1, ClearFlag: 1,
+      SignerQuorum: 1, SignerEntries: 1, InvoiceID: 1
+    };
+    Object.keys(input).forEach(function (key) {
+      if (key === 'Signers' || key === 'TxnSignature') {
+        errors.push('This transaction already carries ' + key + ' — it is already signed. Paste the unsigned original every signer agreed on.');
+      } else if (!allowed[key]) {
+        errors.push('This page does not understand the field “' + key + '” and will not silently drop it. Remove it, or use a tool that supports it.');
+      }
+    });
+    if (types.indexOf(input.TransactionType) === -1) {
+      errors.push('TransactionType must be one of Payment, SignerListSet, SetRegularKey, AccountSet or AccountDelete here — got “' + String(input.TransactionType) + '”.');
+    }
+    if (input.SigningPubKey !== undefined && input.SigningPubKey !== '') {
+      errors.push('SigningPubKey is not empty, so this is not marked for multi-signing. The unsigned transaction every signer signs must carry "SigningPubKey": "".');
+    }
+    var tx = { TransactionType: input.TransactionType };
+    function addressField(name, required) {
+      var value = input[name];
+      if (value === undefined || value === null || value === '') {
+        if (required) errors.push(name + ' is missing — enter the r… address.');
+        return;
+      }
+      if (typeof value !== 'string' || !accountIdFromAddress(value.trim())) {
+        errors.push(name + ' is not a valid classic XRPL address (r…). Check every character.');
+        return;
+      }
+      tx[name] = value.trim();
+    }
+    function intField(name, required, max) {
+      var value = input[name];
+      if (value === undefined || value === null || value === '') {
+        if (required) errors.push(name + ' is missing — copy it from the online check before going offline.');
+        return;
+      }
+      var number = typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value) : value;
+      if (typeof number !== 'number' || !isFinite(number) || Math.floor(number) !== number ||
+          number < 0 || number > (max || 4294967295)) {
+        errors.push(name + ' must be a whole number between 0 and ' + (max || 4294967295) + '.');
+        return;
+      }
+      tx[name] = number;
+    }
+    addressField('Account', true);
+    if (input.TicketSequence !== undefined && input.TicketSequence !== null) {
+      intField('TicketSequence', false);
+      tx.Sequence = 0;
+    } else {
+      intField('Sequence', true);
+      if (tx.Sequence === 0) {
+        warnings.push('Sequence 0 is almost certainly wrong for a funded account. Double-check it in the online check or on an explorer.');
+      }
+    }
+    if (input.Fee === undefined || input.Fee === null || input.Fee === '') {
+      errors.push('Fee is missing — a multisig fee is roughly (signers + 1) × the base fee, in drops, as a string like "36".');
+    } else {
+      var feeText = String(input.Fee).trim();
+      if (!/^\d+$/.test(feeText) || BigInt(feeText) < 1n) {
+        errors.push('Fee must be a whole number of drops, at least 1 — for multisig, roughly (signers + 1) × the base fee.');
+      } else if (BigInt(feeText) > 100000000n) {
+        errors.push('That fee is over 100 XRP. Refusing — recheck the number of drops.');
+      } else {
+        tx.Fee = feeText;
+      }
+    }
+    intField('LastLedgerSequence', false);
+    intField('Flags', false);
+    intField('SourceTag', false);
+    intField('NetworkID', false);
+    if (tx.LastLedgerSequence === undefined) {
+      warnings.push('No LastLedgerSequence: this transaction will stay valid indefinitely once signed. Copying an expiry from the online check is strongly recommended.');
+    } else if (tx.LastLedgerSequence < 1000000) {
+      warnings.push('That LastLedgerSequence looks very small for mainnet and has probably already passed.');
+    }
+    if (input.InvoiceID !== undefined) {
+      if (typeof input.InvoiceID !== 'string' || !/^[0-9a-fA-F]{64}$/.test(input.InvoiceID)) {
+        errors.push('InvoiceID must be 64 hex characters.');
+      } else {
+        tx.InvoiceID = input.InvoiceID.toUpperCase();
+      }
+    }
+    if (input.TransactionType === 'Payment') {
+      addressField('Destination', true);
+      intField('DestinationTag', false);
+      if (input.Amount === undefined || input.Amount === null || input.Amount === '') {
+        errors.push('Amount is missing — for an XRP payment it is the drops as a string, like "1000000" for 1 XRP.');
+      } else if (typeof input.Amount === 'object') {
+        errors.push('Token (IOU) amounts are not supported here — XRP payments only. Use a tool that shows the currency and issuer before signing.');
+      } else {
+        var amountText = String(input.Amount).trim();
+        if (!/^\d+$/.test(amountText) || BigInt(amountText) < 1n) {
+          errors.push('Amount must be a whole number of drops as a string — "1000000" is 1 XRP.');
+        } else {
+          tx.Amount = amountText;
+        }
+      }
+      if (tx.Account && tx.Destination && tx.Account === tx.Destination) {
+        warnings.push('Destination is the treasury account itself — this payment sends XRP in a circle and only burns the fee.');
+      }
+    } else if (input.TransactionType === 'SignerListSet') {
+      intField('SignerQuorum', true);
+      if (tx.SignerQuorum === 0) {
+        if (input.SignerEntries !== undefined) {
+          errors.push('Removing the signer list (SignerQuorum 0) must not carry SignerEntries.');
+        }
+        warnings.push('This REMOVES the signer list. Afterwards only the master key (or regular key) can sign — if the master is disabled and there is no regular key, this locks the account forever.');
+      } else if (tx.SignerQuorum !== undefined) {
+        var rawEntries = input.SignerEntries;
+        if (!Array.isArray(rawEntries)) {
+          errors.push('SignerEntries is missing — a list like [{"SignerEntry":{"Account":"r…","SignerWeight":1}}].');
+        } else {
+          var entries = [];
+          var shapeOk = true;
+          rawEntries.forEach(function (item, index) {
+            var entry = item && item.SignerEntry;
+            if (!entry || typeof entry !== 'object') { shapeOk = false; return; }
+            Object.keys(entry).forEach(function (key) {
+              if (key !== 'Account' && key !== 'SignerWeight') {
+                errors.push('Signer ' + (index + 1) + ' carries the field “' + key + '”, which this page does not understand.');
+                shapeOk = false;
+              }
+            });
+            entries.push({ Account: entry.Account, SignerWeight: entry.SignerWeight });
+          });
+          if (shapeOk) {
+            var checked = validateSignerEntries(entries, tx.Account, tx.SignerQuorum);
+            errors = errors.concat(checked.errors);
+            warnings = warnings.concat(checked.warnings);
+            tx.SignerEntries = entries.map(function (entry) {
+              return { SignerEntry: { Account: entry.Account, SignerWeight: entry.SignerWeight } };
+            });
+          }
+        }
+      }
+    } else if (input.TransactionType === 'SetRegularKey') {
+      addressField('RegularKey', false);
+      if (!tx.RegularKey) {
+        warnings.push('No RegularKey field: this REMOVES the regular key. If the master is disabled and there is no signer list, that removes the last way to sign.');
+      }
+    } else if (input.TransactionType === 'AccountSet') {
+      addressField('NFTokenMinter', false);
+      intField('SetFlag', false);
+      intField('ClearFlag', false);
+    } else if (input.TransactionType === 'AccountDelete') {
+      addressField('Destination', true);
+      intField('DestinationTag', false);
+      warnings.push('This CLOSES the account permanently and merges its remaining XRP to the destination. Only XRP merges — tokens and NFTs must be moved or burned first, eligibility checked online, and the 0.2 XRP fee burns even if deletion fails in a validated ledger. Submit with fail_hard.');
+      if (tx.Fee !== undefined && BigInt(tx.Fee) < 200000n) {
+        errors.push('AccountDelete must pay a fee of at least the owner reserve — currently 0.2 XRP (200000 drops), before the multisig multiplier.');
+      }
+    }
+    /* Fields that do not belong to this transaction type are refused,
+       not carried along quietly. */
+    var byType = {
+      Payment: ['Destination', 'DestinationTag', 'Amount'],
+      SignerListSet: ['SignerQuorum', 'SignerEntries'],
+      SetRegularKey: ['RegularKey'],
+      AccountSet: ['NFTokenMinter', 'SetFlag', 'ClearFlag'],
+      AccountDelete: ['Destination', 'DestinationTag']
+    };
+    var specific = ['Destination', 'DestinationTag', 'Amount', 'RegularKey',
+      'NFTokenMinter', 'SetFlag', 'ClearFlag', 'SignerQuorum', 'SignerEntries'];
+    if (byType[input.TransactionType]) {
+      specific.forEach(function (name) {
+        if (input[name] !== undefined && byType[input.TransactionType].indexOf(name) === -1) {
+          errors.push(name + ' does not belong on a ' + input.TransactionType + ' transaction. Remove it so every signer signs exactly what they read.');
+        }
+      });
+    }
+    tx.SigningPubKey = '';
+    return { tx: errors.length ? null : tx, errors: errors, warnings: warnings };
+  }
+  function currentMultisigTx() {
+    if ($('msign-mode').value === 'paste-json') {
+      var text = $('mp-json').value.trim();
+      if (!text) {
+        return { tx: null, errors: ['Paste the unsigned transaction JSON, or build a simple payment instead.'], warnings: [] };
+      }
+      var parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (err) {
+        return { tx: null, errors: ['That is not valid JSON (' + err.message + '). Paste the whole unsigned transaction, braces included.'], warnings: [] };
+      }
+      return normalizeUnsignedTx(parsed);
+    }
+    var errors = [];
+    var account = $('mp-account').value.trim();
+    var destination = $('mp-destination').value.trim();
+    var drops = parseXrpToDrops($('mp-amount').value);
+    var tag = wholeNumberValue($('mp-tag'));
+    var sequence = wholeNumberValue($('mp-sequence'));
+    var fee = wholeNumberValue($('mp-fee'));
+    var lll = wholeNumberValue($('mp-lll'));
+    if (!account) errors.push('Enter the treasury account address — the multisig account paying.');
+    else if (!accountIdFromAddress(account)) errors.push('The treasury account address is not a valid classic XRPL address (r…). Check every character.');
+    if (!destination) errors.push('Enter the destination address — who receives the XRP. Address only, never its seed.');
+    else if (!accountIdFromAddress(destination)) errors.push('The destination address is not a valid classic XRPL address (r…). Check every character.');
+    if (!drops) errors.push('Enter the amount in XRP, like 25 or 0.5 — up to six decimal places, more than zero.');
+    if (tag !== null && (!isFinite(tag) || tag > 4294967295)) errors.push('The destination tag must be a whole number that fits in 32 bits, or left empty.');
+    if (sequence === null) errors.push('Enter the Sequence — copy it from the online check before going offline. It is not 0 for a funded account.');
+    else if (!isFinite(sequence) || sequence > 4294967295) errors.push('The sequence must be a whole number that fits in 32 bits.');
+    if (fee === null || !isFinite(fee) || fee < 1) errors.push('Enter a fee in drops — for multisig, roughly (signers + 1) × the base fee.');
+    else if (fee > 100000000) errors.push('That fee is over 100 XRP. Refusing — recheck the number of drops.');
+    if (lll !== null && (!isFinite(lll) || lll > 4294967295)) errors.push('LastLedgerSequence must be a whole number that fits in 32 bits, or left empty.');
+    if (errors.length) return { tx: null, errors: errors, warnings: [] };
+    var raw = {
+      TransactionType: 'Payment', Account: account, Destination: destination,
+      Amount: drops, Sequence: sequence, Fee: String(fee), SigningPubKey: ''
+    };
+    if (tag !== null) raw.DestinationTag = tag;
+    if (lll !== null) raw.LastLedgerSequence = lll;
+    return normalizeUnsignedTx(raw);
+  }
+  function showWarnings(boxId, warnings) {
+    var box = $(boxId);
+    box.replaceChildren();
+    warnings.forEach(function (warning) {
+      var div = document.createElement('div');
+      div.className = 'warn-box';
+      div.textContent = warning;
+      box.appendChild(div);
+    });
+  }
+  function clearMultisigOutputs() {
+    msContribution = '';
+    $('ms2-contribution').value = '';
+    $('ms2-contribution-wrap').className = 'js-blob-wrap hidden';
+    msCombinedBlob = '';
+    $('mc-blob').value = '';
+    $('mc-blob-wrap').className = 'js-blob-wrap hidden';
+    $('mc-preview').textContent = '';
+    showWarnings('mc-warnings', []);
+  }
+  function updateMultisigPreview() {
+    /* Any change to the unsigned transaction makes earlier
+       contributions and combined blobs stale. */
+    clearMultisigOutputs();
+    var paste = $('msign-mode').value === 'paste-json';
+    $('mp-build-wrap').className = paste ? 'hidden' : '';
+    $('mp-paste-wrap').className = paste ? '' : 'hidden';
+    $('mp-use-fee').disabled = paste;
+    var suggestion = suggestedMultisigFee();
+    $('mp-fee-help').textContent = 'Multisig fee guide: (' + suggestion.signers +
+      ' signers + 1) × ' + suggestion.base + ' drops base fee = ' + suggestion.fee +
+      ' drops. A fee below that will likely fail; the ledger base fee is 10 drops and 12 gives headroom.';
+    var current = currentMultisigTx();
+    var warnings = current.warnings.slice();
+    if (current.tx && BigInt(current.tx.Fee) < BigInt(suggestion.fee)) {
+      warnings.push('The fee in this transaction (' + current.tx.Fee + ' drops) is below the multisig guide of ' +
+        suggestion.fee + ' drops for ' + suggestion.signers + ' signers. Raise it before anyone signs — changing it afterwards invalidates every signature.');
+    }
+    if (current.tx) {
+      $('mp-preview').textContent = JSON.stringify(current.tx, null, 2);
+    } else {
+      $('mp-preview').textContent = current.errors.join('\n');
+    }
+    showWarnings('mp-warnings', warnings);
+    updateSigningButtons();
+  }
+  ['msign-mode', 'mp-account', 'mp-destination', 'mp-amount', 'mp-tag',
+   'mp-sequence', 'mp-fee', 'mp-lll', 'mp-json', 'mp-expected-signers',
+   'mp-base-fee'].forEach(function (id) {
+    $(id).addEventListener('input', updateMultisigPreview);
+    $(id).addEventListener('change', updateMultisigPreview);
+  });
+  $('mp-use-fee').addEventListener('click', function () {
+    $('mp-fee').value = String(suggestedMultisigFee().fee);
+    updateMultisigPreview();
+    $('mp-feedback').textContent = 'Fee set to the suggested multisig fee. Every signer must sign the transaction with this fee in it.';
+  });
+  $('mp-copy-json').addEventListener('click', function () {
+    var current = currentMultisigTx();
+    if (!current.tx) {
+      $('mp-feedback').textContent = current.errors.join(' ');
+      return;
+    }
+    copyText(JSON.stringify(current.tx), $('mp-feedback'),
+      'Unsigned transaction JSON — send this identical copy to every assigned wallet');
+  });
+  $('ms-copy-json').addEventListener('click', function () {
+    var form = formsByKey.multisig;
+    var collected = collectForm(form, false);
+    if (!collected.tx || collected.sequence === null || !isFinite(collected.sequence) ||
+        collected.fee === null || !isFinite(collected.fee)) {
+      form.els.feedback.textContent = 'Fill in the treasury account, signer list, Sequence and fee first — then copy the unsigned JSON for part B. ' +
+        collected.errors.join(' ');
+      return;
+    }
+    var tx = {};
+    Object.keys(collected.tx).forEach(function (key) { tx[key] = collected.tx[key]; });
+    tx.Sequence = collected.sequence;
+    tx.Fee = String(collected.fee);
+    if (collected.lll === null || !isFinite(collected.lll)) delete tx.LastLedgerSequence;
+    else tx.LastLedgerSequence = collected.lll;
+    tx.SigningPubKey = '';
+    var normalized = normalizeUnsignedTx(tx);
+    if (!normalized.tx) {
+      form.els.feedback.textContent = normalized.errors.join(' ');
+      return;
+    }
+    $('msign-mode').value = 'paste-json';
+    $('mp-json').value = JSON.stringify(normalized.tx, null, 2);
+    updateMultisigPreview();
+    copyText(JSON.stringify(normalized.tx), form.els.feedback,
+      'Unsigned signer-list JSON — it is also loaded in part B below; send this identical copy to every assigned wallet');
+    $('step-5').open = true;
+    $('mp-json').scrollIntoView({ block: 'center' });
+  });
+  $('ms2-toggle-seed').addEventListener('click', function () {
+    var seedInput = $('ms2-seed');
+    var showing = seedInput.type === 'text';
+    seedInput.type = showing ? 'password' : 'text';
+    $('ms2-toggle-seed').textContent = showing ? 'Show seed while I check it' : 'Hide seed';
+    if (!showing) {
+      setTimeout(function () {
+        seedInput.type = 'password';
+        $('ms2-toggle-seed').textContent = 'Show seed while I check it';
+      }, 60000);
+    }
+  });
+  $('ms2-seed').addEventListener('input', updateStartButton);
+  $('ms2-sign').addEventListener('click', function () {
+    var feedback = $('ms2-feedback');
+    feedback.textContent = '';
+    if (!state.selfTestPassed) {
+      feedback.textContent = 'The self-test has not passed, so signing is disabled. Do not use this copy.';
+      return;
+    }
+    var current = currentMultisigTx();
+    var errors = current.errors.slice();
+    var seed = $('ms2-seed').value.trim();
+    var entropy = seed ? entropyFromSeed(seed) : null;
+    if (!seed) errors.push('Enter your signer seed — the assigned wallet you are signing as.');
+    else if (!entropy) errors.push('That is not a valid sEd… family seed. Check every character — this tool signs with Ed25519 family seeds only.');
+    var signerAddress = entropy ? deriveAddressPure(entropy) : null;
+    if (current.tx && signerAddress && signerAddress === current.tx.Account) {
+      errors.push('That seed belongs to the treasury account itself. An assigned signer signs with their own wallet seed — the account cannot be its own signer.');
+    }
+    if (errors.length) {
+      feedback.textContent = errors.join(' ');
+      return;
+    }
+    function done(contribution, engineName) {
+      msContribution = JSON.stringify(contribution);
+      $('ms2-contribution').value = JSON.stringify(contribution, null, 2);
+      $('ms2-contribution-wrap').className = 'js-blob-wrap';
+      feedback.textContent = 'Signed offline with the ' + engineName + ' engine as signer ' +
+        contribution.Account + '. Send the contribution below to whoever is combining — it is not secret, and it only counts for this exact transaction. Never send your seed.';
+      updateStartButton();
+    }
+    if (effectiveEngine() === 'native') {
+      multisigContributionNative(entropy, current.tx).then(function (contribution) {
+        done(contribution, 'native WebCrypto');
+      }, function () {
+        try { done(multisigContributionPure(entropy, current.tx), 'pure JavaScript'); }
+        catch (error) { feedback.textContent = 'Signing failed (' + error.message + '). Nothing was submitted — this page cannot submit.'; }
+      });
+    } else {
+      try { done(multisigContributionPure(entropy, current.tx), 'pure JavaScript'); }
+      catch (error) { feedback.textContent = 'Signing failed (' + error.message + '). Nothing was submitted — this page cannot submit.'; }
+    }
+  });
+  $('ms2-copy-contribution').addEventListener('click', function () {
+    if (msContribution) copyText(msContribution, $('ms2-feedback'), 'Signer contribution');
+  });
+  $('ms2-add-to-combine').addEventListener('click', function () {
+    if (!msContribution) return;
+    var box = $('mc-contributions');
+    box.value = (box.value.trim() ? box.value.trim() + '\n' : '') + msContribution;
+    $('ms2-feedback').textContent = 'Added to the combine box below. Add the other signers’ contributions, check the quorum, then combine.';
+    box.scrollIntoView({ block: 'center' });
+  });
+  function parseContributions(text) {
+    var errors = [];
+    var items = [];
+    var trimmed = text.trim();
+    if (!trimmed) {
+      return { contributions: [], errors: ['Paste at least one signer contribution — each signer sends one back after signing offline.'] };
+    }
+    var parsed = null;
+    try { parsed = JSON.parse(trimmed); } catch (err) { parsed = null; }
+    if (parsed !== null) {
+      items = Array.isArray(parsed) ? parsed : [parsed];
+    } else {
+      trimmed.split(/\n+/).forEach(function (line) {
+        var clean = line.trim().replace(/,$/, '');
+        if (!clean) return;
+        try {
+          var value = JSON.parse(clean);
+          if (Array.isArray(value)) items = items.concat(value);
+          else items.push(value);
+        } catch (err) {
+          errors.push('One line is not valid JSON: “' + clean.slice(0, 60) + '…”. Paste each contribution whole, one per line, or as a JSON list.');
+        }
+      });
+    }
+    var contributions = [];
+    var seen = {};
+    items.forEach(function (item, index) {
+      var label = 'Contribution ' + (index + 1);
+      var list = null;
+      if (item && Array.isArray(item.Signers)) list = item.Signers;
+      else if (item && item.Signer) list = [item];
+      else list = [{ Signer: item }];
+      list.forEach(function (wrapped) {
+        var entry = wrapped && wrapped.Signer ? wrapped.Signer : wrapped;
+        if (!entry || typeof entry !== 'object') {
+          errors.push(label + ' is not a signer contribution object.');
+          return;
+        }
+        var account = typeof entry.Account === 'string' ? entry.Account.trim() : '';
+        var pubKey = typeof entry.SigningPubKey === 'string' ? entry.SigningPubKey.trim().toUpperCase() : '';
+        var signature = typeof entry.TxnSignature === 'string' ? entry.TxnSignature.trim().toUpperCase() : '';
+        if (!accountIdFromAddress(account)) {
+          errors.push(label + ' has no valid signer Account address (r…).');
+          return;
+        }
+        if (!/^[0-9A-F]+$/.test(pubKey) || pubKey.length !== 66) {
+          errors.push(label + ' (' + account + ') has a SigningPubKey that is not 33 bytes of hex.');
+          return;
+        }
+        if (!/^[0-9A-F]+$/.test(signature) || signature.length % 2 !== 0 ||
+            signature.length < 32 || signature.length > 512) {
+          errors.push(label + ' (' + account + ') has a TxnSignature that is not valid hex.');
+          return;
+        }
+        if (seen[account]) {
+          errors.push('Signer ' + account + ' appears more than once. Each assigned wallet counts once — remove the duplicate.');
+          return;
+        }
+        seen[account] = true;
+        contributions.push({ Account: account, SigningPubKey: pubKey, TxnSignature: signature });
+      });
+    });
+    return { contributions: contributions, errors: errors };
+  }
+  function parseSignerWeights(text) {
+    var weights = {};
+    var errors = [];
+    text.split(/\n+/).forEach(function (line) {
+      var clean = line.trim();
+      if (!clean) return;
+      var match = clean.match(/^(r[1-9A-HJ-NP-Za-km-z]+)[\s=:,]+(\d+)$/);
+      if (!match || !accountIdFromAddress(match[1])) {
+        errors.push('Could not read the weight line “' + clean.slice(0, 60) + '”. Use one line per signer: r…address, a space, then the weight.');
+        return;
+      }
+      weights[match[1]] = Number(match[2]);
+    });
+    return { weights: weights, errors: errors };
+  }
+  $('mc-combine').addEventListener('click', function () {
+    var feedback = $('mc-feedback');
+    feedback.textContent = '';
+    showWarnings('mc-warnings', []);
+    $('mc-preview').textContent = '';
+    msCombinedBlob = '';
+    $('mc-blob').value = '';
+    $('mc-blob-wrap').className = 'js-blob-wrap hidden';
+    if (!state.selfTestPassed) {
+      feedback.textContent = 'The self-test has not passed, so combining is disabled. Do not use this copy.';
+      return;
+    }
+    var current = currentMultisigTx();
+    var parsed = parseContributions($('mc-contributions').value);
+    var weightInfo = parseSignerWeights($('mc-weights').value);
+    var quorum = wholeNumberValue($('mc-quorum'));
+    var errors = current.errors.concat(parsed.errors).concat(weightInfo.errors);
+    if (quorum === null || !isFinite(quorum) || quorum < 1) {
+      errors.push('Enter the quorum — the votes this account’s signer list requires, for example 2 in a 2-of-3 list.');
+    }
+    var warnings = current.warnings.slice();
+    var totalWeight = 0;
+    if (current.tx) {
+      parsed.contributions.forEach(function (contribution) {
+        if (contribution.Account === current.tx.Account) {
+          errors.push('Signer ' + contribution.Account + ' is the treasury account itself, which cannot be its own signer. Remove that contribution.');
+          return;
+        }
+        var verified = verifyMultisigContribution(current.tx, contribution);
+        if (verified === false) {
+          errors.push('The signature from ' + contribution.Account + ' does NOT match this unsigned transaction. That signer signed something different — send them this identical JSON and have them sign again. Refusing to combine.');
+        } else if (verified === null) {
+          warnings.push('The contribution from ' + contribution.Account + ' uses a key type this page cannot verify (not Ed25519), so its signature is taken on trust. The ledger will still check it.');
+        }
+        totalWeight += weightInfo.weights[contribution.Account] || 1;
+      });
+    }
+    if (errors.length) {
+      feedback.textContent = errors.join(' ');
+      showWarnings('mc-warnings', warnings);
+      return;
+    }
+    var combined = combineMultisignedTx(current.tx, parsed.contributions);
+    msCombinedBlob = combined.blobHex;
+    $('mc-blob').value = combined.blobHex;
+    $('mc-blob-wrap').className = 'js-blob-wrap';
+    $('mc-preview').textContent = JSON.stringify(combined.tx, null, 2);
+    var suggestion = suggestedMultisigFee();
+    var feeGuide = (parsed.contributions.length + 1) * suggestion.base;
+    if (BigInt(current.tx.Fee) < BigInt(feeGuide)) {
+      warnings.push('The fee (' + current.tx.Fee + ' drops) is below the multisig guide of ' + feeGuide +
+        ' drops for ' + parsed.contributions.length + ' signers, so this may fail. Raising the fee means every signer signs the corrected transaction again.');
+    }
+    if (totalWeight < quorum) {
+      warnings.push('NOT READY TO SUBMIT: these contributions hold ' + totalWeight + ' vote' +
+        (totalWeight === 1 ? '' : 's') + ' but quorum is ' + quorum + '. The blob below is assembled so you can see it, but the ledger will reject it — collect more signatures first.');
+      feedback.textContent = 'Combined ' + parsed.contributions.length + ' contribution(s) holding ' +
+        totalWeight + ' of ' + quorum + ' votes needed. Do not submit yet — quorum is not met.';
+    } else {
+      feedback.textContent = 'Combined ' + parsed.contributions.length + ' contribution(s) holding ' +
+        totalWeight + ' votes — quorum of ' + quorum + ' met. Signers are sorted the way the ledger requires. Copy the final blob and submit it promptly, before it expires.';
+    }
+    showWarnings('mc-warnings', warnings);
+    updateStartButton();
+  });
+  $('mc-copy-blob').addEventListener('click', function () {
+    if (msCombinedBlob) copyText(msCombinedBlob, $('mc-feedback'), 'Final multisigned blob');
+  });
+  function resetMultisigB() {
+    $('msign-mode').value = 'build-payment';
+    ['mp-account', 'mp-destination', 'mp-amount', 'mp-tag', 'mp-sequence',
+     'mp-lll', 'mp-json', 'mc-contributions', 'mc-weights'].forEach(function (id) {
+      $(id).value = '';
+    });
+    $('mp-fee').value = $('mp-fee').getAttribute('data-default');
+    $('mp-expected-signers').value = '2';
+    $('mp-base-fee').value = '12';
+    $('mc-quorum').value = '2';
+    $('ms2-seed').value = '';
+    $('ms2-seed').type = 'password';
+    $('ms2-toggle-seed').textContent = 'Show seed while I check it';
+    $('mp-feedback').textContent = '';
+    $('ms2-feedback').textContent = '';
+    $('mc-feedback').textContent = '';
+    updateMultisigPreview();
+  }
+  $('step5-wipe').addEventListener('click', function () {
+    wipeForm(formsByKey.multisig);
+    resetMultisigB();
+    $('step5-wipe-feedback').textContent = 'Secrets wiped from step 5: part A signing seed and signed blob, part B signer seed, contributions and final blob are gone. Anything on paper is now the only copy.';
+    updateStartButton();
+  });
+  resetSignerRows();
+  resetMultisigB();
 
   /* ---------- Self-test: known answers, both engines ---------- */
   /* Published XRPL test vectors. These seeds are public examples that
@@ -3694,6 +4997,59 @@ function signRekeyTxNative(entropy16, tx) {
     Object.keys(expectedBlobs).forEach(function (action) {
       checks.push(signRekeyTxPure(testEntropy, fixedTestTx(action)).blobHex === expectedBlobs[action]);
     });
+    /* Multisig known answers (step 5), fixed inputs: the first test
+       account as treasury, a 2-of-3 signer list (the second test
+       address plus two wallets derived from fixed sequential-byte
+       entropy — public test material, never send funds to them),
+       sequence 42, fee 12; then a 1 XRP multisig Payment (sequence
+       43, fee 36 = (2 signers + 1) x 12, destination tag 777)
+       signed by the first two signers and combined. Expected blobs
+       and contributions were cross-checked byte-for-byte against
+       xrpl.js encode, Wallet.sign with multisign, multisign and
+       encodeForMultiSigning during development. */
+    var signerBEntropy = hexToBytes('000102030405060708090a0b0c0d0e0f');
+    var signerCEntropy = hexToBytes('101112131415161718191a1b1c1d1e1f');
+    var signerBAddress = deriveAddressPure(signerBEntropy);
+    var signerCAddress = deriveAddressPure(signerCEntropy);
+    checks.push(signerBAddress === 'rGMTQpyhaDwWTqmw4dcYHj5NPJhtWNhtRW');
+    checks.push(signerCAddress === 'rM2a5NiwBDRxoWCTnisrGaGGfmXC2w8FaW');
+    var signerListTx = buildSignerListTxJson(TEST_VECTORS[0][1], 2, [
+      { Account: TEST_VECTORS[1][1], SignerWeight: 1 },
+      { Account: signerBAddress, SignerWeight: 1 },
+      { Account: signerCAddress, SignerWeight: 1 }
+    ]);
+    signerListTx.Sequence = 42;
+    signerListTx.Fee = '12';
+    signerListTx.LastLedgerSequence = 100000000;
+    var expectedSignerListBlob =
+      '12000C240000002A201B05F5E10020230000000268400000000000000C7321ED01FA53FA5A7E77798F882ECE20B1ABC00BB358A9E55A202D0D0676BD0CE37A63744072AAA00D55DC76453AFE04C2FE95A3A9DD16793FD7B06A36A65C93B6F851D35D8565D55631AD68E1F297089EB7A1DF7600E813980A40FEB767C26B5547ADDE068114D28B177E48D9A8D057E70F7E464B498367281B98F4EB13000181147E9462FCCBAE9AF3A45BBA2025D61CA88A3D90DEE1EB1300018114A8683DC013F856ACCDD629E0730E9FBB707D0D1BE1EB1300018114E1A5027D8AE195C975364FCD00F695B760AC3359E1F1';
+    checks.push(signRekeyTxPure(testEntropy, signerListTx).blobHex === expectedSignerListBlob);
+    var removeSignerListTx = buildSignerListTxJson(TEST_VECTORS[0][1], 0, []);
+    removeSignerListTx.Sequence = 44;
+    removeSignerListTx.Fee = '12';
+    removeSignerListTx.LastLedgerSequence = 100000000;
+    checks.push(signRekeyTxPure(testEntropy, removeSignerListTx).blobHex ===
+      '12000C240000002C201B05F5E10020230000000068400000000000000C7321ED01FA53FA5A7E77798F882ECE20B1ABC00BB358A9E55A202D0D0676BD0CE37A63744028ADED70678B2071D11C080441263E0858ABC7B90F78A0F586693D096A306FB588CB2FEBDDE66DB677596AAA3C69FB465BA8D65D10478037997AA659D532E7038114D28B177E48D9A8D057E70F7E464B498367281B98');
+    var multisigPayment = {
+      TransactionType: 'Payment', Account: TEST_VECTORS[0][1],
+      Destination: signerCAddress, Amount: '1000000', DestinationTag: 777,
+      Sequence: 43, Fee: '36', LastLedgerSequence: 100000000, SigningPubKey: ''
+    };
+    var contributionA = multisigContributionPure(entropyFromSeed(TEST_VECTORS[1][0]), multisigPayment);
+    var contributionB = multisigContributionPure(signerBEntropy, multisigPayment);
+    checks.push(contributionA.Account === TEST_VECTORS[1][1] &&
+      contributionA.SigningPubKey === 'EDEFC25F3C52A373A6766B36400668E8D1D1949117A79E7477354D7346BE5D962C' &&
+      contributionA.TxnSignature === 'A3BBBE20F962A968E64E14DA65E4967012FB2F203CBB37E4017C4BF8E8730C70F602C845CA35C287C5270537861BA19C7851E2C809E6E27A283F097825257B01');
+    checks.push(contributionB.Account === signerBAddress &&
+      contributionB.SigningPubKey === 'ED951BF8B3B7C8AA4BC1B91790FC1B3FF7155CD729C2E6F038A93F5F3B9035DD85' &&
+      contributionB.TxnSignature === '926450B6DA8A7981AB52146BB455FE1166530E714645715AB165187A97C413A2F5093A3C8A698860DCB526A9AED9E3242D4ADFF71E03FD7ACE033F4512C2300F');
+    checks.push(verifyMultisigContribution(multisigPayment, contributionA) === true);
+    checks.push(verifyMultisigContribution(multisigPayment, contributionB) === true);
+    var expectedCombinedBlob =
+      '120000240000002B2E00000309201B05F5E1006140000000000F424068400000000000002473008114D28B177E48D9A8D057E70F7E464B498367281B988314E1A5027D8AE195C975364FCD00F695B760AC3359F3E0107321EDEFC25F3C52A373A6766B36400668E8D1D1949117A79E7477354D7346BE5D962C7440A3BBBE20F962A968E64E14DA65E4967012FB2F203CBB37E4017C4BF8E8730C70F602C845CA35C287C5270537861BA19C7851E2C809E6E27A283F097825257B0181147E9462FCCBAE9AF3A45BBA2025D61CA88A3D90DEE1E0107321ED951BF8B3B7C8AA4BC1B91790FC1B3FF7155CD729C2E6F038A93F5F3B9035DD857440926450B6DA8A7981AB52146BB455FE1166530E714645715AB165187A97C413A2F5093A3C8A698860DCB526A9AED9E3242D4ADFF71E03FD7ACE033F4512C2300F8114A8683DC013F856ACCDD629E0730E9FBB707D0D1BE1F1';
+    checks.push(combineMultisignedTx(multisigPayment, [contributionA, contributionB]).blobHex === expectedCombinedBlob);
+    /* Arrival order must not matter: signers sort by account ID. */
+    checks.push(combineMultisignedTx(multisigPayment, [contributionB, contributionA]).blobHex === expectedCombinedBlob);
     var purePassed = checks.every(function (ok) { return ok; });
     if (!purePassed) return Promise.resolve({ passed: false, native: false });
     if (!window.crypto || !window.crypto.subtle) {
@@ -3710,6 +5066,14 @@ function signRekeyTxNative(entropy16, tx) {
         return result.blobHex === expectedBlobs[action];
       }));
     });
+    jobs.push(signRekeyTxNative(testEntropy, signerListTx).then(function (result) {
+      return result.blobHex === expectedSignerListBlob;
+    }));
+    jobs.push(multisigContributionNative(signerBEntropy, multisigPayment).then(function (contribution) {
+      return contribution.Account === contributionB.Account &&
+        contribution.SigningPubKey === contributionB.SigningPubKey &&
+        contribution.TxnSignature === contributionB.TxnSignature;
+    }));
     return Promise.all(jobs).then(function (results) {
       var nativePassed = results.every(function (ok) { return ok; });
       return { passed: nativePassed, native: nativePassed };
@@ -3732,7 +5096,7 @@ function signRekeyTxNative(entropy16, tx) {
     if (result.passed) {
       selftestPill.className = 'pill ok';
       selftestText.textContent = 'Self-test passed';
-      selftestDetail.textContent = 'SHA-256, SHA-512 and RIPEMD-160 known answers passed, both published seed-to-address test vectors were reproduced, the RFC 8032 Ed25519 sign/verify answer matched, and fixed SetRegularKey, authorize-minter and AccountDelete transactions signed to their expected blobs' +
+      selftestDetail.textContent = 'SHA-256, SHA-512 and RIPEMD-160 known answers passed, both published seed-to-address test vectors were reproduced, the RFC 8032 Ed25519 sign/verify answer matched, and fixed SetRegularKey, authorize-minter, AccountDelete and SignerListSet transactions — plus a 2-of-3 multisig Payment, signed by two signers and combined — all matched their expected blobs' +
         (result.native ? ' — by the pure JavaScript engine and by native WebCrypto, byte for byte.' : ' by the pure JavaScript engine. Native Ed25519 is not available in this browser or context, so the pure JavaScript engine will be used.');
     } else {
       selftestPill.className = 'pill fail';

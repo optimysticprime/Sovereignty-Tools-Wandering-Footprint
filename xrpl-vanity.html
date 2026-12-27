@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>XRPL Vanity Address Generator</title>
+<title>XRPL Vanity Address Generator — make it, then rekey it</title>
 <style>
   :root{
     --bg:#e9eff6; --card:#ffffff; --card2:#f2f7fc; --ink:#10233b; --muted:#4d647c;
@@ -240,6 +240,43 @@
     /* Static 8-circle flower; the heartbeat text still updates. */
     .geo-bloom{opacity:.9}
   }
+
+  /* Four-step structure: jump links, numbered step heads, collapsed
+     advanced sections, and the optional master-key sub-block. */
+  .jump-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+  .jump-nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;
+    border:1.5px solid var(--accent);border-radius:12px;background:var(--accent-soft);color:var(--ink);
+    font-weight:800;text-decoration:none;padding:8px 4px;font-size:.98rem}
+  .jump-nav a:active{transform:translateY(1px)}
+  .step{scroll-margin-top:14px;margin-top:30px}
+  .step-head{display:flex;align-items:flex-start;gap:13px;margin:0 2px 4px}
+  .step-num{flex:none;width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:800;margin-top:2px}
+  .step-head h2{font-size:1.38rem;line-height:1.25;margin:0}
+  .step-head p{color:var(--muted);margin:5px 0 0}
+  details.adv-section{padding:0;overflow:hidden}
+  details.adv-section>summary{list-style:none;cursor:pointer;padding:18px;min-height:64px;
+    display:flex;align-items:flex-start;gap:13px}
+  details.adv-section>summary::-webkit-details-marker{display:none}
+  details.adv-section>summary .step-num{background:var(--card2);color:var(--ink);border:1.5px solid var(--line)}
+  details.adv-section>summary h2{font-size:1.22rem;line-height:1.3;margin:0;flex:1}
+  details.adv-section>summary h2 .adv-sub{display:block;font-size:.95rem;font-weight:400;color:var(--muted);margin-top:5px}
+  details.adv-section>summary::after{content:"\25B8";font-size:1.4rem;line-height:1.2;color:var(--muted);flex:none}
+  details.adv-section[open]>summary::after{content:"\25BE"}
+  .adv-body{padding:0 18px 18px}
+  .optional-box{border:1.5px dashed var(--warn);border-radius:14px;padding:4px 16px 16px;margin-top:22px}
+  .optional-box>summary{min-height:56px;font-size:1.05rem}
+  .next-step{background:var(--good-bg);border:1.5px solid var(--good);border-radius:14px;
+    padding:16px;margin:16px 0;font-size:1.08rem}
+  .next-step a{display:inline-flex;align-items:center;min-height:52px;margin-top:10px;padding:10px 18px;
+    border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none}
+  .form-title{margin:24px 0 6px;font-size:1.08rem}
+  @media (max-width:560px){
+    .jump-nav{gap:6px}
+    .jump-nav a{font-size:.92rem;padding:8px 2px}
+    details.adv-section>summary{padding:16px 14px}
+    .adv-body{padding:0 14px 16px}
+  }
 </style>
 </head>
 <body>
@@ -253,23 +290,39 @@
       <path d="M32 6 C27 13 22 21 18 29 M32 6 C32 14 32 22 32 29 M32 6 C37 13 42 21 46 29" fill="none" stroke="var(--umbrella-deep)" stroke-width="1.6" opacity=".55"/>
       <path d="M32 30 L32 50 C32 56.5 25.5 57.5 23.2 54.3 C21.4 51.8 23 48.8 25.6 49.4" fill="none" stroke="var(--umbrella-deep)" stroke-width="3.2" stroke-linecap="round"/>
     </svg></span>
-    <h1>Find an XRPL address with your word in it — and rekey it safely, all on this phone</h1>
+    <h1>Make a vanity XRPL address — then change its lock</h1>
   </div>
-  <p class="lede">This page creates brand-new XRPL accounts over and over until one matches your pattern, then shows you its address and secret family seed. Further down it can also sign rekey and authorized-minter transactions offline, so a server only ever holds a limited, replaceable key while your master seed stays on paper. Nothing is sent anywhere and nothing is stored: save this page as one file, switch on airplane mode, and open the saved file to search or sign.</p>
+  <p class="lede">Four steps, in order. <strong>1</strong> Make an address with your word in it. <strong>2</strong> Rekey it right away, so the seed that appeared on a screen is not the only lock. Steps <strong>3</strong> and <strong>4</strong> are advanced extras most people never need — they stay folded away until you open them. Nothing is sent anywhere and nothing is stored: save this page as one file, switch on airplane mode, and open the saved file to search or sign.</p>
+
+  <nav class="jump-nav" aria-label="Jump to a step">
+    <a href="#step-1">1 · Make</a>
+    <a href="#step-2">2 · Rekey</a>
+    <a href="#step-3">3 · Minter</a>
+    <a href="#step-4">4 · Merge</a>
+  </nav>
 
   <section class="card" aria-labelledby="ready-h">
-    <h2 id="ready-h">Before you search</h2>
+    <h2 id="ready-h">Before you start</h2>
     <div class="status-row">
       <span class="pill" id="selftest-pill"><span class="dot" aria-hidden="true"></span><span id="selftest-text">Running self-test…</span></span>
       <span class="pill" id="engine-pill">Engine: detecting…</span>
     </div>
-    <p class="small" id="selftest-detail">Checking the maths in this file against known answers before searching is allowed.</p>
+    <p class="small" id="selftest-detail">Checking the maths in this file against known answers before searching or signing is allowed.</p>
     <button type="button" class="primary big" id="download-btn">Save this as one HTML file</button>
-    <p class="small" style="margin-top:12px">Save the file while you are online. Then turn on <strong>airplane mode</strong> (and check Wi-Fi and Bluetooth are really off — airplane mode sometimes leaves them on), open the saved file from your Files or Downloads, confirm the self-test passed, and search there. If the save button does not work inside an app, open this page in your phone browser and use its “Save page” or “Add to Files” option instead.</p>
+    <p class="small" style="margin-top:12px">Save the file while you are online. Then turn on <strong>airplane mode</strong> (and check Wi-Fi and Bluetooth are really off — airplane mode sometimes leaves them on), open the saved file from your Files or Downloads, confirm the self-test passed, and work there. If the save button does not work inside an app, open this page in your phone browser and use its “Save page” or “Add to Files” option instead.</p>
+    <div class="warn-box"><strong>Write every seed on paper BEFORE you wipe.</strong> Wiping erases matches, pins, and generated wallets from this page permanently. Any seed that is not on paper is gone forever — there is no recovery.</div>
   </section>
 
+  <section class="step" id="step-1" aria-labelledby="step-1-h">
+    <div class="step-head">
+      <span class="step-num" aria-hidden="true">1</span>
+      <div>
+        <h2 id="step-1-h">Make your vanity address</h2>
+        <p>This page creates brand-new XRPL accounts over and over until one matches your pattern, then shows you its address and secret family seed. Pin the ones you like and write the keeper’s seed on paper.</p>
+      </div>
+    </div>
   <section class="card" aria-labelledby="pattern-h">
-    <h2 id="pattern-h">Your pattern</h2>
+    <h3 id="pattern-h" style="font-size:1.12rem;margin:0 0 10px">Your pattern</h3>
 
     <label class="field" for="pattern">Letters or numbers to look for</label>
     <input type="text" id="pattern" value="home" maxlength="12" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" aria-describedby="pattern-help">
@@ -308,7 +361,7 @@
   </section>
 
   <section class="card" aria-labelledby="search-h">
-    <h2 id="search-h">Search</h2>
+    <h3 id="search-h" style="font-size:1.12rem;margin:0 0 10px">Search</h3>
     <div class="search-controls">
       <button type="button" class="primary big" id="start-btn" disabled>Start searching</button>
       <button type="button" class="danger big" id="stop-btn" disabled>Stop</button>
@@ -339,7 +392,7 @@
   </section>
 
   <section class="card" aria-labelledby="results-h">
-    <h2 id="results-h">Results</h2>
+    <h3 id="results-h" style="font-size:1.12rem;margin:0 0 10px">Results</h3>
     <p class="small">Matches stream into the list below as they are found. <strong>Pin</strong> the ones you like and they move up into the pinned section, where they stay while the search keeps running, after you press Stop, and while you keep looking for more — then decide at your leisure which ones to write on paper. Your secret seed is hidden until you tap Reveal. Whoever holds the seed controls the account, and there is no recovery if you lose it. Write it on paper, double-check every character, and avoid screenshots.</p>
     <div class="warn-box"><strong>Clipboard warning:</strong> copied text can sync to your other devices through your keyboard or account clipboard. Prefer writing the seed on paper. If you do copy it, paste it only into your wallet app, then copy something harmless over it straight away.</div>
 
@@ -377,203 +430,571 @@
     <p class="sr-only" id="found-announce" aria-live="polite"></p>
   </section>
 
-  <section class="card" aria-labelledby="rekey-h" id="rekey-section">
-    <h2 id="rekey-h">Rekey &amp; minting setup — offline signing</h2>
-    <p>Use this to set up a new issuer wallet for minting — for example mutable dandelion NFTs and the 2027 nOMads — without ever putting the issuer’s master seed in Railway or on any website. <strong>This file stays 100% offline:</strong> it only builds and signs one transaction on this phone and gives you a signed blob. The online parts — fetching the ledger numbers and submitting the blob — happen in NFT Guardian’s Rekey page. Do the signing here in airplane mode, in the saved file, just like the search above.</p>
-
-    <div class="checklist-box">
-      <h3>Do it in this order</h3>
-      <ol>
-        <li><strong>Online first.</strong> Fund the master account. Then, in NFT Guardian’s Rekey page (or an explorer), fetch the account <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> and write both numbers down.</li>
-        <li><strong>Airplane mode ON.</strong> Open this saved file and check the self-test at the top says it passed.</li>
-        <li><strong>Fill in the form below and sign.</strong> Copy the signed blob it gives you.</li>
-        <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page to submit it — promptly, because the blob expires.</li>
-        <li><strong>Verify the change on an explorer.</strong> Then come back here and Wipe.</li>
+    <section class="card" aria-labelledby="steps-h">
+      <h3 id="steps-h" style="font-size:1.12rem;margin:0 0 10px">Safe way to search, step by step</h3>
+      <ol class="steps">
+        <li><strong>Save the file</strong> with the button near the top, while you are still online.</li>
+        <li><strong>Turn on airplane mode.</strong> Check Wi-Fi and Bluetooth are off too.</li>
+        <li><strong>Open the saved file</strong> from Files or Downloads — not a website. Confirm the self-test says it passed. If it ever says FAILED, do not use that copy.</li>
+        <li><strong>Search</strong> for your pattern. Matches appear as they are found and the search keeps going until you press Stop. Pin the ones you like as they stream by. Make sure nobody can see or record your screen.</li>
+        <li><strong>Write the seed on paper</strong> for each keeper — pinned ones first — exactly as shown. It starts with <span class="mono">sEd</span>. Avoid screenshots and avoid copying it if you can. Pins are only in this tab’s memory: closing the tab loses them.</li>
+        <li><strong>Import it into Xaman while still offline</strong> as a family seed, and confirm Xaman shows exactly the same <span class="mono">r…</span> address as this page. If the address differs, do not fund it — recheck what you typed.</li>
+        <li><strong>Only then go back online.</strong> Fund the account with just enough to activate it, confirm it arrives in Xaman, and only then send more.</li>
       </ol>
+      <details>
+        <summary>What airplane mode does — and does not — prove</summary>
+        <p>Airplane mode stops anything leaving your phone while the seed is on screen. By itself it does not prove a generator is honest: a dishonest page could still show you a seed somebody else already knows.</p>
+        <p>That is why this is one inspectable file with no network code and no storage code, a strict content-security policy that forbids connections, and a self-test that checks its maths against known answers — including two published seed-to-address test vectors — before searching is allowed. The test seeds in the source are public examples; never send funds to a test address. Only trust a copy you saved yourself from a page you trust; if somebody sends you a modified copy, do not use it.</p>
+        <p>A vanity address is not safer than any other address — it is just rarer to find. Never type your seed into a website, and never share a photo of it.</p>
+      </details>
+    </section>
+    <div class="next-step">
+      <strong>You made an address. Now change the lock — step 2.</strong><br>
+      <a href="#step-2">Go to step 2 · Rekey</a>
     </div>
-    <div class="warn-box"><strong>Write every seed on paper BEFORE you wipe.</strong> Wiping erases pinned and generated seeds from this page permanently. Any seed that is not on paper is gone forever — there is no recovery.</div>
+  </section>
 
-    <div class="which-key">
-      <h3>Which key goes where</h3>
-      <ul>
-        <li><strong>Master seed</strong> — the only seed typed on this page. It signs the change, and it stays on paper. Never put it in Railway or on a website.</li>
-        <li><strong>New wallet seed</strong> (the minting wallet or regular key being added) — <strong>never typed on this page.</strong> Only its <strong>address</strong> goes in the form below. Its seed goes on paper now, and into Railway or Xaman later.</li>
-        <li><strong>Signed blob</strong> — safe to paste online in Guardian. It is not secret, contains no seed, and can only ever do the one action you signed.</li>
-      </ul>
-    </div>
-
-    <div class="path-grid">
-      <div class="path-box recommended">
-        <span class="tag">Recommended for Railway minting</span>
-        <h3>Path A — Authorize a minting wallet</h3>
-        <p>The issuer authorizes a <strong>separate minter account</strong> with an <span class="mono">AccountSet</span> (<span class="mono">NFTokenMinter</span> field, <span class="mono">SetFlag 10</span>). Railway holds only the minter account’s seed. It can mint with <span class="mono">Account = minter</span> and <span class="mono">Issuer = issuer</span>, and can modify or burn that issuer’s NFTs where the NFT flags allow — but it <strong>cannot move the issuer’s XRP or tokens, or change the issuer’s settings</strong>.</p>
-        <p>Revoke or replace it any time from the offline master key. Minted NFTs are first owned by the minter account, so keep enough XRP there for reserves and fees; initial sale proceeds go to the minter as seller, while transfer fees (royalties) go to the issuer.</p>
-        <p><strong>Not harmless if leaked:</strong> until you revoke it, a stolen minter seed could mint unwanted NFTs under your issuer name, change mutable URIs, or burn burnable NFTs, and drain whatever XRP sits in the minter account. Keep its balance low and revoke first, ask questions later.</p>
-      </div>
-      <div class="path-box">
-        <span class="tag">General rekey — use with care</span>
-        <h3>Path B — Set a regular key</h3>
-        <p><span class="mono">SetRegularKey</span> gives the same account a second keypair. It can sign almost everything the master key can — payments, settings, and changing the regular key itself. The master-only exceptions are the account’s first transaction, disabling the master key, permanently giving up freeze, and the zero-cost key reset.</p>
-        <p><strong>A regular-key seed in a server is nearly full control if it leaks.</strong> The offline master can rotate it, but an attacker can drain the account or change keys until you do. For server minting, path A is the safer shape.</p>
-        <p>Disabling the master key is optional and comes last: only after the regular key is set, tested with a real transaction, and backed up on paper. It must be signed by the master key. Afterwards the regular key or a signer list can re-enable it — but losing the regular key with the master disabled and no signer list locks the account for good.</p>
+  <section class="step" id="step-2" aria-labelledby="step-2-h">
+    <div class="step-head">
+      <span class="step-num" aria-hidden="true">2</span>
+      <div>
+        <h2 id="step-2-h">Secure it — rekey</h2>
+        <p>Give your account a second, replaceable signing key. The master seed stays on paper as the root backup.</p>
       </div>
     </div>
+    <section class="card" aria-label="Rekey form">
+      <p><strong>Why rekey right away?</strong> The seed you just made existed on a screen, in a browser, however briefly. Rekeying adds a <strong>regular key</strong> — a second keypair for the same account. From then on, the regular key is the everyday signer that lives in Xaman or wherever you actually transact. If it is ever copied, photographed, or compromised, the master key — which never left paper — simply replaces it with a fresh one. The account survives. The address stays vanity; the lock gets changed.</p>
+      <p><strong>The master key stays alive.</strong> Rekeying does not disable it. It stays on paper as your root backup, used only to replace the regular key if something goes wrong.</p>
+      <div class="warn-box"><strong>One honest note:</strong> a regular key can do almost everything the master key can — payments, settings, even changing the regular key itself. The protection is that it is <em>replaceable</em>, not that it is weak. Treat the regular key’s seed like a real key.</div>
 
-    <h3 style="margin:20px 0 6px">Make the new wallet (only if you need one)</h3>
-    <p class="small">For Path A this new wallet is your minting wallet; for Path B it is the regular key. It is a fresh <span class="mono">sEd…</span> seed and address, made the same way as the vanity results. <strong>Write its seed on paper and label it</strong> — generating again replaces what is shown here. Only its <strong>address</strong> is filled into the form below; its seed is <strong>not</strong> typed into the signing form. If you already have the new wallet, skip this and type its address below instead.</p>
-    <button type="button" class="primary big" id="gen-second-btn" disabled>Generate new wallet (minting wallet / regular key)</button>
-    <div id="second-result"></div>
-    <p class="feedback" id="second-feedback" aria-live="polite"></p>
+      <div class="checklist-box">
+        <h3>Do it in this order</h3>
+        <ol>
+          <li><strong>Online first.</strong> Fund the master account. Then use the online check — NFT Guardian’s Rekey page, the WHD page, or an explorer — to fetch the account <strong>Sequence</strong> and <strong>LastLedgerSequence</strong>. Write both numbers down.</li>
+          <li><strong>Airplane mode ON.</strong> Open this saved file and check the self-test at the top says it passed.</li>
+          <li><strong>Make the new wallet below</strong> (or type an address you already have). Write its seed on paper and label it “regular key”. Only its <strong>address</strong> goes in the form — never its seed.</li>
+          <li><strong>Sign below with the master seed</strong> — the only seed typed in this section. Copy the signed blob it gives you.</li>
+          <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page to submit it — promptly, because the blob expires. The blob is not secret and can only do this one action.</li>
+          <li><strong>Verify on an explorer</strong> that the account’s <span class="mono">RegularKey</span> field shows the new wallet address. Then wipe this page.</li>
+        </ol>
+      </div>
 
-    <h3 style="margin:24px 0 6px">Fill in and sign — airplane mode on</h3>
-    <p class="small">First choose Path A or Path B. Then: master address, master seed (the only seed typed here), new wallet address (address only, never its seed), and the two numbers you copied from Guardian before going offline.</p>
+      <div class="which-key">
+        <h3>Which key goes where</h3>
+        <ul>
+          <li><strong>Master seed</strong> — the only seed typed in this section. It signs the change, then goes back on paper.</li>
+          <li><strong>New wallet seed</strong> (the regular key) — <strong>never typed on this page.</strong> Only its <strong>address</strong> goes in the form. Its seed goes on paper now, and into Xaman later.</li>
+          <li><strong>Signed blob</strong> — safe to paste online. It is not secret and contains no seed.</li>
+        </ul>
+      </div>
 
-    <label class="field" for="rekey-action">What do you want to do?</label>
-    <select id="rekey-action">
-      <option value="authorize-minter" selected>Path A — Authorize a minting wallet (for Railway minting; it can only mint, cannot move funds)</option>
-      <option value="set-regular">Path B — Set a regular key (full signing power, treat like master)</option>
-      <optgroup label="Other actions — remove, disable, re-enable">
-        <option value="remove-minter">Remove authorized minting wallet</option>
-        <option value="remove-regular">Remove regular key</option>
-        <option value="disable-master">Disable master key (only after regular key is tested)</option>
-        <option value="re-enable-master">Re-enable master key (signed by the regular key)</option>
-        <option value="account-delete">Close account and merge into another (AccountDelete) — permanent, 0.2 XRP fee</option>
-      </optgroup>
+      <h3 class="form-title">Make the new wallet (only if you need one)</h3>
+      <p class="small">A fresh <span class="mono">sEd…</span> seed and address, made the same way as the vanity results. <strong>Write its seed on paper and label it “regular key”</strong> — generating again replaces what is shown here. Only its <strong>address</strong> is filled into the form below. If you already have the new wallet, skip this and type its address below instead.</p>
+      <button type="button" class="primary big js-gen-btn" id="gen-regular-btn" disabled>Generate new wallet (the regular key)</button>
+      <div class="js-generated-result" id="regular-result"></div>
+      <p class="feedback js-gen-feedback" id="regular-feedback" aria-live="polite"></p>
+
+      <h3 class="form-title">Fill in and sign — airplane mode on</h3>
+      <p class="small">Master address, master seed (the only seed typed here), new wallet address (address only), and the two numbers you copied from the online check. To undo this later, choose “Remove the regular key” — signed the same way. Never remove it while the master key is disabled unless a signer list remains.</p>
+
+    <label class="field" for="rk-action">What do you want to do?</label>
+    <select id="rk-action" class="js-action" data-default="set-regular">
+      <option value="set-regular" selected>Set a regular key (the everyday signing key)</option>
+      <option value="remove-regular">Remove the regular key</option>
     </select>
-    <p class="small" id="action-help" style="margin-top:8px"></p>
+    <p class="small js-action-help" id="rk-action-help" style="margin-top:8px"></p>
 
-    <label class="field" for="master-address">Master account address — the account being changed (starts with r)</label>
-    <input type="text" class="addr-input" id="master-address" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <p class="small" style="margin-top:8px">This is the issuer/master account itself — the one that must already be funded, and whose Sequence you fetched in Guardian. If you found a vanity address above, the first result is filled in here for you.</p>
+    <label class="field" for="rk-account">Master account address — the account being rekeyed (starts with r)</label>
+    <input type="text" class="addr-input js-clear" id="rk-account" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p class="small" style="margin-top:8px">This is your vanity account itself — the one that must already be funded, and whose Sequence you fetched in the online check. If you found a vanity address in step 1, the first match is filled in here for you.</p>
 
-    <label class="field" for="signer-role">Signing with</label>
-    <select id="signer-role">
+    <label class="field" for="rk-signer-role">Signing with</label>
+    <select id="rk-signer-role" class="js-signer-role">
       <option value="master" selected>The master seed (kept offline on paper)</option>
       <option value="regular">The current regular-key seed (master already disabled)</option>
     </select>
 
-    <label class="field" for="session-seed">Master seed generated or pinned this session (optional shortcut)</label>
-    <select id="session-seed">
-      <option value="">— or type the master seed from paper below —</option>
+    <label class="field" for="rk-session-seed">Signing seed made or pinned this session (optional shortcut)</label>
+    <select id="rk-session-seed" class="js-session-seed">
+      <option value="">— or type the signing seed from paper below —</option>
     </select>
-    <p class="small" style="margin-top:8px">Picking one fills in the master seed below for you. Only pick the seed that belongs to the master account above — never the new wallet’s seed.</p>
+    <p class="small" style="margin-top:8px">Picking one fills in the signing seed below for you. Only pick the seed that belongs to the account above — never the new wallet’s seed.</p>
 
-    <label class="field" for="master-seed" id="master-seed-label">Master seed — signs this change; the ONLY seed typed on this page; keep it on paper</label>
-    <input type="password" id="master-seed" placeholder="sEd…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label class="field js-seed-label" for="rk-seed" id="rk-seed-label">Master seed — signs this change; the ONLY seed typed in this section; keep it on paper</label>
+    <input type="password" class="js-seed" id="rk-seed" placeholder="sEd…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
     <div class="btn-row">
-      <button type="button" id="toggle-seed-btn">Show seed while I check it</button>
+      <button type="button" class="js-toggle-seed" id="rk-toggle-seed">Show seed while I check it</button>
     </div>
-    <p class="small" style="margin-top:8px">This is the master account’s own seed — not the new wallet’s seed. Typed here only to sign, held only in memory, never stored or sent. The page checks it produces the master address above and refuses to sign if it does not match. (One exception: re-enabling a disabled master must be signed by the current regular key, and the label above says so when you choose that action.)</p>
+    <p class="small" style="margin-top:8px">Typed here only to sign, held only in memory, never stored or sent. The page checks it produces the account above and refuses to sign if it does not match.</p>
 
-    <div id="second-address-wrap">
-      <label class="field" for="second-address" id="second-address-label">New wallet address — the minting wallet being added (starts with r). Its seed does NOT go on this page — only its address.</label>
-      <input type="text" class="addr-input" id="second-address" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <p class="small" id="second-address-help" style="margin-top:8px">Address only. The new wallet’s seed stays on your paper for now, and goes into Railway (minting wallet) or Xaman later — never into this form.</p>
+    <div id="rk-second-wrap" class="js-second-wrap " data-default-needs-second="1">
+      <label class="field js-second-label" for="rk-second" id="rk-second-label">New wallet address — the regular key being added (starts with r). Its seed does NOT go on this page — only its address.</label>
+      <input type="text" class="addr-input js-clear" id="rk-second" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="small js-second-help" id="rk-second-help" style="margin-top:8px">Address only — its seed does not go on this page.</p>
     </div>
 
-    <div id="destination-tag-wrap" class="hidden">
-      <label class="field" for="destination-tag">Destination tag (optional)</label>
-      <input type="number" id="destination-tag" min="0" step="1" inputmode="numeric" placeholder="Only if the receiving account asks for one">
+    <div id="rk-tag-wrap" class="js-tag-wrap hidden">
+      <label class="field" for="rk-tag">Destination tag (optional)</label>
+      <input type="number" class="js-clear" id="rk-tag" min="0" step="1" inputmode="numeric" placeholder="Only if the receiving account asks for one">
       <p class="small" style="margin-top:8px">Leave this empty unless the destination is an exchange or service that told you a destination tag. A wrong tag can send the merged XRP to the wrong place inside that service.</p>
     </div>
 
     <div class="two-col">
       <div>
-        <label class="field" for="rekey-sequence">Sequence — copy from Guardian’s Rekey fetch</label>
-        <input type="number" id="rekey-sequence" min="0" step="1" inputmode="numeric" placeholder="e.g. 12345678">
+        <label class="field" for="rk-sequence">Sequence — copy from the online check</label>
+        <input type="number" class="js-clear" id="rk-sequence" min="0" step="1" inputmode="numeric" placeholder="e.g. 12345678">
       </div>
       <div>
-        <label class="field" for="rekey-fee">Fee (drops)</label>
-        <input type="number" id="rekey-fee" value="12" min="1" step="1" inputmode="numeric">
+        <label class="field" for="rk-fee">Fee (drops)</label>
+        <input type="number" class="js-fee" id="rk-fee" value="12" data-default="12" min="1" step="1" inputmode="numeric">
       </div>
     </div>
-    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from Guardian’s Rekey fetch (or an explorer) before going offline</strong> — this file cannot look them up, by design. Sequence is the master account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
 
-    <label class="field" for="rekey-lll">LastLedgerSequence — copy from Guardian’s Rekey fetch (strongly recommended)</label>
-    <input type="number" id="rekey-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number Guardian showed you">
-    <p class="small" style="margin-top:8px">Copy this exactly as Guardian’s Rekey fetch showed it (Guardian works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly in Guardian; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
-    <label class="check-row hidden" id="no-lll-confirm-wrap" for="no-lll-confirm">
-      <input type="checkbox" id="no-lll-confirm">
+    <label class="field" for="rk-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <input type="number" class="js-clear" id="rk-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
+    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <label class="check-row js-confirm-wrap hidden" id="rk-no-lll-wrap" for="rk-no-lll">
+      <input type="checkbox" class="js-confirm" id="rk-no-lll">
       <span>I understand this signed blob will never expire
         <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
       </span>
     </label>
-    <label class="check-row hidden" id="fee-confirm-wrap" for="fee-confirm">
-      <input type="checkbox" id="fee-confirm">
-      <span id="fee-confirm-text">I understand this fee is unusually large</span>
+    <label class="check-row js-confirm-wrap hidden" id="rk-fee-confirm-wrap" for="rk-fee-confirm">
+      <input type="checkbox" class="js-confirm" id="rk-fee-confirm">
+      <span class="js-fee-confirm-text" id="rk-fee-confirm-text">I understand this fee is unusually large</span>
     </label>
-    <label class="check-row hidden" id="disable-confirm-wrap" for="disable-confirm">
-      <input type="checkbox" id="disable-confirm">
+    <label class="check-row js-confirm-wrap hidden" id="rk-disable-wrap" for="rk-disable-confirm">
+      <input type="checkbox" class="js-confirm" id="rk-disable-confirm">
       <span>The regular key is set, tested, and backed up on paper
-        <span class="small">I have sent a real transaction signed by the regular key, and I understand losing it with the master disabled and no signer list locks this account forever.</span>
+        <span class="small">I have sent a real transaction signed by the regular key, and I understand that once the master is disabled it cannot be undone without the regular key — losing the regular key with no signer list locks this account forever.</span>
       </span>
     </label>
-
-    <label class="check-row hidden" id="delete-confirm-wrap" for="delete-confirm">
-      <input type="checkbox" id="delete-confirm">
+    <label class="check-row js-confirm-wrap hidden" id="rk-delete-wrap" for="rk-delete-confirm">
+      <input type="checkbox" class="js-confirm" id="rk-delete-confirm">
       <span>I understand closing this account is permanent
-        <span class="small">Eligibility was checked online first (Guardian’s Rekey fetch). The remaining XRP after the 0.2 XRP fee goes to the destination; tokens and NFTs held here are NOT merged — I have moved or burned them first. The 0.2 XRP fee is burned even if deletion fails once the transaction is in a validated ledger.</span>
+        <span class="small">Eligibility was checked online first. The remaining XRP after the 0.2 XRP fee goes to the destination; tokens and NFTs held here are NOT merged — I have moved or burned them first. The 0.2 XRP fee is burned even if deletion fails once the transaction is in a validated ledger.</span>
       </span>
     </label>
 
     <p class="small" style="margin-top:16px"><strong>Transaction preview</strong> — exactly the fields that will be signed, in plain JSON. The binary blob orders fields canonically and adds the signing public key and signature; after signing, this preview shows those too.</p>
-    <pre class="json-preview" id="rekey-preview" aria-live="polite"></pre>
-    <div id="rekey-warnings"></div>
+    <pre class="json-preview js-preview" id="rk-preview" aria-live="polite"></pre>
+    <div class="js-warnings" id="rk-warnings"></div>
 
     <div class="btn-row">
-      <button type="button" class="primary" id="sign-btn" disabled>Sign offline</button>
-      <button type="button" class="danger" id="wipe-rekey-btn">Wipe rekey secrets only</button>
+      <button type="button" class="primary js-sign-btn" id="rk-sign" disabled>Sign offline — set regular key</button>
+      <button type="button" class="danger" id="rk-wipe">Wipe secrets in this section</button>
     </div>
-    <p class="feedback" id="rekey-feedback" aria-live="polite"></p>
+    <p class="feedback js-feedback" id="rk-feedback" aria-live="polite"></p>
 
-    <div id="blob-wrap" class="hidden">
-      <label class="field" for="signed-blob">Signed blob — safe to paste online; not secret</label>
-      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page to submit. The blob is not secret and can only do this one action.</strong></p>
-      <textarea class="blob-output mono" id="signed-blob" readonly spellcheck="false"></textarea>
+    <div id="rk-blob-wrap" class="js-blob-wrap hidden">
+      <label class="field" for="rk-blob">Signed blob — safe to paste online; not secret</label>
+      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="rk-blob" readonly spellcheck="false"></textarea>
       <div class="btn-row">
-        <button type="button" id="copy-blob-btn">Copy signed blob</button>
+        <button type="button" id="rk-copy-blob">Copy signed blob</button>
       </div>
       <div class="good-box">
-        <strong>After submitting in Guardian,</strong> check the master account on an explorer: for Path A confirm the <span class="mono">NFTokenMinter</span> field shows your minting wallet address; for Path B confirm the <span class="mono">RegularKey</span> field shows the new wallet address. Wait until the transaction is validated, not just accepted. The blob cannot be altered without breaking the signature, but anyone holding it can submit it — share it only when you are ready, and never enter any seed into Guardian or any website.
+        <strong>After submitting,</strong> wait until the transaction is validated, not just accepted, then check the account on an explorer to confirm the change you signed is really there. The blob cannot be altered without breaking the signature, but anyone holding it can submit it — share it only when you are ready, and never enter any seed into Guardian or any website.
       </div>
     </div>
 
-    <details>
-      <summary>The full minting setup, step by step (your dandelions &amp; 2027 nOMads)</summary>
-      <ol class="steps" style="margin-top:12px">
-        <li><strong>Offline, generate both wallets.</strong> Find the issuer address with the vanity search above, then generate the minter keypair in this section. Write <em>both</em> seeds on paper, labelled clearly — issuer master seed, minter seed — and double-check every character. The issuer master seed never goes into Railway, a website, or a photo.</li>
-        <li><strong>Test on testnet first</strong> with throwaway seeds you will never use on mainnet: fund test accounts from a faucet, sign an authorize-minter transaction here, submit the blob to testnet, and mint a test NFT. Same tool, same format — only the sequence, fee, and ledger numbers come from the testnet account.</li>
-        <li><strong>Fund both mainnet accounts.</strong> Base reserve is 1 XRP per account and each owned object (NFT page, offer, trust line) adds a 0.2 XRP owner reserve — check current reserve values, and keep a buffer on top for NFT pages and fees. The minter needs the larger working balance, because minted NFTs and sell offers sit on the minter account first. The issuer can stay lean.</li>
-        <li><strong>Online, fetch the numbers in NFT Guardian’s Rekey page</strong> (or an explorer): the master account’s Sequence and the LastLedgerSequence. Write both down, then go to airplane mode in the saved file.</li>
-        <li><strong>Sign “Path A — Authorize a minting wallet”</strong> here with the master seed — the only seed typed on this page — and the minting wallet’s address only. Check the preview shows the right master and minting wallet addresses before signing.</li>
-        <li><strong>Airplane mode off, paste only the blob into Guardian’s Rekey page to submit.</strong> Verify on an explorer that the master account now shows your minting wallet in its <span class="mono">NFTokenMinter</span> field. Then wipe here — after every seed is on paper.</li>
-        <li><strong>Put only two things in Railway:</strong> the minter seed (as a secret environment variable, for example <span class="mono">MINTER_SEED</span>) and the issuer address (for example <span class="mono">ISSUER_ADDRESS</span>). The issuer master seed stays on paper. Anyone with Railway access still cannot touch issuer funds.</li>
-        <li><strong>Mint from the backend</strong> with <span class="mono">Account</span> = minter, <span class="mono">Issuer</span> = issuer address, a <span class="mono">NFTokenTaxon</span> for the collection, the <span class="mono">URI</span> hex-encoded, and <span class="mono">Flags</span> including <span class="mono">tfMutable = 16</span> for mutable NFTs. The DynamicNFT amendment is live, but mutability must be set at mint — it cannot be added later. Decide the other flags (transferable, burnable, only-XRP) before minting too; they are permanent. Later, the issuer or its authorized minter can change a mutable NFT’s URI with <span class="mono">NFTokenModify</span>.</li>
-        <li><strong>Mint one, check it, then mint the collection.</strong> Confirm the NFT shows the right issuer, taxon, flags, and URI, and that a modify works on a throwaway mutable NFT before the real run.</li>
-      </ol>
-      <p><strong>Rotating or revoking.</strong> Minter: sign “Authorize minter” again with a fresh minter address to replace it (an account has at most one), or “Remove authorized minter” (<span class="mono">ClearFlag 10</span>, no minter field) to revoke outright — then update Railway with the new seed and move any XRP/NFTs out of the old minter account. Regular key: sign “Set / replace regular key” with the new key’s address, or “Remove regular key” (the field is simply omitted) — never remove it while the master is disabled unless a signer list remains. Re-enabling the master is an <span class="mono">AccountSet</span> with <span class="mono">ClearFlag 4</span> signed by the regular key. Every one of these is signed here, offline, the same way.</p>
-      <p><strong>If a seed leaks.</strong> Minter seed: revoke or replace the minter from the offline master immediately, then empty the old minter account — issuer funds were never at risk, but unauthorized mints or URI changes are possible until you revoke. Regular-key seed: rotate it from the master immediately and check the account for transactions you did not make; if the master was disabled, an attacker may already have rotated the regular key, which is exactly why a regular key does not belong in a server. Master seed: move everything to a fresh account — there is no rotation for a master key, only disabling it, and a leaked master can race you.</p>
-    </details>
+      <details class="optional-box" id="disable-master-box">
+        <summary>Optional, later: disable or re-enable the master key</summary>
+        <p><strong>This is not part of rekeying, and most people should skip it.</strong> Rekeying above already gives you a replaceable everyday key while the master stays alive on paper.</p>
+        <p>Disabling the master key makes the original seed permanently unable to sign. Only consider it after the regular key is set, tested with a real transaction, and backed up on paper. <strong>It cannot be undone without the regular key</strong> (or a signer list): if you then lose the regular key, the account is locked forever and the master seed on paper cannot save it. Disabling must be signed by the master seed itself; re-enabling is signed by the current regular key.</p>
+        <p class="small">Fetch fresh Sequence and LastLedgerSequence numbers online first, then sign here in airplane mode, exactly like rekeying.</p>
+
+    <label class="field" for="dm-action">What do you want to do?</label>
+    <select id="dm-action" class="js-action" data-default="disable-master">
+      <option value="disable-master" selected>Disable the master key (optional, later)</option>
+      <option value="re-enable-master">Re-enable the master key (signed by the regular key)</option>
+    </select>
+    <p class="small js-action-help" id="dm-action-help" style="margin-top:8px"></p>
+
+    <label class="field" for="dm-account">Master account address — the account whose master key changes (starts with r)</label>
+    <input type="text" class="addr-input js-clear" id="dm-account" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p class="small" style="margin-top:8px">The same vanity account. Fetch its Sequence and LastLedgerSequence in the online check first, just like rekeying.</p>
+
+    <label class="field" for="dm-signer-role">Signing with</label>
+    <select id="dm-signer-role" class="js-signer-role">
+      <option value="master" selected>The master seed (kept offline on paper)</option>
+      <option value="regular">The current regular-key seed (master already disabled)</option>
+    </select>
+
+    <label class="field" for="dm-session-seed">Signing seed made or pinned this session (optional shortcut)</label>
+    <select id="dm-session-seed" class="js-session-seed">
+      <option value="">— or type the signing seed from paper below —</option>
+    </select>
+    <p class="small" style="margin-top:8px">Picking one fills in the signing seed below for you. Only pick the seed that belongs to the account above — never the new wallet’s seed.</p>
+
+    <label class="field js-seed-label" for="dm-seed" id="dm-seed-label">Master seed — signs this change; the ONLY seed typed in this section; keep it on paper</label>
+    <input type="password" class="js-seed" id="dm-seed" placeholder="sEd…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div class="btn-row">
+      <button type="button" class="js-toggle-seed" id="dm-toggle-seed">Show seed while I check it</button>
+    </div>
+    <p class="small" style="margin-top:8px">Typed here only to sign, held only in memory, never stored or sent. The page checks it produces the account above and refuses to sign if it does not match.</p>
+
+    <div id="dm-second-wrap" class="js-second-wrap hidden" data-default-needs-second="0">
+      <label class="field js-second-label" for="dm-second" id="dm-second-label">New wallet address (not needed for this action)</label>
+      <input type="text" class="addr-input js-clear" id="dm-second" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="small js-second-help" id="dm-second-help" style="margin-top:8px">Address only — its seed does not go on this page.</p>
+    </div>
+
+    <div id="dm-tag-wrap" class="js-tag-wrap hidden">
+      <label class="field" for="dm-tag">Destination tag (optional)</label>
+      <input type="number" class="js-clear" id="dm-tag" min="0" step="1" inputmode="numeric" placeholder="Only if the receiving account asks for one">
+      <p class="small" style="margin-top:8px">Leave this empty unless the destination is an exchange or service that told you a destination tag. A wrong tag can send the merged XRP to the wrong place inside that service.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label class="field" for="dm-sequence">Sequence — copy from the online check</label>
+        <input type="number" class="js-clear" id="dm-sequence" min="0" step="1" inputmode="numeric" placeholder="e.g. 12345678">
+      </div>
+      <div>
+        <label class="field" for="dm-fee">Fee (drops)</label>
+        <input type="number" class="js-fee" id="dm-fee" value="12" data-default="12" min="1" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
+
+    <label class="field" for="dm-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <input type="number" class="js-clear" id="dm-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
+    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <label class="check-row js-confirm-wrap hidden" id="dm-no-lll-wrap" for="dm-no-lll">
+      <input type="checkbox" class="js-confirm" id="dm-no-lll">
+      <span>I understand this signed blob will never expire
+        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="dm-fee-confirm-wrap" for="dm-fee-confirm">
+      <input type="checkbox" class="js-confirm" id="dm-fee-confirm">
+      <span class="js-fee-confirm-text" id="dm-fee-confirm-text">I understand this fee is unusually large</span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="dm-disable-wrap" for="dm-disable-confirm">
+      <input type="checkbox" class="js-confirm" id="dm-disable-confirm">
+      <span>The regular key is set, tested, and backed up on paper
+        <span class="small">I have sent a real transaction signed by the regular key, and I understand that once the master is disabled it cannot be undone without the regular key — losing the regular key with no signer list locks this account forever.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="dm-delete-wrap" for="dm-delete-confirm">
+      <input type="checkbox" class="js-confirm" id="dm-delete-confirm">
+      <span>I understand closing this account is permanent
+        <span class="small">Eligibility was checked online first. The remaining XRP after the 0.2 XRP fee goes to the destination; tokens and NFTs held here are NOT merged — I have moved or burned them first. The 0.2 XRP fee is burned even if deletion fails once the transaction is in a validated ledger.</span>
+      </span>
+    </label>
+
+    <p class="small" style="margin-top:16px"><strong>Transaction preview</strong> — exactly the fields that will be signed, in plain JSON. The binary blob orders fields canonically and adds the signing public key and signature; after signing, this preview shows those too.</p>
+    <pre class="json-preview js-preview" id="dm-preview" aria-live="polite"></pre>
+    <div class="js-warnings" id="dm-warnings"></div>
+
+    <div class="btn-row">
+      <button type="button" class="primary js-sign-btn" id="dm-sign" disabled>Sign offline — master key change</button>
+      <button type="button" class="danger" id="dm-wipe">Wipe secrets in this section</button>
+    </div>
+    <p class="feedback js-feedback" id="dm-feedback" aria-live="polite"></p>
+
+    <div id="dm-blob-wrap" class="js-blob-wrap hidden">
+      <label class="field" for="dm-blob">Signed blob — safe to paste online; not secret</label>
+      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="dm-blob" readonly spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button type="button" id="dm-copy-blob">Copy signed blob</button>
+      </div>
+      <div class="good-box">
+        <strong>After submitting,</strong> wait until the transaction is validated, not just accepted, then check the account on an explorer to confirm the change you signed is really there. The blob cannot be altered without breaking the signature, but anyone holding it can submit it — share it only when you are ready, and never enter any seed into Guardian or any website.
+      </div>
+    </div>
+
+      </details>
+    </section>
   </section>
 
-  <section class="card" aria-labelledby="steps-h">
-    <h2 id="steps-h">Safe way to use the vanity search, step by step</h2>
-    <ol class="steps">
-      <li><strong>Save the file</strong> with the button near the top, while you are still online.</li>
-      <li><strong>Turn on airplane mode.</strong> Check Wi-Fi and Bluetooth are off too.</li>
-      <li><strong>Open the saved file</strong> from Files or Downloads — not a website. Confirm the self-test says it passed. If it ever says FAILED, do not use that copy.</li>
-      <li><strong>Search</strong> for your pattern. Matches appear as they are found and the search keeps going until you press Stop. Pin the ones you like as they stream by. Make sure nobody can see or record your screen.</li>
-      <li><strong>Write the seed on paper</strong> for each keeper — pinned ones first — exactly as shown. It starts with <span class="mono">sEd</span>. Avoid screenshots and avoid copying it if you can. Pins are only in this tab’s memory: closing the tab loses them.</li>
-      <li><strong>Import it into Xaman while still offline</strong> as a family seed, and confirm Xaman shows exactly the same <span class="mono">r…</span> address as this page. If the address differs, do not fund it — recheck what you typed.</li>
-      <li><strong>Only then go back online.</strong> Fund the account with just enough to activate it, confirm it arrives in Xaman, and only then send more.</li>
-    </ol>
-    <details>
-      <summary>What airplane mode does — and does not — prove</summary>
-      <p>Airplane mode stops anything leaving your phone while the seed is on screen. By itself it does not prove a generator is honest: a dishonest page could still show you a seed somebody else already knows.</p>
-      <p>That is why this is one inspectable file with no network code and no storage code, a strict content-security policy that forbids connections, and a self-test that checks its maths against known answers — including two published seed-to-address test vectors — before searching is allowed. The test seeds in the source are public examples; never send funds to a test address. Only trust a copy you saved yourself from a page you trust; if somebody sends you a modified copy, do not use it.</p>
-      <p>For real funds or server minting, use the rekey section above: an authorized minter for minting, or a regular key (and only later, disabling the master) for general use. Test on testnet or a small account first: disabling the master key before a regular key works can lock the funds forever.</p>
-      <p>A vanity address is not safer than any other address — it is just rarer to find. Never type your seed into a website, and never share a photo of it.</p>
-    </details>
+  <details class="card adv-section step" id="step-3">
+    <summary>
+      <span class="step-num" aria-hidden="true">3</span>
+      <h2 id="step-3-h">Advanced: assign a minting wallet
+        <span class="adv-sub">Only if you issue NFTs. Most people never need this — tap to open.</span>
+      </h2>
+    </summary>
+    <div class="adv-body">
+      <p><strong>This is not rekeying.</strong> Step 2 changed who can sign for your account. This step is different: it authorizes a <strong>separate minting wallet</strong> that can mint NFTs for an issuer account — and nothing else on that account. If you do not issue NFTs, close this section and forget it exists.</p>
+      <p>The minting wallet can mint (and modify or burn, where an NFT’s flags allow) under the issuer’s name, but it <strong>cannot move the issuer’s XRP or tokens, or change the issuer’s settings</strong>. That is what makes it safe enough for a server: the server holds only the minting wallet’s seed, while the issuer’s master seed stays on paper and never goes in Railway or on any website.</p>
+      <div class="warn-box"><strong>Not harmless if leaked:</strong> until you revoke it, a stolen minting-wallet seed could mint unwanted NFTs under your issuer name, change mutable URIs, or burn burnable NFTs, and drain whatever XRP sits in the minting wallet. Keep its balance low, and revoke first, ask questions later.</div>
+
+      <div class="checklist-box">
+        <h3>Do it in this order</h3>
+        <ol>
+          <li><strong>Offline, make both wallets.</strong> The issuer address (step 1) and the minting wallet below. Write <em>both</em> seeds on paper, labelled clearly — issuer master seed, minting wallet seed.</li>
+          <li><strong>Test on testnet first</strong> with throwaway seeds you will never use on mainnet: fund test accounts from a faucet, sign an authorize-minter transaction here, submit the blob to testnet, and mint a test NFT.</li>
+          <li><strong>Fund both mainnet accounts.</strong> Base reserve is 1 XRP per account and each owned object (NFT page, offer, trust line) adds a 0.2 XRP owner reserve — check current reserve values, and keep a buffer on top. The minting wallet needs the larger working balance, because minted NFTs and sell offers sit there first. The issuer can stay lean.</li>
+          <li><strong>Online, fetch the numbers</strong> in NFT Guardian’s Rekey page, the WHD page, or an explorer: the issuer account’s Sequence and the LastLedgerSequence. Write both down.</li>
+          <li><strong>Airplane mode ON.</strong> Sign below with the issuer master seed — the only seed typed in this section — and the minting wallet’s address only.</li>
+          <li><strong>Airplane mode OFF.</strong> Paste only the blob into Guardian’s Rekey page to submit. Verify on an explorer that the issuer account now shows your minting wallet in its <span class="mono">NFTokenMinter</span> field. Then wipe this page.</li>
+        </ol>
+      </div>
+
+      <h3 class="form-title">Make the minting wallet (only if you need one)</h3>
+      <p class="small">A fresh <span class="mono">sEd…</span> seed and address. <strong>Write its seed on paper and label it “minting wallet”</strong> — generating again replaces what is shown here. Only its <strong>address</strong> is filled into the form below. If you already have a minting wallet, skip this and type its address below instead.</p>
+      <button type="button" class="primary big js-gen-btn" id="gen-minter-btn" disabled>Generate minting wallet</button>
+      <div class="js-generated-result" id="minter-result"></div>
+      <p class="feedback js-gen-feedback" id="minter-feedback" aria-live="polite"></p>
+
+      <h3 class="form-title">Fill in and sign — airplane mode on</h3>
+      <p class="small">Issuer address, issuer master seed (the only seed typed here), minting wallet address (address only), and the two numbers from the online check. To undo this later, choose “Remove the authorized minting wallet” — signed the same way, no minting wallet address needed.</p>
+
+    <label class="field" for="mn-action">What do you want to do?</label>
+    <select id="mn-action" class="js-action" data-default="authorize-minter">
+      <option value="authorize-minter" selected>Authorize a minting wallet</option>
+      <option value="remove-minter">Remove the authorized minting wallet</option>
+    </select>
+    <p class="small js-action-help" id="mn-action-help" style="margin-top:8px"></p>
+
+    <label class="field" for="mn-account">Issuer account address — the account that issues the NFTs (starts with r)</label>
+    <input type="text" class="addr-input js-clear" id="mn-account" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p class="small" style="margin-top:8px">This is the issuer account itself — already funded, with its Sequence fetched in the online check. Its master seed stays on paper; it is never put in a server.</p>
+
+    <label class="field" for="mn-signer-role">Signing with</label>
+    <select id="mn-signer-role" class="js-signer-role">
+      <option value="master" selected>The master seed (kept offline on paper)</option>
+      <option value="regular">The current regular-key seed (master already disabled)</option>
+    </select>
+
+    <label class="field" for="mn-session-seed">Signing seed made or pinned this session (optional shortcut)</label>
+    <select id="mn-session-seed" class="js-session-seed">
+      <option value="">— or type the signing seed from paper below —</option>
+    </select>
+    <p class="small" style="margin-top:8px">Picking one fills in the signing seed below for you. Only pick the seed that belongs to the account above — never the new wallet’s seed.</p>
+
+    <label class="field js-seed-label" for="mn-seed" id="mn-seed-label">Master seed — signs this change; the ONLY seed typed in this section; keep it on paper</label>
+    <input type="password" class="js-seed" id="mn-seed" placeholder="sEd…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div class="btn-row">
+      <button type="button" class="js-toggle-seed" id="mn-toggle-seed">Show seed while I check it</button>
+    </div>
+    <p class="small" style="margin-top:8px">Typed here only to sign, held only in memory, never stored or sent. The page checks it produces the account above and refuses to sign if it does not match.</p>
+
+    <div id="mn-second-wrap" class="js-second-wrap " data-default-needs-second="1">
+      <label class="field js-second-label" for="mn-second" id="mn-second-label">Minting wallet address — the separate wallet being authorized (starts with r). Its seed does NOT go on this page — only its address.</label>
+      <input type="text" class="addr-input js-clear" id="mn-second" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="small js-second-help" id="mn-second-help" style="margin-top:8px">Address only — its seed does not go on this page.</p>
+    </div>
+
+    <div id="mn-tag-wrap" class="js-tag-wrap hidden">
+      <label class="field" for="mn-tag">Destination tag (optional)</label>
+      <input type="number" class="js-clear" id="mn-tag" min="0" step="1" inputmode="numeric" placeholder="Only if the receiving account asks for one">
+      <p class="small" style="margin-top:8px">Leave this empty unless the destination is an exchange or service that told you a destination tag. A wrong tag can send the merged XRP to the wrong place inside that service.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label class="field" for="mn-sequence">Sequence — copy from the online check</label>
+        <input type="number" class="js-clear" id="mn-sequence" min="0" step="1" inputmode="numeric" placeholder="e.g. 12345678">
+      </div>
+      <div>
+        <label class="field" for="mn-fee">Fee (drops)</label>
+        <input type="number" class="js-fee" id="mn-fee" value="12" data-default="12" min="1" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
+
+    <label class="field" for="mn-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <input type="number" class="js-clear" id="mn-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
+    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <label class="check-row js-confirm-wrap hidden" id="mn-no-lll-wrap" for="mn-no-lll">
+      <input type="checkbox" class="js-confirm" id="mn-no-lll">
+      <span>I understand this signed blob will never expire
+        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="mn-fee-confirm-wrap" for="mn-fee-confirm">
+      <input type="checkbox" class="js-confirm" id="mn-fee-confirm">
+      <span class="js-fee-confirm-text" id="mn-fee-confirm-text">I understand this fee is unusually large</span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="mn-disable-wrap" for="mn-disable-confirm">
+      <input type="checkbox" class="js-confirm" id="mn-disable-confirm">
+      <span>The regular key is set, tested, and backed up on paper
+        <span class="small">I have sent a real transaction signed by the regular key, and I understand that once the master is disabled it cannot be undone without the regular key — losing the regular key with no signer list locks this account forever.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="mn-delete-wrap" for="mn-delete-confirm">
+      <input type="checkbox" class="js-confirm" id="mn-delete-confirm">
+      <span>I understand closing this account is permanent
+        <span class="small">Eligibility was checked online first. The remaining XRP after the 0.2 XRP fee goes to the destination; tokens and NFTs held here are NOT merged — I have moved or burned them first. The 0.2 XRP fee is burned even if deletion fails once the transaction is in a validated ledger.</span>
+      </span>
+    </label>
+
+    <p class="small" style="margin-top:16px"><strong>Transaction preview</strong> — exactly the fields that will be signed, in plain JSON. The binary blob orders fields canonically and adds the signing public key and signature; after signing, this preview shows those too.</p>
+    <pre class="json-preview js-preview" id="mn-preview" aria-live="polite"></pre>
+    <div class="js-warnings" id="mn-warnings"></div>
+
+    <div class="btn-row">
+      <button type="button" class="primary js-sign-btn" id="mn-sign" disabled>Sign offline — authorize minter</button>
+      <button type="button" class="danger" id="mn-wipe">Wipe secrets in this section</button>
+    </div>
+    <p class="feedback js-feedback" id="mn-feedback" aria-live="polite"></p>
+
+    <div id="mn-blob-wrap" class="js-blob-wrap hidden">
+      <label class="field" for="mn-blob">Signed blob — safe to paste online; not secret</label>
+      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="mn-blob" readonly spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button type="button" id="mn-copy-blob">Copy signed blob</button>
+      </div>
+      <div class="good-box">
+        <strong>After submitting,</strong> wait until the transaction is validated, not just accepted, then check the account on an explorer to confirm the change you signed is really there. The blob cannot be altered without breaking the signature, but anyone holding it can submit it — share it only when you are ready, and never enter any seed into Guardian or any website.
+      </div>
+    </div>
+
+      <details>
+        <summary>Putting the minting wallet in a server (for example Railway)</summary>
+        <p style="margin-top:12px"><strong>Only two things go in the server:</strong> the minting wallet seed (as a secret environment variable, for example <span class="mono">MINTER_SEED</span>) and the issuer address (for example <span class="mono">ISSUER_ADDRESS</span>). Type the minting seed in by hand from your paper, then check the address the server derives from it matches your minting wallet address exactly, then seal it. The issuer master seed never goes in. Anyone with server access still cannot touch issuer funds.</p>
+        <p><strong>Minting from the backend:</strong> <span class="mono">Account</span> = minting wallet, <span class="mono">Issuer</span> = issuer address, a <span class="mono">NFTokenTaxon</span> for the collection, the <span class="mono">URI</span> hex-encoded, and <span class="mono">Flags</span> decided before minting — including <span class="mono">tfMutable = 16</span> if the NFT must be mutable, because mutability can only be set at mint and cannot be added later. The other flags (transferable, burnable, only-XRP) are permanent too. Minted NFTs are first owned by the minting wallet, so initial sale proceeds go there as seller, while transfer fees (royalties) go to the issuer.</p>
+        <p><strong>Mint one, check it, then mint the collection.</strong> Confirm the NFT shows the right issuer, taxon, flags, and URI, and that a modify works on a throwaway mutable NFT before the real run.</p>
+        <p><strong>Rotating or revoking:</strong> authorize a fresh minting wallet to replace the old one (an account has at most one), or remove it outright — then update the server with the new seed and move any XRP or NFTs out of the old minting wallet.</p>
+      </details>
+    </div>
+  </details>
+
+  <details class="card adv-section step" id="step-4">
+    <summary>
+      <span class="step-num" aria-hidden="true">4</span>
+      <h2 id="step-4-h">Advanced: close &amp; merge an account
+        <span class="adv-sub">Permanently close an account and move its remaining XRP. Tap to open.</span>
+      </h2>
+    </summary>
+    <div class="adv-body">
+      <p>This closes an account for good and merges its remaining XRP into another account you choose. It is a different job from rekeying: nothing here changes keys — the account itself goes away.</p>
+      <div class="warn-box">
+        <p style="margin:0 0 10px"><strong>Read this before signing:</strong></p>
+        <ul class="plain">
+          <li><strong>Closing is permanent</strong> for this account state. Afterwards the account is gone from the ledger (it could only be recreated by funding it again, with a fresh sequence).</li>
+          <li><strong>Only XRP merges.</strong> Tokens and NFTs held here are not moved — move or burn them first, or they block deletion.</li>
+          <li><strong>The fee is 0.2 XRP</strong> (200000 drops), and it is <strong>burned even if deletion fails</strong>, once the transaction is included in a validated ledger. Submit the blob with <span class="mono">fail_hard</span> so a failing deletion is not applied and the fee is not burned.</li>
+          <li><strong>Check eligibility online first</strong> (Guardian’s Rekey fetch or an explorer): the account must be old enough (its Sequence + 255 at or below the current ledger), own no deletion blockers (trust lines with balances, escrows, checks, payment channels, or NFT pages — issued NFTs must all be burned), and hold 1000 objects or fewer.</li>
+          <li>The <strong>destination must be a different, already-funded account</strong>. Only its address goes in the form — never its seed.</li>
+        </ul>
+      </div>
+      <div class="checklist-box">
+        <h3>Do it in this order</h3>
+        <ol>
+          <li><strong>Online first.</strong> Check eligibility, and fetch the account <strong>Sequence</strong> and <strong>LastLedgerSequence</strong>. Write both numbers down.</li>
+          <li><strong>Airplane mode ON.</strong> Open this saved file, confirm the self-test passed, fill in the form, tick the permanence confirmation, and sign with the account’s master seed — the only seed typed in this section.</li>
+          <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page and submit it with <span class="mono">fail_hard</span>, promptly, before it expires.</li>
+          <li><strong>Verify on an explorer</strong> that the closed account is gone and the destination received the remaining XRP. Then wipe this page.</li>
+        </ol>
+      </div>
+      <h3 class="form-title">Fill in and sign — airplane mode on</h3>
+
+    <label class="field" for="mg-action">What do you want to do?</label>
+    <select id="mg-action" class="js-action" data-default="account-delete">
+      <option value="account-delete" selected>Close this account and merge its XRP into another account</option>
+    </select>
+    <p class="small js-action-help" id="mg-action-help" style="margin-top:8px"></p>
+
+    <label class="field" for="mg-account">Account to close — its address (starts with r)</label>
+    <input type="text" class="addr-input js-clear" id="mg-account" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p class="small" style="margin-top:8px">The account being closed and merged away. It must already be funded and eligible (checked online first), and its Sequence comes from the online check.</p>
+
+    <label class="field" for="mg-signer-role">Signing with</label>
+    <select id="mg-signer-role" class="js-signer-role">
+      <option value="master" selected>The master seed (kept offline on paper)</option>
+      <option value="regular">The current regular-key seed (master already disabled)</option>
+    </select>
+
+    <label class="field" for="mg-session-seed">Signing seed made or pinned this session (optional shortcut)</label>
+    <select id="mg-session-seed" class="js-session-seed">
+      <option value="">— or type the signing seed from paper below —</option>
+    </select>
+    <p class="small" style="margin-top:8px">Picking one fills in the signing seed below for you. Only pick the seed that belongs to the account above — never the new wallet’s seed.</p>
+
+    <label class="field js-seed-label" for="mg-seed" id="mg-seed-label">Master seed — signs this change; the ONLY seed typed in this section; keep it on paper</label>
+    <input type="password" class="js-seed" id="mg-seed" placeholder="sEd…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div class="btn-row">
+      <button type="button" class="js-toggle-seed" id="mg-toggle-seed">Show seed while I check it</button>
+    </div>
+    <p class="small" style="margin-top:8px">Typed here only to sign, held only in memory, never stored or sent. The page checks it produces the account above and refuses to sign if it does not match.</p>
+
+    <div id="mg-second-wrap" class="js-second-wrap " data-default-needs-second="1">
+      <label class="field js-second-label" for="mg-second" id="mg-second-label">Destination address — funded account receiving the remaining XRP (starts with r). Its seed does NOT go on this page — only its address.</label>
+      <input type="text" class="addr-input js-clear" id="mg-second" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="small js-second-help" id="mg-second-help" style="margin-top:8px">Address only — its seed does not go on this page.</p>
+    </div>
+
+    <div id="mg-tag-wrap" class="js-tag-wrap hidden">
+      <label class="field" for="mg-tag">Destination tag (optional)</label>
+      <input type="number" class="js-clear" id="mg-tag" min="0" step="1" inputmode="numeric" placeholder="Only if the receiving account asks for one">
+      <p class="small" style="margin-top:8px">Leave this empty unless the destination is an exchange or service that told you a destination tag. A wrong tag can send the merged XRP to the wrong place inside that service.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label class="field" for="mg-sequence">Sequence — copy from the online check</label>
+        <input type="number" class="js-clear" id="mg-sequence" min="0" step="1" inputmode="numeric" placeholder="e.g. 12345678">
+      </div>
+      <div>
+        <label class="field" for="mg-fee">Fee (drops)</label>
+        <input type="number" class="js-fee" id="mg-fee" value="200000" data-default="200000" min="1" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. The fee for closing an account is 200000 drops (0.2 XRP) — see the warning above.</p>
+
+    <label class="field" for="mg-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <input type="number" class="js-clear" id="mg-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
+    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <label class="check-row js-confirm-wrap hidden" id="mg-no-lll-wrap" for="mg-no-lll">
+      <input type="checkbox" class="js-confirm" id="mg-no-lll">
+      <span>I understand this signed blob will never expire
+        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="mg-fee-confirm-wrap" for="mg-fee-confirm">
+      <input type="checkbox" class="js-confirm" id="mg-fee-confirm">
+      <span class="js-fee-confirm-text" id="mg-fee-confirm-text">I understand this fee is unusually large</span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="mg-disable-wrap" for="mg-disable-confirm">
+      <input type="checkbox" class="js-confirm" id="mg-disable-confirm">
+      <span>The regular key is set, tested, and backed up on paper
+        <span class="small">I have sent a real transaction signed by the regular key, and I understand that once the master is disabled it cannot be undone without the regular key — losing the regular key with no signer list locks this account forever.</span>
+      </span>
+    </label>
+    <label class="check-row js-confirm-wrap hidden" id="mg-delete-wrap" for="mg-delete-confirm">
+      <input type="checkbox" class="js-confirm" id="mg-delete-confirm">
+      <span>I understand closing this account is permanent
+        <span class="small">Eligibility was checked online first. The remaining XRP after the 0.2 XRP fee goes to the destination; tokens and NFTs held here are NOT merged — I have moved or burned them first. The 0.2 XRP fee is burned even if deletion fails once the transaction is in a validated ledger.</span>
+      </span>
+    </label>
+
+    <p class="small" style="margin-top:16px"><strong>Transaction preview</strong> — exactly the fields that will be signed, in plain JSON. The binary blob orders fields canonically and adds the signing public key and signature; after signing, this preview shows those too.</p>
+    <pre class="json-preview js-preview" id="mg-preview" aria-live="polite"></pre>
+    <div class="js-warnings" id="mg-warnings"></div>
+
+    <div class="btn-row">
+      <button type="button" class="primary js-sign-btn" id="mg-sign" disabled>Sign offline — close &amp; merge</button>
+      <button type="button" class="danger" id="mg-wipe">Wipe secrets in this section</button>
+    </div>
+    <p class="feedback js-feedback" id="mg-feedback" aria-live="polite"></p>
+
+    <div id="mg-blob-wrap" class="js-blob-wrap hidden">
+      <label class="field" for="mg-blob">Signed blob — safe to paste online; not secret</label>
+      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="mg-blob" readonly spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button type="button" id="mg-copy-blob">Copy signed blob</button>
+      </div>
+      <div class="good-box">
+        <strong>After submitting,</strong> wait until the transaction is validated, not just accepted, then check the account on an explorer to confirm the change you signed is really there. The blob cannot be altered without breaking the signature, but anyone holding it can submit it — share it only when you are ready, and never enter any seed into Guardian or any website.
+      </div>
+    </div>
+
+    </div>
+  </details>
+
+  <section class="card" aria-labelledby="finish-h">
+    <h2 id="finish-h">Finish: wipe everything</h2>
+    <p>When every seed you need is written on paper and checked, wipe this page. Wiping clears matches and pins from step 1, generated wallets and signing seeds from steps 2–4, and every signed blob — all sections at once. Anything not on paper is gone forever.</p>
+    <button type="button" class="danger big" id="wipe-btn-bottom" disabled>Wipe everything, all sections</button>
+    <p class="feedback" id="wipe-bottom-feedback" aria-live="polite"></p>
   </section>
 </main>
 <script>
@@ -1444,6 +1865,8 @@ function signRekeyTxNative(entropy16, tx) {
   var pinnedCountLive = $('pinned-count-live');
   var progressBox = $('progress');
   var wipeBtn = $('wipe-btn');
+  var wipeBtnBottom = $('wipe-btn-bottom');
+  var wipeBottomFeedback = $('wipe-bottom-feedback');
   var keepLookingBtn = $('keep-looking-btn');
   var wipeConfirmBox = $('wipe-confirm-box');
   var wipeConfirmText = $('wipe-confirm-text');
@@ -1465,43 +1888,6 @@ function signRekeyTxNative(entropy16, tx) {
   var enginePill = $('engine-pill');
   var searchNote = $('search-note');
   var initialSearchNote = searchNote.textContent;
-  var genSecondBtn = $('gen-second-btn');
-  var secondResultBox = $('second-result');
-  var secondFeedback = $('second-feedback');
-  var rekeyAction = $('rekey-action');
-  var actionHelp = $('action-help');
-  var masterAddressInput = $('master-address');
-  var signerRoleSelect = $('signer-role');
-  var sessionSeedSelect = $('session-seed');
-  var masterSeedInput = $('master-seed');
-  var masterSeedLabel = $('master-seed-label');
-  var toggleSeedBtn = $('toggle-seed-btn');
-  var secondAddressWrap = $('second-address-wrap');
-  var secondAddressLabel = $('second-address-label');
-  var secondAddressInput = $('second-address');
-  var secondAddressHelp = $('second-address-help');
-  var destinationTagWrap = $('destination-tag-wrap');
-  var destinationTagInput = $('destination-tag');
-  var deleteConfirmWrap = $('delete-confirm-wrap');
-  var deleteConfirm = $('delete-confirm');
-  var sequenceInput = $('rekey-sequence');
-  var feeInput = $('rekey-fee');
-  var lllInput = $('rekey-lll');
-  var noLllWrap = $('no-lll-confirm-wrap');
-  var noLllConfirm = $('no-lll-confirm');
-  var feeConfirmWrap = $('fee-confirm-wrap');
-  var feeConfirm = $('fee-confirm');
-  var feeConfirmText = $('fee-confirm-text');
-  var disableConfirmWrap = $('disable-confirm-wrap');
-  var disableConfirm = $('disable-confirm');
-  var rekeyPreview = $('rekey-preview');
-  var rekeyWarnings = $('rekey-warnings');
-  var signBtn = $('sign-btn');
-  var wipeRekeyBtn = $('wipe-rekey-btn');
-  var rekeyFeedback = $('rekey-feedback');
-  var blobWrap = $('blob-wrap');
-  var signedBlobInput = $('signed-blob');
-  var copyBlobBtn = $('copy-blob-btn');
 
   /* Streaming limits that keep the phone responsive no matter how
      fast matches arrive: only the newest stream cards live in the
@@ -1544,10 +1930,7 @@ function signRekeyTxNative(entropy16, tx) {
     pinnedCount: 0,
     wipeConfirmPending: false,
     pickerTimerId: null,
-    secondKeypair: null,
-    secondTimerId: null,
-    secondRevealed: false,
-    signedBlob: ''
+    generated: { regular: null, minter: null }
   };
 
   /* Timing evidence for the slicing above: how long the longest
@@ -1705,6 +2088,13 @@ function signRekeyTxNative(entropy16, tx) {
     updateStartButton();
   }
 
+  function anySecretsOnPage() {
+    if (state.results.length > 0 || state.searching) return true;
+    if (state.generated.regular || state.generated.minter) return true;
+    return forms.some(function (form) {
+      return !!form.signedBlob || !!form.els.seed.value;
+    });
+  }
   function updateStartButton() {
     var canStart = state.selfTestPassed && state.patternValid && !state.searching;
     startBtn.disabled = !canStart;
@@ -1717,8 +2107,9 @@ function signRekeyTxNative(entropy16, tx) {
     keepLookingBtn.className = (!state.searching && state.results.length > 0)
       ? 'primary' : 'primary hidden';
     keepLookingBtn.disabled = !canStart;
-    wipeBtn.disabled = !(state.results.length > 0 || state.searching ||
-      state.secondKeypair || state.signedBlob || masterSeedInput.value);
+    var wipeDisabled = !anySecretsOnPage();
+    wipeBtn.disabled = wipeDisabled;
+    wipeBtnBottom.disabled = wipeDisabled;
     liveRow.className = state.searching ? 'live-row searching' : 'live-row';
     progressBox.className = state.searching ? 'progress searching' : 'progress';
   }
@@ -1917,12 +2308,12 @@ function signRekeyTxNative(entropy16, tx) {
     });
     var useIssuerBtn = document.createElement('button');
     useIssuerBtn.type = 'button';
-    useIssuerBtn.textContent = 'Use as master account below';
+    useIssuerBtn.textContent = 'Use in step 2 — rekey this address';
     useIssuerBtn.addEventListener('click', function () {
-      masterAddressInput.value = result.address;
-      updateRekeyPreview();
-      document.getElementById('rekey-section').scrollIntoView({ block: 'start' });
-      rekeyFeedback.textContent = 'Master account address filled in from your vanity result. Its seed is the master seed: pick it in the “master seed generated or pinned this session” shortcut, or type it from paper. The new wallet below contributes only its address.';
+      forms.forEach(function (form) { form.els.account.value = result.address; });
+      updateAllPreviews();
+      document.getElementById('step-2').scrollIntoView({ block: 'start' });
+      formsByKey.rekey.els.feedback.textContent = 'Master account address filled in from your vanity result. Its seed is the master seed: pick it in the “signing seed made or pinned this session” shortcut, or type it from paper. The new wallet contributes only its address.';
     });
     row.appendChild(pinBtn);
     row.appendChild(revealBtn);
@@ -2022,9 +2413,11 @@ function signRekeyTxNative(entropy16, tx) {
     state.results.push(result);
     state.resultsById[result.id] = result;
     state.pendingMatches.push(result);
-    if (state.results.length === 1 && !masterAddressInput.value.trim()) {
-      masterAddressInput.value = address;
-      updateRekeyPreview();
+    if (state.results.length === 1) {
+      forms.forEach(function (form) {
+        if (!form.els.account.value.trim()) form.els.account.value = address;
+      });
+      updateAllPreviews();
     }
     var now = performance.now();
     if (now - state.lastAnnounceAt > 2000) {
@@ -2139,10 +2532,10 @@ function signRekeyTxNative(entropy16, tx) {
       wipeConfirmBox.className = 'warn-box hidden';
     }
   }
-  /* Wipe everything secret on the page: stop any search at once,
-     clear matches and pins, the generated second keypair, the
-     signing seed and any signed blob, and put every control back
-     to a clean enabled state so new credentials can go straight in. */
+  /* Wipe everything secret on the page, across all four steps:
+     stop any search at once, clear matches and pins, both generated
+     wallets, every signing seed and every signed blob, and put every
+     control back to a clean enabled state. */
   function wipeEverything() {
     state.resultsGeneration++;
     state.runId++;
@@ -2173,49 +2566,27 @@ function signRekeyTxNative(entropy16, tx) {
     state.tried = 0;
     state.foundThisRun = 0;
     state.elapsedMs = 0;
-    liveStatus.textContent = 'Wiped. Not searching — enter a pattern and start again, or put new credentials in the rekey section below.';
-    /* Rekey section back to a clean slate, ready for new credentials. */
-    if (state.secondTimerId) { clearInterval(state.secondTimerId); state.secondTimerId = null; }
-    if (state.secondKeypair) { state.secondKeypair.seed = ''; state.secondKeypair.address = ''; }
-    state.secondKeypair = null;
-    state.secondRevealed = false;
-    state.signedBlob = '';
-    secondResultBox.replaceChildren();
-    secondFeedback.textContent = '';
-    masterAddressInput.value = '';
-    secondAddressInput.value = '';
-    masterSeedInput.value = '';
-    masterSeedInput.type = 'password';
-    toggleSeedBtn.textContent = 'Show seed while I check it';
-    sessionSeedSelect.value = '';
-    sequenceInput.value = '';
-    destinationTagInput.value = '';
-    deleteConfirm.checked = false;
-    lllInput.value = '';
-    feeInput.value = '12';
-    rekeyAction.value = 'authorize-minter';
-    signerRoleSelect.value = 'master';
-    noLllConfirm.checked = false;
-    feeConfirm.checked = false;
-    disableConfirm.checked = false;
-    destinationTagInput.value = '';
-    deleteConfirm.checked = false;
-    signedBlobInput.value = '';
-    blobWrap.className = 'hidden';
-    rekeyFeedback.textContent = '';
+    liveStatus.textContent = 'Wiped. Not searching — enter a pattern and start again, or put new credentials in the steps below.';
+    clearGenerated('regular');
+    clearGenerated('minter');
+    forms.forEach(function (form) { resetForm(form); });
     setInputsDisabled(false);
-    rebuildSessionSeedPicker();
-    updateRekeyPreview();
+    rebuildSessionSeedPickers();
+    updateAllPreviews();
     updateCounts();
     updateStats(true);
     updateStartButton();
-    globalFeedback.textContent = 'Everything wiped from this page: matches, pins, generated keypair, signing seed and signed blob. Anything you wrote on paper is now the only copy.';
+    var message = 'Everything wiped from this page, all sections: matches, pins, generated wallets, signing seeds and signed blobs. Anything you wrote on paper is now the only copy.';
+    globalFeedback.textContent = message;
+    wipeBottomFeedback.textContent = message;
   }
   function requestWipe() {
     if (state.pinnedCount > 0 && !state.wipeConfirmPending) {
       state.wipeConfirmPending = true;
       updateWipeConfirm();
-      globalFeedback.textContent = 'You have pinned matches — wipe anyway only if every seed is written on paper. Seeds not on paper are gone forever after wiping.';
+      var message = 'You have pinned matches — wipe anyway only if every seed is written on paper. Seeds not on paper are gone forever after wiping.';
+      globalFeedback.textContent = message;
+      wipeBottomFeedback.textContent = message;
       wipeConfirmBox.scrollIntoView({ block: 'nearest' });
       return;
     }
@@ -2466,115 +2837,244 @@ function signRekeyTxNative(entropy16, tx) {
   keepLookingBtn.addEventListener('click', startSearch);
   stopBtn.addEventListener('click', stopSearch);
   wipeBtn.addEventListener('click', requestWipe);
+  wipeBtnBottom.addEventListener('click', requestWipe);
   $('wipe-confirm-btn').addEventListener('click', wipeEverything);
   $('wipe-cancel-btn').addEventListener('click', function () {
     state.wipeConfirmPending = false;
     wipeConfirmBox.className = 'warn-box hidden';
     globalFeedback.textContent = 'Kept. Your pins and matches are untouched — write the keepers on paper when you are ready.';
+    wipeBottomFeedback.textContent = '';
   });
 
-  /* ---------- Rekey & minting setup: offline signing ---------- */
+  /* ---------- Steps 2-4: offline signing, one form per step ----------
+     Each step has its own form and explains only itself, but all four
+     forms share the same collect / preview / sign logic and the same
+     cryptography above. Step 2 rekeys (plus the optional master-key
+     sub-block), step 3 authorizes a minting wallet, step 4 closes
+     and merges an account. */
   var ACTION_INFO = {
-    'authorize-minter': {
-      help: 'Path A: the master seed signs, and only the minting wallet ADDRESS goes in below — never its seed. Afterwards that wallet can mint (and modify or burn, where NFT flags allow) for this master account, and nothing else on it: it cannot move the master account’s funds.',
-      secondLabel: 'New wallet address — the minting wallet being added (starts with r). Its seed does NOT go on this page — only its address.', needsSecond: true, forcedRole: null
-    },
-    'remove-minter': {
-      help: 'Signed by the master seed; no new wallet address is needed. This revokes the authorized minting wallet immediately once validated. Do this first if a minting wallet seed may have leaked.',
-      secondLabel: '', needsSecond: false, forcedRole: null
-    },
     'set-regular': {
-      help: 'Path B: the master seed signs, and only the new wallet ADDRESS goes in below — never its seed. This replaces any existing regular key. A regular key can sign almost everything, so treat the new wallet’s seed like a master seed.',
-      secondLabel: 'New wallet address — the regular key being added (starts with r). Its seed does NOT go on this page — only its address.', needsSecond: true, forcedRole: null
+      help: 'The master seed signs, and only the new wallet ADDRESS goes in below — never its seed. This replaces any existing regular key. The master key stays alive on paper.',
+      secondLabel: 'New wallet address — the regular key being added (starts with r). Its seed does NOT go on this page — only its address.',
+      secondHelp: 'Address only. The new wallet’s seed stays on your paper for now, and goes into Xaman later — never into this form.',
+      needsSecond: true, forcedRole: null
     },
     'remove-regular': {
-      help: 'Signed by the master seed (or current regular key); no new wallet address is needed. This removes the regular key. Never do this while the master key is disabled unless a signer list remains — the ledger will refuse to remove the last way to sign, and forcing it would lock the account.',
-      secondLabel: '', needsSecond: false, forcedRole: null
+      help: 'Signed by the master seed (or the current regular key); no new wallet address is needed. This removes the regular key, leaving the master as the only signer.',
+      secondLabel: '', secondHelp: '', needsSecond: false, forcedRole: null
     },
     'disable-master': {
       help: 'This MUST be signed by the master seed itself; no new wallet address is needed. Only do it after the regular key is set, tested with a real transaction, and backed up on paper.',
-      secondLabel: '', needsSecond: false, forcedRole: 'master'
-    },
-    'account-delete': {
-      help: 'Close the master account above and merge its remaining XRP into the destination account. The master seed signs — the only seed typed here — and only the destination ADDRESS goes in below. Closing is permanent for this account state: afterwards the account is gone from the ledger (it could only be recreated by funding it again, with a fresh sequence).',
-      secondLabel: 'Destination address — funded account receiving the remaining XRP (starts with r). Its seed does NOT go on this page — only its address.',
-      secondHelp: 'Address only, and it must be a different, already-funded account. The destination’s seed is never typed here.',
-      needsSecond: true, forcedRole: 'master'
+      secondLabel: '', secondHelp: '', needsSecond: false, forcedRole: 'master'
     },
     're-enable-master': {
       help: 'The one exception: this is signed by the current regular-key seed, because the disabled master cannot sign. Enter that regular-key seed below — the page checks it is not the master seed, and you should confirm on an explorer that the signer address matches the account’s RegularKey field.',
-      secondLabel: '', needsSecond: false, forcedRole: 'regular'
+      secondLabel: '', secondHelp: '', needsSecond: false, forcedRole: 'regular'
+    },
+    'authorize-minter': {
+      help: 'The issuer master seed signs, and only the minting wallet ADDRESS goes in below — never its seed. Afterwards that wallet can mint for this issuer account, and nothing else on it: it cannot move the issuer’s funds.',
+      secondLabel: 'Minting wallet address — the separate wallet being authorized (starts with r). Its seed does NOT go on this page — only its address.',
+      secondHelp: 'Address only. The minting wallet’s seed stays on your paper for now, and goes into the server later — never into this form.',
+      needsSecond: true, forcedRole: null
+    },
+    'remove-minter': {
+      help: 'Signed by the issuer master seed; no minting wallet address is needed. This revokes the authorized minting wallet immediately once validated. Do this first if a minting wallet seed may have leaked.',
+      secondLabel: '', secondHelp: '', needsSecond: false, forcedRole: null
+    },
+    'account-delete': {
+      help: 'Close the account above and merge its remaining XRP into the destination account. The master seed signs — the only seed typed in this section — and only the destination ADDRESS goes in below.',
+      secondLabel: 'Destination address — funded account receiving the remaining XRP (starts with r). Its seed does NOT go on this page — only its address.',
+      secondHelp: 'Address only, and it must be a different, already-funded account. The destination’s seed is never typed here.',
+      needsSecond: true, forcedRole: 'master'
     }
   };
 
-  /* The picker is capped — pinned matches plus the newest fifty —
-     and rebuilt at most a few times a second. Rebuilding it for
-     every match, with every match in it, was one of the things
-     that froze the page once matches piled up. Older unpinned
-     seeds are still on their cards (show older matches, then
-     reveal or copy), and pinning a keeper puts it in the picker. */
-  function rebuildSessionSeedPicker() {
+  var forms = [];
+  var formsByKey = {};
+  function makeForm(key, prefix, accountNoun, generatedSlot) {
+    var els = {
+      action: $(prefix + '-action'), help: $(prefix + '-action-help'),
+      account: $(prefix + '-account'), signerRole: $(prefix + '-signer-role'),
+      sessionSeed: $(prefix + '-session-seed'), seed: $(prefix + '-seed'),
+      seedLabel: $(prefix + '-seed-label'), toggleSeed: $(prefix + '-toggle-seed'),
+      secondWrap: $(prefix + '-second-wrap'), secondLabel: $(prefix + '-second-label'),
+      second: $(prefix + '-second'), secondHelp: $(prefix + '-second-help'),
+      tagWrap: $(prefix + '-tag-wrap'), tag: $(prefix + '-tag'),
+      sequence: $(prefix + '-sequence'), fee: $(prefix + '-fee'), lll: $(prefix + '-lll'),
+      noLllWrap: $(prefix + '-no-lll-wrap'), noLll: $(prefix + '-no-lll'),
+      feeWrap: $(prefix + '-fee-confirm-wrap'), feeConfirm: $(prefix + '-fee-confirm'),
+      feeText: $(prefix + '-fee-confirm-text'),
+      disableWrap: $(prefix + '-disable-wrap'), disable: $(prefix + '-disable-confirm'),
+      deleteWrap: $(prefix + '-delete-wrap'), deleteConfirm: $(prefix + '-delete-confirm'),
+      preview: $(prefix + '-preview'), warnings: $(prefix + '-warnings'),
+      sign: $(prefix + '-sign'), wipe: $(prefix + '-wipe'),
+      feedback: $(prefix + '-feedback'), blobWrap: $(prefix + '-blob-wrap'),
+      blob: $(prefix + '-blob'), copyBlob: $(prefix + '-copy-blob')
+    };
+    var form = { key: key, prefix: prefix, els: els, accountNoun: accountNoun,
+      generatedSlot: generatedSlot, signedBlob: '' };
+    forms.push(form);
+    formsByKey[key] = form;
+    [els.action, els.account, els.signerRole, els.second, els.tag,
+     els.sequence, els.fee, els.lll].forEach(function (el) {
+      el.addEventListener('input', function () { updatePreview(form); });
+      el.addEventListener('change', function () { updatePreview(form); });
+    });
+    els.action.addEventListener('change', function () {
+      els.deleteConfirm.checked = false;
+      els.disable.checked = false;
+      updatePreview(form);
+    });
+    els.seed.addEventListener('input', updateStartButton);
+    els.sign.addEventListener('click', function () { signForm(form); });
+    els.wipe.addEventListener('click', function () { wipeForm(form); });
+    els.copyBlob.addEventListener('click', function () {
+      if (form.signedBlob) copyText(form.signedBlob, els.feedback, 'Signed blob');
+    });
+    els.toggleSeed.addEventListener('click', function () {
+      var showing = els.seed.type === 'text';
+      els.seed.type = showing ? 'password' : 'text';
+      els.toggleSeed.textContent = showing ? 'Show seed while I check it' : 'Hide seed';
+      if (!showing) {
+        setTimeout(function () {
+          els.seed.type = 'password';
+          els.toggleSeed.textContent = 'Show seed while I check it';
+        }, 60000);
+      }
+    });
+    els.sessionSeed.addEventListener('change', function () {
+      var value = els.sessionSeed.value;
+      if (!value) return;
+      if (value.indexOf('generated:') === 0) {
+        var slot = state.generated[value.slice(10)];
+        if (slot) {
+          els.seed.value = slot.seed;
+          if (els.signerRole.value === 'master' && !els.account.value.trim()) {
+            els.account.value = slot.address;
+          }
+        }
+      } else if (value.indexOf('result:') === 0) {
+        var result = state.resultsById[Number(value.slice(7))];
+        if (result) {
+          els.seed.value = getSeed(result);
+          if (els.signerRole.value === 'master') els.account.value = result.address;
+        }
+      }
+      updatePreview(form);
+      updateStartButton();
+      els.feedback.textContent = 'Signing seed filled in from this session. Check it belongs to the account above — not the new wallet. It stays masked and is only used to sign on this phone.';
+    });
+    return form;
+  }
+  makeForm('rekey', 'rk', 'master account', 'regular');
+  makeForm('masterToggle', 'dm', 'master account', null);
+  makeForm('minter', 'mn', 'issuer account', 'minter');
+  makeForm('merge', 'mg', 'account being closed', null);
+
+  /* Jump links open the folded advanced sections they point at. */
+  document.querySelectorAll('a[href^="#step-"]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      var target = document.querySelector(link.getAttribute('href'));
+      if (target && target.tagName === 'DETAILS') target.open = true;
+    });
+  });
+
+  /* The session-seed pickers are capped — pinned matches plus the
+     newest fifty — and rebuilt at most a few times a second.
+     Rebuilding them for every match, with every match in them, was
+     one of the things that froze the page once matches piled up. */
+  function rebuildSessionSeedPickers() {
     if (state.pickerTimerId) { clearTimeout(state.pickerTimerId); state.pickerTimerId = null; }
-    var previous = sessionSeedSelect.value;
-    sessionSeedSelect.replaceChildren();
-    var placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = '— or type the master seed from paper below —';
-    sessionSeedSelect.appendChild(placeholder);
     var pinned = state.results.filter(function (result) { return result.pinned; });
     var recent = state.results.filter(function (result) { return !result.pinned; }).slice(-50);
-    pinned.forEach(function (result) {
-      var option = document.createElement('option');
-      option.value = 'result:' + result.id;
-      option.textContent = 'Pinned master seed — ' + result.address;
-      sessionSeedSelect.appendChild(option);
+    forms.forEach(function (form) {
+      var select = form.els.sessionSeed;
+      var previous = select.value;
+      select.replaceChildren();
+      var placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '— or type the signing seed from paper below —';
+      select.appendChild(placeholder);
+      pinned.forEach(function (result) {
+        var option = document.createElement('option');
+        option.value = 'result:' + result.id;
+        option.textContent = 'Pinned master seed — ' + result.address;
+        select.appendChild(option);
+      });
+      recent.forEach(function (result) {
+        var option = document.createElement('option');
+        option.value = 'result:' + result.id;
+        option.textContent = 'Match master seed — ' + result.address;
+        select.appendChild(option);
+      });
+      ['regular', 'minter'].forEach(function (slotKey) {
+        var slot = state.generated[slotKey];
+        if (!slot) return;
+        var option = document.createElement('option');
+        option.value = 'generated:' + slotKey;
+        option.textContent = 'Generated ' + (slotKey === 'regular' ? 'regular-key' : 'minting') +
+          ' wallet — only pick this if THIS wallet is the master account — ' + slot.address;
+        select.appendChild(option);
+      });
+      select.value = previous;
+      if (select.value !== previous) select.value = '';
     });
-    recent.forEach(function (result) {
-      var option = document.createElement('option');
-      option.value = 'result:' + result.id;
-      option.textContent = 'Match master seed — ' + result.address;
-      sessionSeedSelect.appendChild(option);
-    });
-    if (state.secondKeypair) {
-      var option2 = document.createElement('option');
-      option2.value = 'second';
-      option2.textContent = 'New wallet just generated — only pick this if THIS wallet is the master account — ' + state.secondKeypair.address;
-      sessionSeedSelect.appendChild(option2);
-    }
-    sessionSeedSelect.value = previous;
-    if (sessionSeedSelect.value !== previous) sessionSeedSelect.value = '';
   }
   function schedulePickerRebuild(immediate) {
-    if (immediate) { rebuildSessionSeedPicker(); return; }
+    if (immediate) { rebuildSessionSeedPickers(); return; }
     if (state.pickerTimerId) return;
     state.pickerTimerId = setTimeout(function () {
       state.pickerTimerId = null;
-      rebuildSessionSeedPicker();
+      rebuildSessionSeedPickers();
     }, 300);
   }
 
-  function hideSecondSeed() {
-    if (state.secondTimerId) { clearInterval(state.secondTimerId); state.secondTimerId = null; }
-    state.secondRevealed = false;
-    var seedText = $('second-seed-text');
-    var note = $('second-seed-note');
-    var btn = $('second-reveal-btn');
-    if (seedText) seedText.textContent = '•••••••••••••••••••••••••••••••';
-    if (note) note.textContent = 'Hidden. Reveal it only when nobody can see your screen.';
-    if (btn) btn.textContent = 'Reveal seed';
+  /* Generated wallets: step 2 makes the regular key, step 3 makes
+     the minting wallet. Each fills only its own form's address box. */
+  var GENERATED_INFO = {
+    regular: { formKey: 'rekey', label: 'regular key',
+      seedLabel: 'New wallet secret seed — write this on paper, label it “regular key”; do NOT type it into the signing form below',
+      done: 'New wallet generated; only its ADDRESS has been filled in below. Write its seed on paper and label it “regular key” — do not type that seed into the signing form. Import it into Xaman while still offline and confirm Xaman shows this exact address before relying on it.' },
+    minter: { formKey: 'minter', label: 'minting wallet',
+      seedLabel: 'Minting wallet secret seed — write this on paper, label it “minting wallet”; do NOT type it into the signing form below',
+      done: 'Minting wallet generated; only its ADDRESS has been filled in below. Write its seed on paper and label it “minting wallet” — do not type that seed into the signing form. It goes into the server later, typed by hand from paper.' }
+  };
+  function hideGeneratedSeed(slotKey) {
+    var slot = state.generated[slotKey];
+    if (!slot) return;
+    if (slot.timerId) { clearInterval(slot.timerId); slot.timerId = null; }
+    slot.revealed = false;
+    if (slot.seedText) slot.seedText.textContent = '•••••••••••••••••••••••••••••••';
+    if (slot.note) slot.note.textContent = 'Hidden. Reveal it only when nobody can see your screen.';
+    if (slot.revealBtn) slot.revealBtn.textContent = 'Reveal seed';
   }
-  function generateSecondKeypair() {
+  function clearGenerated(slotKey) {
+    var slot = state.generated[slotKey];
+    if (slot) {
+      if (slot.timerId) clearInterval(slot.timerId);
+      slot.seed = ''; slot.address = '';
+    }
+    state.generated[slotKey] = null;
+    $(slotKey + '-result').replaceChildren();
+    $(slotKey + '-feedback').textContent = '';
+  }
+  function generateWallet(slotKey) {
     if (!state.selfTestPassed) return;
+    var feedbackEl = $(slotKey + '-feedback');
     if (!window.crypto || !window.crypto.getRandomValues) {
-      secondFeedback.textContent = 'This browser does not offer secure random numbers here, so generating is disabled.';
+      feedbackEl.textContent = 'This browser does not offer secure random numbers here, so generating is disabled.';
       return;
     }
+    var info = GENERATED_INFO[slotKey];
     var entropy = new Uint8Array(16);
     window.crypto.getRandomValues(entropy);
     var seed = seedFromEntropy(entropy);
     var address = deriveAddressPure(entropy);
-    state.secondKeypair = { address: address, seed: seed };
-    secondResultBox.replaceChildren();
+    var slot = { address: address, seed: seed, revealed: false, timerId: null,
+      seedText: null, note: null, revealBtn: null };
+    state.generated[slotKey] = slot;
+    var resultBox = $(slotKey + '-result');
+    resultBox.replaceChildren();
     var card = document.createElement('div');
     card.className = 'result';
     var addrEl = document.createElement('div');
@@ -2585,17 +3085,17 @@ function signRekeyTxNative(entropy16, tx) {
     seedBox.className = 'seed-box';
     var seedLabel = document.createElement('div');
     seedLabel.className = 'seed-label';
-    seedLabel.textContent = 'New wallet secret seed — write this on paper; do NOT type it into the signing form below';
+    seedLabel.textContent = info.seedLabel;
     var seedText = document.createElement('div');
     seedText.className = 'seed-text mono';
-    seedText.id = 'second-seed-text';
     var note = document.createElement('div');
     note.className = 'tiny';
-    note.id = 'second-seed-note';
     seedBox.appendChild(seedLabel);
     seedBox.appendChild(seedText);
     seedBox.appendChild(note);
     card.appendChild(seedBox);
+    slot.seedText = seedText;
+    slot.note = note;
     var feedback = document.createElement('p');
     feedback.className = 'feedback';
     feedback.setAttribute('aria-live', 'polite');
@@ -2603,42 +3103,42 @@ function signRekeyTxNative(entropy16, tx) {
     row.className = 'btn-row';
     var revealBtn = document.createElement('button');
     revealBtn.type = 'button';
-    revealBtn.id = 'second-reveal-btn';
     revealBtn.addEventListener('click', function () {
-      if (state.secondRevealed) { hideSecondSeed(); return; }
-      if (!state.secondKeypair) return;
-      state.secondRevealed = true;
-      seedText.textContent = state.secondKeypair.seed;
+      if (slot.revealed) { hideGeneratedSeed(slotKey); return; }
+      if (state.generated[slotKey] !== slot) return;
+      slot.revealed = true;
+      seedText.textContent = slot.seed;
       revealBtn.textContent = 'Hide seed';
       var secondsLeft = 60;
       note.textContent = 'Showing for ' + secondsLeft + ' seconds, then it hides itself.';
-      if (state.secondTimerId) clearInterval(state.secondTimerId);
-      state.secondTimerId = setInterval(function () {
+      if (slot.timerId) clearInterval(slot.timerId);
+      slot.timerId = setInterval(function () {
         secondsLeft--;
-        if (secondsLeft <= 0) { hideSecondSeed(); return; }
+        if (secondsLeft <= 0) { hideGeneratedSeed(slotKey); return; }
         note.textContent = 'Showing for ' + secondsLeft + ' seconds, then it hides itself.';
       }, 1000);
     });
+    slot.revealBtn = revealBtn;
     var copyAddrBtn = document.createElement('button');
     copyAddrBtn.type = 'button';
     copyAddrBtn.textContent = 'Copy address';
     copyAddrBtn.addEventListener('click', function () {
-      if (state.secondKeypair) copyText(state.secondKeypair.address, feedback, 'Address');
+      copyText(slot.address, feedback, 'Address');
     });
     var copySeedBtn = document.createElement('button');
     copySeedBtn.type = 'button';
     copySeedBtn.textContent = 'Copy seed';
     copySeedBtn.addEventListener('click', function () {
-      if (state.secondKeypair) copyText(state.secondKeypair.seed, feedback, 'Seed');
+      copyText(slot.seed, feedback, 'Seed');
     });
     var useMasterBtn = document.createElement('button');
     useMasterBtn.type = 'button';
     useMasterBtn.textContent = 'Use this as the MASTER account instead (advanced)';
     useMasterBtn.addEventListener('click', function () {
-      if (!state.secondKeypair) return;
-      masterAddressInput.value = state.secondKeypair.address;
-      updateRekeyPreview();
-      rekeyFeedback.textContent = 'This wallet is now the MASTER account below, so its seed is the master seed. Write it on paper, then generate another new wallet for the minting wallet or regular key — only that new wallet’s address goes in the form.';
+      if (state.generated[slotKey] !== slot) return;
+      forms.forEach(function (form) { form.els.account.value = slot.address; });
+      updateAllPreviews();
+      formsByKey[info.formKey].els.feedback.textContent = 'This wallet is now the MASTER account, so its seed is the master seed. Write it on paper, then generate another new wallet for the ' + info.label + ' — only that new wallet’s address goes in the form.';
     });
     row.appendChild(revealBtn);
     row.appendChild(copyAddrBtn);
@@ -2646,14 +3146,17 @@ function signRekeyTxNative(entropy16, tx) {
     row.appendChild(useMasterBtn);
     card.appendChild(row);
     card.appendChild(feedback);
-    secondResultBox.appendChild(card);
-    hideSecondSeed();
-    secondAddressInput.value = address;
-    rebuildSessionSeedPicker();
-    updateRekeyPreview();
-    secondFeedback.textContent = 'New wallet generated; only its ADDRESS has been filled in below. Write its seed on paper and label it minting wallet or regular key — do not type that seed into the signing form. Import it into Xaman while still offline and confirm Xaman shows this exact address before funding it.';
+    resultBox.appendChild(card);
+    hideGeneratedSeed(slotKey);
+    var form = formsByKey[info.formKey];
+    form.els.second.value = address;
+    rebuildSessionSeedPickers();
+    updatePreview(form);
+    feedbackEl.textContent = info.done;
     updateStartButton();
   }
+  $('gen-regular-btn').addEventListener('click', function () { generateWallet('regular'); });
+  $('gen-minter-btn').addEventListener('click', function () { generateWallet('minter'); });
 
   function parseWholeNumber(input) {
     var text = input.value.trim();
@@ -2662,20 +3165,21 @@ function signRekeyTxNative(entropy16, tx) {
     return Number(text);
   }
 
-  function collectRekey(forSigning) {
-    var action = rekeyAction.value;
+  function collectForm(form, forSigning) {
+    var els = form.els;
+    var action = els.action.value;
     var info = ACTION_INFO[action];
-    var account = masterAddressInput.value.trim();
-    var second = secondAddressInput.value.trim();
-    var destinationTag = parseWholeNumber(destinationTagInput);
-    var sequence = parseWholeNumber(sequenceInput);
-    var fee = parseWholeNumber(feeInput);
-    var lll = parseWholeNumber(lllInput);
+    var account = els.account.value.trim();
+    var second = els.second.value.trim();
+    var destinationTag = parseWholeNumber(els.tag);
+    var sequence = parseWholeNumber(els.sequence);
+    var fee = parseWholeNumber(els.fee);
+    var lll = parseWholeNumber(els.lll);
     var errors = [];
     var warnings = [];
-    if (!account) errors.push('Enter the master account address — the account being changed.');
+    if (!account) errors.push('Enter the ' + form.accountNoun + ' address — the account being changed.');
     else if (!accountIdFromAddress(account)) {
-      errors.push('The master account address is not a valid classic XRPL address (r…). Check every character — X-addresses are not accepted here.');
+      errors.push('The ' + form.accountNoun + ' address is not a valid classic XRPL address (r…). Check every character — X-addresses are not accepted here.');
     }
     if (info.needsSecond) {
       if (!second) errors.push(action === 'account-delete'
@@ -2688,16 +3192,16 @@ function signRekeyTxNative(entropy16, tx) {
           ? 'The destination cannot be the account being closed. Enter a different, funded account to receive the remaining XRP.'
           : action === 'set-regular'
             ? 'The new wallet address cannot be the master account’s own address. Generate a different new wallet.'
-            : 'The minting wallet must be a different account from the master account. Generate a separate new wallet.');
+            : 'The minting wallet must be a different account from the issuer account. Generate a separate new wallet.');
       }
     }
     if (action === 'account-delete' && destinationTag !== null &&
         (!isFinite(destinationTag) || destinationTag > 4294967295)) {
       errors.push('The destination tag must be a whole number that fits in 32 bits, or left empty.');
     }
-    if (sequence === null) errors.push('Enter the Sequence — copy it from Guardian’s Rekey fetch (or an explorer) before going offline. It is not 0 for a funded account.');
+    if (sequence === null) errors.push('Enter the Sequence — copy it from the online check (Guardian’s Rekey fetch, the WHD page, or an explorer) before going offline. It is not 0 for a funded account.');
     else if (!isFinite(sequence) || sequence > 4294967295) errors.push('The sequence must be a whole number that fits in 32 bits.');
-    else if (sequence === 0) warnings.push('Sequence 0 is almost certainly wrong for a funded account. Double-check it in Guardian’s Rekey fetch or on an explorer.');
+    else if (sequence === 0) warnings.push('Sequence 0 is almost certainly wrong for a funded account. Double-check it in the online check or on an explorer.');
     if (fee === null) errors.push(action === 'account-delete'
       ? 'Enter a fee in drops (200000 drops = 0.2 XRP for AccountDelete).'
       : 'Enter a fee in drops (12 is a sensible default).');
@@ -2708,29 +3212,29 @@ function signRekeyTxNative(entropy16, tx) {
     else if (fee > 100000000) errors.push('That fee is over 100 XRP. Refusing — recheck the number of drops.');
     else {
       if (fee < 10) warnings.push('That fee is below the 10-drop base fee and will likely fail. 12 drops is a sensible default.');
-      if (fee > 100000 && !(action === 'account-delete' && fee <= 200000) && forSigning && !feeConfirm.checked) {
+      if (fee > 100000 && !(action === 'account-delete' && fee <= 200000) && forSigning && !els.feeConfirm.checked) {
         errors.push('That fee is ' + fee.toLocaleString() + ' drops (' + (fee / 1000000) + ' XRP). Tick the fee confirmation if you really mean it.');
       }
     }
     if (lll !== null && (!isFinite(lll) || lll > 4294967295)) {
       errors.push('LastLedgerSequence must be a whole number that fits in 32 bits, or left empty.');
     } else if (lll === null) {
-      warnings.push('No LastLedgerSequence: the signed blob will stay valid indefinitely. Copying it from Guardian’s Rekey fetch is strongly recommended.');
-      if (forSigning && !noLllConfirm.checked) {
-        errors.push('Tick the “blob will never expire” confirmation, or fill in LastLedgerSequence from Guardian’s Rekey fetch.');
+      warnings.push('No LastLedgerSequence: the signed blob will stay valid indefinitely. Copying it from the online check is strongly recommended.');
+      if (forSigning && !els.noLll.checked) {
+        errors.push('Tick the “blob will never expire” confirmation, or fill in LastLedgerSequence from the online check.');
       }
     } else if (lll < 1000000) {
-      warnings.push('That LastLedgerSequence looks very small for mainnet and has probably already passed. It should be the number Guardian’s Rekey fetch showed (current ledger + about 200).');
+      warnings.push('That LastLedgerSequence looks very small for mainnet and has probably already passed. It should be the number the online check showed (current ledger + about 200).');
     }
     if (action === 'account-delete') {
       warnings.push('Closing is permanent for this account state. The remaining XRP after the 0.2 XRP fee goes to the destination. Tokens and NFTs held here are NOT merged by this — only XRP merges — so move or burn them first.');
-      warnings.push('Check eligibility online first, in Guardian’s Rekey fetch, before signing: the account must be old enough (its Sequence + 255 must be at or below the current ledger), own no deletion blockers (trust lines with balances, escrows, checks, payment channels, or NFT pages — issued NFTs must all be burned), and hold 1000 objects or fewer. The destination must already be funded.');
-      warnings.push('AccountDelete burns at least the owner reserve (currently 0.2 XRP) even if deletion fails, once the transaction is included in a validated ledger. Submit the blob in Guardian with fail_hard, so a failing deletion is not applied and the fee is not burned.');
-      if (forSigning && !deleteConfirm.checked) {
+      warnings.push('Check eligibility online first, in the online check, before signing: the account must be old enough (its Sequence + 255 must be at or below the current ledger), own no deletion blockers (trust lines with balances, escrows, checks, payment channels, or NFT pages — issued NFTs must all be burned), and hold 1000 objects or fewer. The destination must already be funded.');
+      warnings.push('AccountDelete burns at least the owner reserve (currently 0.2 XRP) even if deletion fails, once the transaction is included in a validated ledger. Submit the blob with fail_hard, so a failing deletion is not applied and the fee is not burned.');
+      if (forSigning && !els.deleteConfirm.checked) {
         errors.push('Tick the confirmation that closing this account is permanent and eligibility was checked online first.');
       }
     }
-    if (action === 'disable-master' && forSigning && !disableConfirm.checked) {
+    if (action === 'disable-master' && forSigning && !els.disable.checked) {
       errors.push('Tick the confirmation that the regular key is set, tested, and backed up before disabling the master key.');
     }
     if (action === 'remove-regular') {
@@ -2741,94 +3245,117 @@ function signRekeyTxNative(entropy16, tx) {
       tx = buildRekeyTxJson(action, account, second,
         action === 'account-delete' ? destinationTag : null);
       if (tx) {
-        tx.Sequence = (sequence === null || !isFinite(sequence)) ? '(look up on explorer)' : sequence;
+        tx.Sequence = (sequence === null || !isFinite(sequence)) ? '(look up in the online check)' : sequence;
         tx.Fee = (fee === null || !isFinite(fee)) ? '(drops)' : String(fee);
         if (lll !== null && isFinite(lll)) tx.LastLedgerSequence = lll;
       }
     }
-    return { action: action, info: info, account: account, second: second, destinationTag: destinationTag,
-      sequence: sequence, fee: fee, lll: lll, errors: errors, warnings: warnings, tx: tx };
+    return { action: action, info: info, account: account, second: second,
+      destinationTag: destinationTag, sequence: sequence, fee: fee, lll: lll,
+      errors: errors, warnings: warnings, tx: tx };
   }
 
-  function updateRekeyPreview() {
+  function updatePreview(form) {
+    var els = form.els;
     /* Any change to the inputs makes a previously signed blob stale;
        never leave one on screen to be submitted by mistake. */
-    if (state.signedBlob) {
-      state.signedBlob = '';
-      signedBlobInput.value = '';
-      blobWrap.className = 'hidden';
+    if (form.signedBlob) {
+      form.signedBlob = '';
+      els.blob.value = '';
+      els.blobWrap.className = 'js-blob-wrap hidden';
     }
-    var info = ACTION_INFO[rekeyAction.value];
-    actionHelp.textContent = info.help;
-    secondAddressWrap.className = info.needsSecond ? '' : 'hidden';
-    if (info.needsSecond) secondAddressLabel.textContent = info.secondLabel;
-    secondAddressHelp.textContent = info.secondHelp ||
-      'Address only. The new wallet’s seed stays on your paper for now, and goes into Railway (minting wallet) or Xaman later — never into this form.';
-    destinationTagWrap.className = rekeyAction.value === 'account-delete' ? '' : 'hidden';
-    deleteConfirmWrap.className = rekeyAction.value === 'account-delete' ? 'check-row' : 'check-row hidden';
+    var info = ACTION_INFO[els.action.value];
+    els.help.textContent = info.help;
+    els.secondWrap.className = 'js-second-wrap' + (info.needsSecond ? '' : ' hidden');
+    if (info.needsSecond) {
+      els.secondLabel.textContent = info.secondLabel;
+      els.secondHelp.textContent = info.secondHelp;
+    }
+    els.tagWrap.className = 'js-tag-wrap' + (els.action.value === 'account-delete' ? '' : ' hidden');
+    els.deleteWrap.className = 'check-row js-confirm-wrap' +
+      (els.action.value === 'account-delete' ? '' : ' hidden');
     if (info.forcedRole) {
-      signerRoleSelect.value = info.forcedRole;
-      signerRoleSelect.disabled = true;
+      els.signerRole.value = info.forcedRole;
+      els.signerRole.disabled = true;
     } else {
-      signerRoleSelect.disabled = false;
+      els.signerRole.disabled = false;
     }
-    masterSeedLabel.textContent = signerRoleSelect.value === 'regular'
+    els.seedLabel.textContent = els.signerRole.value === 'regular'
       ? 'Current regular-key seed — signs this change (exception: master is disabled); keep it on paper'
-      : 'Master seed — signs this change; the ONLY seed typed on this page; keep it on paper';
-    disableConfirmWrap.className = rekeyAction.value === 'disable-master' ? 'check-row' : 'check-row hidden';
-    var collected = collectRekey(false);
-    noLllWrap.className = collected.lll === null ? 'check-row' : 'check-row hidden';
+      : 'Master seed — signs this change; the ONLY seed typed in this section; keep it on paper';
+    els.disableWrap.className = 'check-row js-confirm-wrap' +
+      (els.action.value === 'disable-master' ? '' : ' hidden');
+    var collected = collectForm(form, false);
+    els.noLllWrap.className = 'check-row js-confirm-wrap' +
+      (collected.lll === null ? '' : ' hidden');
     if (collected.fee !== null && isFinite(collected.fee) && collected.fee > 100000 &&
-        !(rekeyAction.value === 'account-delete' && collected.fee <= 200000)) {
-      feeConfirmWrap.className = 'check-row';
-      feeConfirmText.textContent = 'I understand this fee is ' + collected.fee.toLocaleString() +
+        !(els.action.value === 'account-delete' && collected.fee <= 200000)) {
+      els.feeWrap.className = 'check-row js-confirm-wrap';
+      els.feeText.textContent = 'I understand this fee is ' + collected.fee.toLocaleString() +
         ' drops (' + (collected.fee / 1000000) + ' XRP) and I mean to pay it';
     } else {
-      feeConfirmWrap.className = 'check-row hidden';
+      els.feeWrap.className = 'check-row js-confirm-wrap hidden';
     }
     if (collected.tx) {
       var previewTx = {};
       Object.keys(collected.tx).forEach(function (key) { previewTx[key] = collected.tx[key]; });
       previewTx.SigningPubKey = '(added when you sign — the ' +
-        (signerRoleSelect.value === 'regular' ? 'regular key' : 'master key') + ' public key)';
-      rekeyPreview.textContent = JSON.stringify(previewTx, null, 2);
+        (els.signerRole.value === 'regular' ? 'regular key' : 'master key') + ' public key)';
+      els.preview.textContent = JSON.stringify(previewTx, null, 2);
     } else {
-      rekeyPreview.textContent = 'Fill in the addresses above and the transaction will appear here.';
+      els.preview.textContent = 'Fill in the addresses above and the transaction will appear here.';
     }
-    rekeyWarnings.replaceChildren();
+    els.warnings.replaceChildren();
     collected.warnings.forEach(function (warning) {
       var box = document.createElement('div');
       box.className = 'warn-box';
       box.textContent = warning;
-      rekeyWarnings.appendChild(box);
+      els.warnings.appendChild(box);
     });
-    updateSignButton();
+    updateSigningButtons();
+  }
+  function updateAllPreviews() {
+    forms.forEach(function (form) { updatePreview(form); });
+  }
+  function updateSigningButtons() {
+    forms.forEach(function (form) { form.els.sign.disabled = !state.selfTestPassed; });
+    $('gen-regular-btn').disabled = !state.selfTestPassed;
+    $('gen-minter-btn').disabled = !state.selfTestPassed;
   }
 
-  function updateSignButton() {
-    signBtn.disabled = !state.selfTestPassed;
-    genSecondBtn.disabled = !state.selfTestPassed;
+  function verifyNote(action) {
+    switch (action) {
+      case 'set-regular': return ' Verify on an explorer that the account’s RegularKey field shows the new wallet address.';
+      case 'remove-regular': return ' Verify on an explorer that the account no longer shows a RegularKey field.';
+      case 'disable-master': return ' Verify on an explorer that the master key shows as disabled, and confirm the regular key still signs before relying on it.';
+      case 're-enable-master': return ' Verify on an explorer that the master key shows as enabled again.';
+      case 'authorize-minter': return ' Verify on an explorer that the issuer account’s NFTokenMinter field shows your minting wallet address.';
+      case 'remove-minter': return ' Verify on an explorer that the issuer account no longer shows an NFTokenMinter field.';
+      case 'account-delete': return ' Submit it with fail_hard, and afterwards confirm on an explorer that the closed account is gone and the destination received the remaining XRP.';
+      default: return '';
+    }
   }
 
-  function signRekey() {
-    rekeyFeedback.textContent = '';
+  function signForm(form) {
+    var els = form.els;
+    els.feedback.textContent = '';
     if (!state.selfTestPassed) {
-      rekeyFeedback.textContent = 'The self-test has not passed, so signing is disabled. Do not use this copy.';
+      els.feedback.textContent = 'The self-test has not passed, so signing is disabled. Do not use this copy.';
       return;
     }
-    var collected = collectRekey(true);
-    var seed = masterSeedInput.value.trim();
+    var collected = collectForm(form, true);
+    var seed = els.seed.value.trim();
     var entropy = seed ? entropyFromSeed(seed) : null;
-    if (!seed) collected.errors.push('Enter the master seed, or pick the master seed generated or pinned this session.');
+    if (!seed) collected.errors.push('Enter the signing seed, or pick the signing seed made or pinned this session.');
     else if (!entropy) {
       collected.errors.push('That is not a valid sEd… family seed. Check every character — this tool signs with Ed25519 family seeds only.');
     }
     var signerAddress = null;
     if (entropy) {
       signerAddress = deriveAddressPure(entropy);
-      if (signerRoleSelect.value === 'master') {
+      if (els.signerRole.value === 'master') {
         if (collected.account && signerAddress !== collected.account) {
-          collected.errors.push('That seed produces ' + signerAddress + ', which does not match the master account above. Refusing to sign — check you typed the MASTER seed, not the new wallet’s seed.');
+          collected.errors.push('That seed produces ' + signerAddress + ', which does not match the account above. Refusing to sign — check you typed the MASTER seed, not the new wallet’s seed.');
         }
       } else {
         if (collected.account && signerAddress === collected.account) {
@@ -2837,8 +3364,8 @@ function signRekeyTxNative(entropy16, tx) {
       }
     }
     if (collected.errors.length) {
-      rekeyFeedback.textContent = collected.errors.join(' ');
-      updateRekeyPreview();
+      els.feedback.textContent = collected.errors.join(' ');
+      updatePreview(form);
       return;
     }
     var tx = collected.tx;
@@ -2846,30 +3373,30 @@ function signRekeyTxNative(entropy16, tx) {
     tx.Fee = String(collected.fee);
     if (collected.lll === null) delete tx.LastLedgerSequence;
     else tx.LastLedgerSequence = collected.lll;
-    signBtn.disabled = true;
-    signBtn.textContent = 'Signing…';
+    var signLabel = els.sign.textContent;
+    els.sign.disabled = true;
+    els.sign.textContent = 'Signing…';
     function done(result, engineName) {
-      state.signedBlob = result.blobHex;
-      signedBlobInput.value = result.blobHex;
-      blobWrap.className = '';
-      signBtn.disabled = false;
-      signBtn.textContent = 'Sign offline';
+      form.signedBlob = result.blobHex;
+      els.blob.value = result.blobHex;
+      els.blobWrap.className = 'js-blob-wrap';
+      els.sign.disabled = false;
+      els.sign.textContent = signLabel;
       var previewTx = {};
       Object.keys(tx).forEach(function (key) { previewTx[key] = tx[key]; });
       previewTx.SigningPubKey = result.signingPubKeyHex;
       previewTx.TxnSignature = result.signatureHex;
-      rekeyPreview.textContent = JSON.stringify(previewTx, null, 2);
-      rekeyFeedback.textContent = 'Signed offline with the ' + engineName + ' engine. Signer address: ' +
-        result.signerAddress + '. Next: copy the blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page to submit. The blob is not secret and can only do this one action. Verify the change on an explorer before relying on it.' +
-        (collected.lll !== null ? ' Submit before ledger ' + collected.lll + ' or the blob expires.' : '') +
-        (collected.action === 'account-delete'
-          ? ' Submit it in Guardian with fail_hard, and afterwards confirm on an explorer that the closed account is gone and the destination received the remaining XRP.'
-          : '');
+      els.preview.textContent = JSON.stringify(previewTx, null, 2);
+      els.feedback.textContent = 'Signed offline with the ' + engineName + ' engine. Signer address: ' +
+        result.signerAddress + '. Next: copy the blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page to submit. The blob is not secret and can only do this one action.' +
+        verifyNote(collected.action) +
+        (collected.lll !== null ? ' Submit before ledger ' + collected.lll + ' or the blob expires.' : '');
+      updateStartButton();
     }
     function failed(error) {
-      signBtn.disabled = false;
-      signBtn.textContent = 'Sign offline';
-      rekeyFeedback.textContent = 'Signing failed (' + error.message + '). Nothing was submitted — this page cannot submit. Check the inputs and try the pure JavaScript engine.';
+      els.sign.disabled = false;
+      els.sign.textContent = signLabel;
+      els.feedback.textContent = 'Signing failed (' + error.message + '). Nothing was submitted — this page cannot submit. Check the inputs and try the pure JavaScript engine.';
     }
     if (effectiveEngine() === 'native') {
       signRekeyTxNative(entropy, tx).then(function (result) {
@@ -2884,86 +3411,52 @@ function signRekeyTxNative(entropy16, tx) {
     }
   }
 
-  function wipeRekey() {
-    if (state.secondTimerId) { clearInterval(state.secondTimerId); state.secondTimerId = null; }
-    if (state.secondKeypair) { state.secondKeypair.seed = ''; state.secondKeypair.address = ''; }
-    state.secondKeypair = null;
-    state.secondRevealed = false;
-    state.signedBlob = '';
-    secondResultBox.replaceChildren();
-    masterSeedInput.value = '';
-    masterSeedInput.type = 'password';
-    toggleSeedBtn.textContent = 'Show seed while I check it';
-    sessionSeedSelect.value = '';
-    signedBlobInput.value = '';
-    blobWrap.className = 'hidden';
-    noLllConfirm.checked = false;
-    feeConfirm.checked = false;
-    disableConfirm.checked = false;
-    rebuildSessionSeedPicker();
-    updateRekeyPreview();
-    rekeyFeedback.textContent = 'Rekey secrets wiped from this page: signing seed, generated new wallet, and signed blob are gone. Anything on paper is now the only copy — seeds that were not on paper are gone forever. Vanity results and pins above have their own wipe button.';
-    secondFeedback.textContent = '';
+  /* Clear one form back to its starting state (global wipe), or
+     just its secrets (the section wipe button). */
+  function resetForm(form) {
+    var els = form.els;
+    form.signedBlob = '';
+    els.action.value = els.action.getAttribute('data-default');
+    els.account.value = '';
+    els.signerRole.value = 'master';
+    els.sessionSeed.value = '';
+    els.seed.value = '';
+    els.seed.type = 'password';
+    els.toggleSeed.textContent = 'Show seed while I check it';
+    els.second.value = '';
+    els.tag.value = '';
+    els.sequence.value = '';
+    els.fee.value = els.fee.getAttribute('data-default');
+    els.lll.value = '';
+    els.noLll.checked = false;
+    els.feeConfirm.checked = false;
+    els.disable.checked = false;
+    els.deleteConfirm.checked = false;
+    els.blob.value = '';
+    els.blobWrap.className = 'js-blob-wrap hidden';
+    els.feedback.textContent = '';
+  }
+  function wipeForm(form) {
+    var els = form.els;
+    if (form.generatedSlot) clearGenerated(form.generatedSlot);
+    form.signedBlob = '';
+    els.seed.value = '';
+    els.seed.type = 'password';
+    els.toggleSeed.textContent = 'Show seed while I check it';
+    els.sessionSeed.value = '';
+    els.blob.value = '';
+    els.blobWrap.className = 'js-blob-wrap hidden';
+    els.noLll.checked = false;
+    els.feeConfirm.checked = false;
+    els.disable.checked = false;
+    els.deleteConfirm.checked = false;
+    rebuildSessionSeedPickers();
+    updatePreview(form);
+    els.feedback.textContent = 'Secrets wiped from this section: signing seed' +
+      (form.generatedSlot ? ', generated wallet,' : '') +
+      ' and signed blob are gone. Anything on paper is now the only copy — seeds that were not on paper are gone forever. Other sections have their own wipe buttons, and “Wipe everything” at the bottom clears all sections at once.';
     updateStartButton();
   }
-
-  genSecondBtn.addEventListener('click', generateSecondKeypair);
-  signBtn.addEventListener('click', signRekey);
-  wipeRekeyBtn.addEventListener('click', wipeRekey);
-  copyBlobBtn.addEventListener('click', function () {
-    if (state.signedBlob) copyText(state.signedBlob, rekeyFeedback, 'Signed blob');
-  });
-  toggleSeedBtn.addEventListener('click', function () {
-    var showing = masterSeedInput.type === 'text';
-    masterSeedInput.type = showing ? 'password' : 'text';
-    toggleSeedBtn.textContent = showing ? 'Show seed while I check it' : 'Hide seed';
-    if (!showing) {
-      setTimeout(function () {
-        masterSeedInput.type = 'password';
-        toggleSeedBtn.textContent = 'Show seed while I check it';
-      }, 60000);
-    }
-  });
-  sessionSeedSelect.addEventListener('change', function () {
-    var value = sessionSeedSelect.value;
-    if (!value) return;
-    if (value === 'second' && state.secondKeypair) {
-      masterSeedInput.value = state.secondKeypair.seed;
-      if (signerRoleSelect.value === 'master' && !masterAddressInput.value.trim()) {
-        masterAddressInput.value = state.secondKeypair.address;
-      }
-    } else if (value.indexOf('result:') === 0) {
-      var result = state.resultsById[Number(value.slice(7))];
-      if (result) {
-        masterSeedInput.value = getSeed(result);
-        if (signerRoleSelect.value === 'master') masterAddressInput.value = result.address;
-      }
-    }
-    updateRekeyPreview();
-    rekeyFeedback.textContent = 'Signing seed filled in from this session. Check it belongs to the master account above — not the new wallet. It stays masked and is only used to sign on this phone.';
-  });
-  [rekeyAction, masterAddressInput, signerRoleSelect, secondAddressInput,
-   destinationTagInput, sequenceInput, feeInput, lllInput].forEach(function (el) {
-    el.addEventListener('input', updateRekeyPreview);
-    el.addEventListener('change', updateRekeyPreview);
-  });
-
-  /* AccountDelete defaults to the 0.2 XRP owner-reserve fee;
-     switching away restores the ordinary 12-drop default. Only the
-     untouched defaults are swapped — a fee typed by hand stays. */
-  var lastRekeyAction = rekeyAction.value;
-  rekeyAction.addEventListener('change', function () {
-    var nowAction = rekeyAction.value;
-    if (nowAction === 'account-delete' && (feeInput.value.trim() === '12' || feeInput.value.trim() === '')) {
-      feeInput.value = '200000';
-    } else if (lastRekeyAction === 'account-delete' && nowAction !== 'account-delete' &&
-               feeInput.value.trim() === '200000') {
-      feeInput.value = '12';
-    }
-    if (nowAction !== lastRekeyAction) deleteConfirm.checked = false;
-    lastRekeyAction = nowAction;
-    updateRekeyPreview();
-  });
 
   /* ---------- Save a clean copy of this file ---------- */
   $('download-btn').addEventListener('click', function () {
@@ -2999,17 +3492,20 @@ function signRekeyTxNative(entropy16, tx) {
     if (cloneKeepLooking) cloneKeepLooking.className = 'primary hidden';
     var cloneWipe = clone.querySelector('#wipe-btn');
     if (cloneWipe) cloneWipe.setAttribute('disabled', '');
+    var cloneWipeBottom = clone.querySelector('#wipe-btn-bottom');
+    if (cloneWipeBottom) cloneWipeBottom.setAttribute('disabled', '');
+    resetText('global-feedback', '');
+    resetText('wipe-bottom-feedback', '');
+    resetText('found-announce', '');
     var clonePill = clone.querySelector('#selftest-pill');
     if (clonePill) clonePill.className = 'pill';
     resetText('selftest-text', 'Running self-test…');
-    resetText('selftest-detail', 'Checking the maths in this file against known answers before searching is allowed.');
+    resetText('selftest-detail', 'Checking the maths in this file against known answers before searching or signing is allowed.');
     resetText('engine-pill', 'Engine: detecting…');
     resetText('stat-tried', '0');
     resetText('stat-speed', '—');
     resetText('stat-elapsed', '0:00');
     resetText('stat-found', '0');
-    resetText('global-feedback', '');
-    resetText('found-announce', '');
     resetText('search-note', initialSearchNote);
     var cloneBar = clone.querySelector('#progress-bar');
     if (cloneBar) cloneBar.removeAttribute('style');
@@ -3026,6 +3522,7 @@ function signRekeyTxNative(entropy16, tx) {
     });
     if (cloneStart) cloneStart.setAttribute('disabled', '');
     if (cloneWipe) cloneWipe.setAttribute('disabled', '');
+    if (cloneWipeBottom) cloneWipeBottom.setAttribute('disabled', '');
     var cloneStop = clone.querySelector('#stop-btn');
     if (cloneStop) { cloneStop.setAttribute('disabled', ''); cloneStop.textContent = 'Stop'; }
     /* Keep the pattern settings in the saved copy, but never any result. */
@@ -3049,60 +3546,60 @@ function signRekeyTxNative(entropy16, tx) {
       if (option.value === engineSelect.value) option.setAttribute('selected', '');
       else option.removeAttribute('selected');
     });
-    /* Rekey section: never carry a seed, generated keypair, or blob
-       into the saved copy. Reset it to a clean starting state. */
-    var cloneSecond = clone.querySelector('#second-result');
-    if (cloneSecond) cloneSecond.replaceChildren();
-    resetText('second-feedback', '');
-    resetText('rekey-feedback', '');
-    resetText('action-help', '');
-    resetText('rekey-preview', '');
-    var cloneWarnings = clone.querySelector('#rekey-warnings');
-    if (cloneWarnings) cloneWarnings.replaceChildren();
-    var cloneBlobWrap = clone.querySelector('#blob-wrap');
-    if (cloneBlobWrap) cloneBlobWrap.className = 'hidden';
-    var cloneBlob = clone.querySelector('#signed-blob');
-    if (cloneBlob) { cloneBlob.textContent = ''; cloneBlob.removeAttribute('value'); }
-    ['master-address', 'master-seed', 'second-address', 'destination-tag', 'rekey-sequence', 'rekey-lll'].forEach(function (id) {
-      var el = clone.querySelector('#' + id);
-      if (el) { el.removeAttribute('value'); el.textContent = ''; }
+    /* Steps 2-4: never carry a seed, generated wallet, or blob into
+       the saved copy. Every signing form resets to a clean start;
+       the page script rebuilds help text and previews on open. */
+    clone.querySelectorAll('.js-generated-result').forEach(function (el) { el.replaceChildren(); });
+    clone.querySelectorAll('.js-gen-feedback, .js-feedback, .js-action-help, .js-preview').forEach(function (el) {
+      el.textContent = '';
     });
-    var cloneSeed = clone.querySelector('#master-seed');
-    if (cloneSeed) cloneSeed.setAttribute('type', 'password');
-    resetText('toggle-seed-btn', 'Show seed while I check it');
-    var cloneFee = clone.querySelector('#rekey-fee');
-    if (cloneFee) cloneFee.setAttribute('value', '12');
-    ['no-lll-confirm', 'fee-confirm', 'disable-confirm', 'delete-confirm'].forEach(function (id) {
-      var el = clone.querySelector('#' + id);
-      if (el) el.removeAttribute('checked');
+    clone.querySelectorAll('.js-warnings').forEach(function (el) { el.replaceChildren(); });
+    clone.querySelectorAll('.js-blob-wrap').forEach(function (el) { el.className = 'js-blob-wrap hidden'; });
+    clone.querySelectorAll('.js-blob').forEach(function (el) {
+      el.textContent = ''; el.removeAttribute('value');
     });
-    ['no-lll-confirm-wrap', 'fee-confirm-wrap', 'disable-confirm-wrap', 'delete-confirm-wrap'].forEach(function (id) {
-      var el = clone.querySelector('#' + id);
-      if (el) el.className = 'check-row hidden';
+    clone.querySelectorAll('.js-clear, .js-seed').forEach(function (el) {
+      el.removeAttribute('value'); el.textContent = '';
     });
-    var cloneSecondWrap = clone.querySelector('#second-address-wrap');
-    if (cloneSecondWrap) cloneSecondWrap.removeAttribute('class');
-    var cloneTagWrap = clone.querySelector('#destination-tag-wrap');
-    if (cloneTagWrap) cloneTagWrap.className = 'hidden';
-    resetText('second-address-help', 'Address only. The new wallet’s seed stays on your paper for now, and goes into Railway (minting wallet) or Xaman later — never into this form.');
-    resetText('second-address-label', 'New wallet address — the minting wallet being added (starts with r). Its seed does NOT go on this page — only its address.');
-    resetText('master-seed-label', 'Master seed — signs this change; the ONLY seed typed on this page; keep it on paper');
-    var cloneSessionSeed = clone.querySelector('#session-seed');
-    if (cloneSessionSeed) {
-      cloneSessionSeed.replaceChildren();
+    clone.querySelectorAll('.js-seed').forEach(function (el) { el.setAttribute('type', 'password'); });
+    clone.querySelectorAll('.js-toggle-seed').forEach(function (el) {
+      el.textContent = 'Show seed while I check it';
+    });
+    clone.querySelectorAll('.js-fee').forEach(function (el) {
+      el.setAttribute('value', el.getAttribute('data-default'));
+    });
+    clone.querySelectorAll('.js-confirm').forEach(function (el) { el.removeAttribute('checked'); });
+    clone.querySelectorAll('.js-confirm-wrap').forEach(function (el) {
+      el.className = 'check-row js-confirm-wrap hidden';
+    });
+    clone.querySelectorAll('.js-second-wrap').forEach(function (el) {
+      el.className = 'js-second-wrap' +
+        (el.getAttribute('data-default-needs-second') === '1' ? '' : ' hidden');
+    });
+    clone.querySelectorAll('.js-tag-wrap').forEach(function (el) { el.className = 'js-tag-wrap hidden'; });
+    clone.querySelectorAll('.js-session-seed').forEach(function (el) {
+      el.replaceChildren();
       var placeholderOption = document.createElement('option');
       placeholderOption.value = '';
-      placeholderOption.textContent = '— or type the master seed from paper below —';
-      cloneSessionSeed.appendChild(placeholderOption);
-    }
-    clone.querySelectorAll('#rekey-action option, #signer-role option').forEach(function (option) {
-      if (option.value === 'authorize-minter' || option.value === 'master') option.setAttribute('selected', '');
-      else option.removeAttribute('selected');
+      placeholderOption.textContent = '— or type the signing seed from paper below —';
+      el.appendChild(placeholderOption);
     });
-    var cloneGenSecond = clone.querySelector('#gen-second-btn');
-    if (cloneGenSecond) cloneGenSecond.setAttribute('disabled', '');
-    var cloneSign = clone.querySelector('#sign-btn');
-    if (cloneSign) { cloneSign.setAttribute('disabled', ''); cloneSign.textContent = 'Sign offline'; }
+    clone.querySelectorAll('.js-action').forEach(function (select) {
+      var fallback = select.getAttribute('data-default');
+      select.querySelectorAll('option').forEach(function (option) {
+        if (option.value === fallback) option.setAttribute('selected', '');
+        else option.removeAttribute('selected');
+      });
+    });
+    clone.querySelectorAll('.js-signer-role').forEach(function (select) {
+      select.querySelectorAll('option').forEach(function (option) {
+        if (option.value === 'master') option.setAttribute('selected', '');
+        else option.removeAttribute('selected');
+      });
+    });
+    clone.querySelectorAll('.js-gen-btn, .js-sign-btn').forEach(function (el) {
+      el.setAttribute('disabled', '');
+    });
     clone.querySelectorAll('details').forEach(function (el) { el.removeAttribute('open'); });
     var html = '<!doctype html>\n' + clone.outerHTML;
     var blob = new Blob([html], { type: 'text/html' });
@@ -3118,7 +3615,7 @@ function signRekeyTxNative(entropy16, tx) {
   });
 
   window.addEventListener('beforeunload', function (event) {
-    if (state.results.length > 0 || state.secondKeypair || state.signedBlob || masterSeedInput.value) {
+    if (anySecretsOnPage()) {
       event.preventDefault();
       event.returnValue = '';
     }
@@ -3223,12 +3720,11 @@ function signRekeyTxNative(entropy16, tx) {
     });
   }
 
-  masterSeedInput.addEventListener('input', updateStartButton);
   updateEstimate();
   updateStats(true);
   updateCounts();
-  rebuildSessionSeedPicker();
-  updateRekeyPreview();
+  rebuildSessionSeedPickers();
+  updateAllPreviews();
   runSelfTest().then(function (result) {
     state.selfTestPassed = result.passed;
     state.nativeAvailable = result.native;
@@ -3244,14 +3740,14 @@ function signRekeyTxNative(entropy16, tx) {
       selftestDetail.textContent = 'The maths in this file did not reproduce the known answers, so searching and signing are disabled. Delete this copy and save a fresh one from a page you trust.';
     }
     updateStartButton();
-    updateSignButton();
+    updateSigningButtons();
   }, function () {
     state.selfTestPassed = false;
     selftestPill.className = 'pill fail';
     selftestText.textContent = 'SELF-TEST FAILED — do not use this copy';
     selftestDetail.textContent = 'The self-test could not run, so searching and signing are disabled.';
     updateStartButton();
-    updateSignButton();
+    updateSigningButtons();
   });
 })();
 </script>

@@ -234,6 +234,12 @@
   .which-key ul{margin:0;padding-left:20px}
   .which-key li{margin:0 0 8px}
   .which-key li:last-child{margin-bottom:0}
+  .session-flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+  .session-flow>div{border:1.5px solid var(--line);border-radius:14px;padding:13px;background:var(--card2)}
+  .session-flow>div.online{border-color:var(--accent);background:var(--accent-soft)}
+  .session-flow h3{margin:0 0 7px;font-size:1rem}
+  .session-flow p{margin:0;font-size:.94rem}
+  @media (max-width:640px){ .session-flow{grid-template-columns:1fr} }
   @media (max-width:560px){ .path-grid{grid-template-columns:1fr} }
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important;scroll-behavior:auto !important;animation:none !important}
@@ -298,6 +304,7 @@
     <h1>Make a vanity XRPL address — then change its lock</h1>
   </div>
   <p class="lede">Five steps, in order. <strong>1</strong> Make an address with your word in it. <strong>2</strong> Rekey it right away, so the seed that appeared on a screen is not the only lock. Steps <strong>3</strong>, <strong>4</strong> and <strong>5</strong> are advanced extras most people never need — minting wallet, close &amp; merge, and a multisig treasury — and they stay folded away until you open them. Nothing is sent anywhere and nothing is stored: save this page as one file, switch on airplane mode, and open the saved file to search or sign.</p>
+  <p class="lede"><strong>Do this in two airplane sessions, not one.</strong> Session 1 is the search — however long it takes. Paper carries you between sessions. Session 2 is the rekey, with numbers fetched online just before it. You never need the ledger numbers before searching, and you never go back online with a seed on screen.</p>
 
   <nav class="jump-nav" aria-label="Jump to a step">
     <a href="#step-1">1 · Make</a>
@@ -317,6 +324,21 @@
     <button type="button" class="primary big" id="download-btn">Save this as one HTML file</button>
     <p class="small" style="margin-top:12px">Save the file while you are online. Then turn on <strong>airplane mode</strong> (and check Wi-Fi and Bluetooth are really off — airplane mode sometimes leaves them on), open the saved file from your Files or Downloads, confirm the self-test passed, and work there. If the save button does not work inside an app, open this page in your phone browser and use its “Save page” or “Add to Files” option instead.</p>
     <div class="warn-box"><strong>Write every seed on paper BEFORE you wipe.</strong> Wiping erases matches, pins, and generated wallets from this page permanently. Any seed that is not on paper is gone forever — there is no recovery.</div>
+    <div class="session-flow" aria-label="The two-session flow">
+      <div>
+        <h3>Session 1 · airplane mode</h3>
+        <p><strong>Search</strong> for as long as it takes — 2 minutes or 20. Pin the matches you like, <strong>write the keeper’s address and seed on paper</strong>, then <strong>wipe</strong>. Paper is the storage, so wiping loses nothing.</p>
+      </div>
+      <div class="online">
+        <h3>Between sessions · online</h3>
+        <p><strong>Fund the address</strong> from the paper copy. Then fetch its <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> — the button on the WHD Sovereignty Tools page, NFT Guardian’s Rekey page, or an explorer — and write both numbers down.</p>
+      </div>
+      <div>
+        <h3>Session 2 · airplane mode</h3>
+        <p>Open this file fresh, go straight to <strong>step 2</strong>, type the master seed <strong>from paper</strong>, enter the numbers you fetched minutes ago, sign, copy the blob, wipe — then go back online and submit within its window.</p>
+      </div>
+    </div>
+    <p class="small"><strong>Do not fetch the numbers before searching.</strong> A brand-new address has no Sequence to fetch until it is funded, and Sequence only moves when a transaction is sent from the account — so it will be exactly the same after your search as before it. Fetching minutes before signing is soon enough; fetching before a long search only lets the expiry number go stale.</p>
   </section>
 
   <section class="step" id="step-1" aria-labelledby="step-1-h">
@@ -324,7 +346,7 @@
       <span class="step-num" aria-hidden="true">1</span>
       <div>
         <h2 id="step-1-h">Make your vanity address</h2>
-        <p>This page creates brand-new XRPL accounts over and over until one matches your pattern, then shows you its address and secret family seed. Pin the ones you like and write the keeper’s seed on paper.</p>
+        <p><strong>Session 1 — airplane mode.</strong> This page creates brand-new XRPL accounts over and over until one matches your pattern, then shows you its address and secret family seed. Search for as long as it takes, pin the ones you like, write the keeper’s address and seed on paper, then wipe. That is the whole session — the numbers for rekeying come later, between sessions.</p>
       </div>
     </div>
   <section class="card" aria-labelledby="pattern-h">
@@ -443,9 +465,11 @@
         <li><strong>Turn on airplane mode.</strong> Check Wi-Fi and Bluetooth are off too.</li>
         <li><strong>Open the saved file</strong> from Files or Downloads — not a website. Confirm the self-test says it passed. If it ever says FAILED, do not use that copy.</li>
         <li><strong>Search</strong> for your pattern. Matches appear as they are found and the search keeps going until you press Stop. Pin the ones you like as they stream by. Make sure nobody can see or record your screen.</li>
-        <li><strong>Write the seed on paper</strong> for each keeper — pinned ones first — exactly as shown. It starts with <span class="mono">sEd</span>. Avoid screenshots and avoid copying it if you can. Pins are only in this tab’s memory: closing the tab loses them.</li>
-        <li><strong>Import it into Xaman while still offline</strong> as a family seed, and confirm Xaman shows exactly the same <span class="mono">r…</span> address as this page. If the address differs, do not fund it — recheck what you typed.</li>
-        <li><strong>Only then go back online.</strong> Fund the account with just enough to activate it, confirm it arrives in Xaman, and only then send more.</li>
+        <li><strong>Write the address and seed on paper</strong> for each keeper — pinned ones first — exactly as shown. The seed starts with <span class="mono">sEd</span>. Avoid screenshots and avoid copying it if you can. Pins are only in this tab’s memory: closing the tab loses them, but paper does not lose anything.</li>
+        <li><strong>Optional check, still offline:</strong> import the seed into Xaman as a family seed and confirm Xaman shows exactly the same <span class="mono">r…</span> address as this page. If the address differs, do not fund it — recheck what you typed.</li>
+        <li><strong>Wipe this page.</strong> Once the keeper is on paper, wiping loses nothing — paper is the storage. Never go back online with seeds still on screen just to look something up.</li>
+        <li><strong>Between sessions, online:</strong> fund the account (just enough to activate it first; confirm it arrives, then send more). Then fetch its <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> — the WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer — and write both numbers down. You could not have fetched them before the search: the address did not exist on the ledger yet, and Sequence only moves when a transaction is sent.</li>
+        <li><strong>Session 2, airplane mode again:</strong> open this file fresh and go straight to step 2 to rekey, typing the master seed from paper. See step 2.</li>
       </ol>
       <details>
         <summary>What airplane mode does — and does not — prove</summary>
@@ -455,8 +479,9 @@
       </details>
     </section>
     <div class="next-step">
-      <strong>You made an address. Now change the lock — step 2.</strong><br>
-      <a href="#step-2">Go to step 2 · Rekey</a>
+      <strong>Session 1 done? Paper first, then wipe.</strong><br>
+      Write the keeper’s address and seed on paper and wipe this page — wiping loses nothing once paper holds it. Then, online between sessions: fund the address, fetch its Sequence and LastLedgerSequence (WHD Sovereignty Tools page button or an explorer), and write the numbers down. Session 2 is step 2 — change the lock.<br>
+      <a href="#step-2">Go to step 2 · Rekey (session 2)</a>
     </div>
   </section>
 
@@ -465,23 +490,29 @@
       <span class="step-num" aria-hidden="true">2</span>
       <div>
         <h2 id="step-2-h">Secure it — rekey</h2>
-        <p>Give your account a second, replaceable signing key. The master seed stays on paper as the root backup.</p>
+        <p><strong>Session 2 — airplane mode.</strong> Give your account a second, replaceable signing key. The master seed stays on paper as the root backup.</p>
       </div>
     </div>
     <section class="card" aria-label="Rekey form">
-      <p><strong>Why rekey right away?</strong> The seed you just made existed on a screen, in a browser, however briefly. Rekeying adds a <strong>regular key</strong> — a second keypair for the same account. From then on, the regular key is the everyday signer that lives in Xaman or wherever you actually transact. If it is ever copied, photographed, or compromised, the master key — which never left paper — simply replaces it with a fresh one. The account survives. The address stays vanity; the lock gets changed.</p>
+      <div class="good-box" style="margin-top:0">
+        <p style="margin:0 0 8px"><strong>Already have your address and seed on paper? Start here — this is session 2.</strong> You do not need anything left over from the search session. The paper copy is everything.</p>
+        <p style="margin:0">Before you switch airplane mode on: the account is funded, and you have just fetched its <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> online (WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer) and written them down. Then, in airplane mode: type the master seed <strong>from paper</strong> below, enter those numbers, sign, copy the blob, wipe this section, go back online, and submit within the blob’s window. <strong>If the numbers expire before you submit, do not go back online with seeds on screen</strong> — wipe first, refetch online, and redo session 2 from paper. Redoing it costs a few minutes; the paper makes it safe to redo.</p>
+      </div>
+      <p style="margin-top:14px"><strong>Why rekey right away?</strong> The seed you just made existed on a screen, in a browser, however briefly. Rekeying adds a <strong>regular key</strong> — a second keypair for the same account. From then on, the regular key is the everyday signer that lives in Xaman or wherever you actually transact. If it is ever copied, photographed, or compromised, the master key — which never left paper — simply replaces it with a fresh one. The account survives. The address stays vanity; the lock gets changed.</p>
       <p><strong>The master key stays alive.</strong> Rekeying does not disable it. It stays on paper as your root backup, used only to replace the regular key if something goes wrong.</p>
       <div class="warn-box"><strong>One honest note:</strong> a regular key can do almost everything the master key can — payments, settings, even changing the regular key itself. The protection is that it is <em>replaceable</em>, not that it is weak. Treat the regular key’s seed like a real key.</div>
 
       <div class="checklist-box">
-        <h3>Do it in this order</h3>
+        <h3>Session 2, in this order</h3>
         <ol>
-          <li><strong>Online first.</strong> Fund the master account. Then use the online check — NFT Guardian’s Rekey page, the WHD page, or an explorer — to fetch the account <strong>Sequence</strong> and <strong>LastLedgerSequence</strong>. Write both numbers down.</li>
-          <li><strong>Airplane mode ON.</strong> Open this saved file and check the self-test at the top says it passed.</li>
+          <li><strong>Online, just before this session.</strong> The master account is already funded (that happened between sessions). Fetch its <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> — the WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer — and write both numbers down. Fetch them minutes before signing, not before searching: Sequence only moves when a transaction is sent, so it cannot drift while you search.</li>
+          <li><strong>Airplane mode ON.</strong> Open this saved file fresh, check the self-test at the top says it passed, and come straight to this step.</li>
           <li><strong>Make the new wallet below</strong> (or type an address you already have). Write its seed on paper and label it “regular key”. Only its <strong>address</strong> goes in the form — never its seed.</li>
-          <li><strong>Sign below with the master seed</strong> — the only seed typed in this section. Copy the signed blob it gives you.</li>
-          <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page to submit it — promptly, because the blob expires. The blob is not secret and can only do this one action.</li>
-          <li><strong>Verify on an explorer</strong> that the account’s <span class="mono">RegularKey</span> field shows the new wallet address. Then wipe this page.</li>
+          <li><strong>Sign below with the master seed typed from paper</strong> — the only seed typed in this section — and the numbers you fetched minutes ago.</li>
+          <li><strong>Copy the signed blob, then wipe this section.</strong> The blob is not secret and can only do this one action; the seeds must not still be on screen when you go back online. (Wiping clears the blob from the page, so copy it first and do not copy anything else over it until you have pasted it. If you lose the copy, just redo session 2 from paper.)</li>
+          <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page to submit it — promptly, within its window, because the blob expires.</li>
+          <li><strong>Verify on an explorer</strong> that the account’s <span class="mono">RegularKey</span> field shows the new wallet address.</li>
+          <li><strong>Numbers expired or blob rejected?</strong> Wipe first if any seed is on screen, refetch fresh numbers online, then redo session 2 from paper with the same Sequence. Never go back online with seeds showing to “just check” the numbers.</li>
         </ol>
       </div>
 
@@ -512,7 +543,7 @@
 
     <label class="field" for="rk-account">Master account address — the account being rekeyed (starts with r)</label>
     <input type="text" class="addr-input js-clear" id="rk-account" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <p class="small" style="margin-top:8px">This is your vanity account itself — the one that must already be funded, and whose Sequence you fetched in the online check. If you found a vanity address in step 1, the first match is filled in here for you.</p>
+    <p class="small" style="margin-top:8px">This is your vanity account itself — already funded between sessions, with its Sequence fetched online minutes ago. In a fresh session 2, type it from your paper. (If you happen to still be in the same sitting as step 1, the first match is filled in here for you — but the two-session flow never depends on that.)</p>
 
     <label class="field" for="rk-signer-role">Signing with</label>
     <select id="rk-signer-role" class="js-signer-role">
@@ -555,15 +586,15 @@
         <input type="number" class="js-fee" id="rk-fee" value="12" data-default="12" min="1" step="1" inputmode="numeric">
       </div>
     </div>
-    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check you did just before this signing session</strong> — the WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer. Fetch them minutes before signing, never before a search. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
 
-    <label class="field" for="rk-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <label class="field" for="rk-lll">LastLedgerSequence — optional; copy from the online check (recommended)</label>
     <input type="number" class="js-clear" id="rk-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
-    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <p class="small" style="margin-top:8px"><strong>This field is optional.</strong> When you fetched the numbers minutes ago — the normal two-session flow — fill it in: copy it exactly as the online check showed it (current ledger + about 200, roughly ten minutes; on an explorer, take the current validated ledger index and add about 200 yourself). The signed blob then expires after that ledger, so submit it promptly. If it expires unused, wipe first if any seed is on screen, refetch online, and redo the signing session from paper with the same Sequence. <strong>Leaving it blank is also acceptable</strong> for a change you intend and will submit yourself: the blob then stays valid until it is used, with no expiry pressure. The trade-off is that anyone who later holds a copy of that blob could submit that one intended change at any time — it can do nothing else, and it holds no seed — so only leave it blank deliberately, and guard the blob like a signed cheque for that one action.</p>
     <label class="check-row js-confirm-wrap hidden" id="rk-no-lll-wrap" for="rk-no-lll">
       <input type="checkbox" class="js-confirm" id="rk-no-lll">
       <span>I understand this signed blob will never expire
-        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+        <span class="small">Blank is acceptable for a change you will submit yourself — the blob stays valid until used, and anyone holding it could submit that one intended change.</span>
       </span>
     </label>
     <label class="check-row js-confirm-wrap hidden" id="rk-fee-confirm-wrap" for="rk-fee-confirm">
@@ -595,7 +626,7 @@
 
     <div id="rk-blob-wrap" class="js-blob-wrap hidden">
       <label class="field" for="rk-blob">Signed blob — safe to paste online; not secret</label>
-      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <p><strong>Next step: copy this blob, wipe this section, then turn airplane mode off and paste the blob into NFT Guardian’s Rekey page (or another submit page you trust) to submit within its window. Never go back online with seeds still on screen. The blob is not secret, contains no seed, and can only do this one action. If the window has passed, wipe first, refetch fresh numbers online, and redo this signing session from paper.</strong></p>
       <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="rk-blob" readonly spellcheck="false"></textarea>
       <div class="btn-row">
         <button type="button" id="rk-copy-blob">Copy signed blob</button>
@@ -609,7 +640,7 @@
         <summary>Optional, later: disable or re-enable the master key</summary>
         <p><strong>This is not part of rekeying, and most people should skip it.</strong> Rekeying above already gives you a replaceable everyday key while the master stays alive on paper.</p>
         <p>Disabling the master key makes the original seed permanently unable to sign. Only consider it after the regular key is set, tested with a real transaction, and backed up on paper. <strong>It cannot be undone without the regular key</strong> (or a signer list): if you then lose the regular key, the account is locked forever and the master seed on paper cannot save it. Disabling must be signed by the master seed itself; re-enabling is signed by the current regular key.</p>
-        <p class="small">Fetch fresh Sequence and LastLedgerSequence numbers online first, then sign here in airplane mode, exactly like rekeying.</p>
+        <p class="small">Same two-session rhythm as rekeying: fetch fresh Sequence and LastLedgerSequence numbers online minutes before, then sign here in airplane mode with the seed typed from paper, copy the blob, wipe, and submit online within its window. If the numbers expire, wipe first, refetch, and redo from paper.</p>
 
     <label class="field" for="dm-action">What do you want to do?</label>
     <select id="dm-action" class="js-action" data-default="disable-master">
@@ -620,7 +651,7 @@
 
     <label class="field" for="dm-account">Master account address — the account whose master key changes (starts with r)</label>
     <input type="text" class="addr-input js-clear" id="dm-account" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <p class="small" style="margin-top:8px">The same vanity account. Fetch its Sequence and LastLedgerSequence in the online check first, just like rekeying.</p>
+    <p class="small" style="margin-top:8px">The same vanity account. Fetch its Sequence and LastLedgerSequence online just before this signing session, just like rekeying.</p>
 
     <label class="field" for="dm-signer-role">Signing with</label>
     <select id="dm-signer-role" class="js-signer-role">
@@ -663,15 +694,15 @@
         <input type="number" class="js-fee" id="dm-fee" value="12" data-default="12" min="1" step="1" inputmode="numeric">
       </div>
     </div>
-    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check you did just before this signing session</strong> — the WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer. Fetch them minutes before signing, never before a search. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
 
-    <label class="field" for="dm-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <label class="field" for="dm-lll">LastLedgerSequence — optional; copy from the online check (recommended)</label>
     <input type="number" class="js-clear" id="dm-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
-    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <p class="small" style="margin-top:8px"><strong>This field is optional.</strong> When you fetched the numbers minutes ago — the normal two-session flow — fill it in: copy it exactly as the online check showed it (current ledger + about 200, roughly ten minutes; on an explorer, take the current validated ledger index and add about 200 yourself). The signed blob then expires after that ledger, so submit it promptly. If it expires unused, wipe first if any seed is on screen, refetch online, and redo the signing session from paper with the same Sequence. <strong>Leaving it blank is also acceptable</strong> for a change you intend and will submit yourself: the blob then stays valid until it is used, with no expiry pressure. The trade-off is that anyone who later holds a copy of that blob could submit that one intended change at any time — it can do nothing else, and it holds no seed — so only leave it blank deliberately, and guard the blob like a signed cheque for that one action.</p>
     <label class="check-row js-confirm-wrap hidden" id="dm-no-lll-wrap" for="dm-no-lll">
       <input type="checkbox" class="js-confirm" id="dm-no-lll">
       <span>I understand this signed blob will never expire
-        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+        <span class="small">Blank is acceptable for a change you will submit yourself — the blob stays valid until used, and anyone holding it could submit that one intended change.</span>
       </span>
     </label>
     <label class="check-row js-confirm-wrap hidden" id="dm-fee-confirm-wrap" for="dm-fee-confirm">
@@ -703,7 +734,7 @@
 
     <div id="dm-blob-wrap" class="js-blob-wrap hidden">
       <label class="field" for="dm-blob">Signed blob — safe to paste online; not secret</label>
-      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <p><strong>Next step: copy this blob, wipe this section, then turn airplane mode off and paste the blob into NFT Guardian’s Rekey page (or another submit page you trust) to submit within its window. Never go back online with seeds still on screen. The blob is not secret, contains no seed, and can only do this one action. If the window has passed, wipe first, refetch fresh numbers online, and redo this signing session from paper.</strong></p>
       <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="dm-blob" readonly spellcheck="false"></textarea>
       <div class="btn-row">
         <button type="button" id="dm-copy-blob">Copy signed blob</button>
@@ -729,15 +760,16 @@
       <p>The minting wallet can mint (and modify or burn, where an NFT’s flags allow) under the issuer’s name, but it <strong>cannot move the issuer’s XRP or tokens, or change the issuer’s settings</strong>. That is what makes it safe enough for a server: the server holds only the minting wallet’s seed, while the issuer’s master seed stays on paper and never goes in Railway or on any website.</p>
       <div class="warn-box"><strong>Not harmless if leaked:</strong> until you revoke it, a stolen minting-wallet seed could mint unwanted NFTs under your issuer name, change mutable URIs, or burn burnable NFTs, and drain whatever XRP sits in the minting wallet. Keep its balance low, and revoke first, ask questions later.</div>
 
+      <p class="small"><strong>Same two-session rhythm as rekeying:</strong> make wallets and write seeds on paper in an airplane session; fund and fetch Sequence + LastLedgerSequence online just before the signing session; sign offline with seeds typed from paper; copy the blob, wipe, submit online within its window. If the numbers expire, wipe first, refetch online, and redo the signing session from paper — never go back online with seeds on screen.</p>
       <div class="checklist-box">
         <h3>Do it in this order</h3>
         <ol>
           <li><strong>Offline, make both wallets.</strong> The issuer address (step 1) and the minting wallet below. Write <em>both</em> seeds on paper, labelled clearly — issuer master seed, minting wallet seed.</li>
           <li><strong>Test on testnet first</strong> with throwaway seeds you will never use on mainnet: fund test accounts from a faucet, sign an authorize-minter transaction here, submit the blob to testnet, and mint a test NFT.</li>
           <li><strong>Fund both mainnet accounts.</strong> Base reserve is 1 XRP per account and each owned object (NFT page, offer, trust line) adds a 0.2 XRP owner reserve — check current reserve values, and keep a buffer on top. The minting wallet needs the larger working balance, because minted NFTs and sell offers sit there first. The issuer can stay lean.</li>
-          <li><strong>Online, fetch the numbers</strong> in NFT Guardian’s Rekey page, the WHD page, or an explorer: the issuer account’s Sequence and the LastLedgerSequence. Write both down.</li>
-          <li><strong>Airplane mode ON.</strong> Sign below with the issuer master seed — the only seed typed in this section — and the minting wallet’s address only.</li>
-          <li><strong>Airplane mode OFF.</strong> Paste only the blob into Guardian’s Rekey page to submit. Verify on an explorer that the issuer account now shows your minting wallet in its <span class="mono">NFTokenMinter</span> field. Then wipe this page.</li>
+          <li><strong>Online, just before signing, fetch the numbers</strong> — WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer: the issuer account’s Sequence and the LastLedgerSequence. Write both down.</li>
+          <li><strong>Airplane mode ON.</strong> Sign below with the issuer master seed typed from paper — the only seed typed in this section — and the minting wallet’s address only. Copy the blob, then wipe this section.</li>
+          <li><strong>Airplane mode OFF.</strong> Paste only the blob into Guardian’s Rekey page to submit within its window. Verify on an explorer that the issuer account now shows your minting wallet in its <span class="mono">NFTokenMinter</span> field.</li>
         </ol>
       </div>
 
@@ -802,15 +834,15 @@
         <input type="number" class="js-fee" id="mn-fee" value="12" data-default="12" min="1" step="1" inputmode="numeric">
       </div>
     </div>
-    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check you did just before this signing session</strong> — the WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer. Fetch them minutes before signing, never before a search. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
 
-    <label class="field" for="mn-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <label class="field" for="mn-lll">LastLedgerSequence — optional; copy from the online check (recommended)</label>
     <input type="number" class="js-clear" id="mn-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
-    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <p class="small" style="margin-top:8px"><strong>This field is optional.</strong> When you fetched the numbers minutes ago — the normal two-session flow — fill it in: copy it exactly as the online check showed it (current ledger + about 200, roughly ten minutes; on an explorer, take the current validated ledger index and add about 200 yourself). The signed blob then expires after that ledger, so submit it promptly. If it expires unused, wipe first if any seed is on screen, refetch online, and redo the signing session from paper with the same Sequence. <strong>Leaving it blank is also acceptable</strong> for a change you intend and will submit yourself: the blob then stays valid until it is used, with no expiry pressure. The trade-off is that anyone who later holds a copy of that blob could submit that one intended change at any time — it can do nothing else, and it holds no seed — so only leave it blank deliberately, and guard the blob like a signed cheque for that one action.</p>
     <label class="check-row js-confirm-wrap hidden" id="mn-no-lll-wrap" for="mn-no-lll">
       <input type="checkbox" class="js-confirm" id="mn-no-lll">
       <span>I understand this signed blob will never expire
-        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+        <span class="small">Blank is acceptable for a change you will submit yourself — the blob stays valid until used, and anyone holding it could submit that one intended change.</span>
       </span>
     </label>
     <label class="check-row js-confirm-wrap hidden" id="mn-fee-confirm-wrap" for="mn-fee-confirm">
@@ -842,7 +874,7 @@
 
     <div id="mn-blob-wrap" class="js-blob-wrap hidden">
       <label class="field" for="mn-blob">Signed blob — safe to paste online; not secret</label>
-      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <p><strong>Next step: copy this blob, wipe this section, then turn airplane mode off and paste the blob into NFT Guardian’s Rekey page (or another submit page you trust) to submit within its window. Never go back online with seeds still on screen. The blob is not secret, contains no seed, and can only do this one action. If the window has passed, wipe first, refetch fresh numbers online, and redo this signing session from paper.</strong></p>
       <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="mn-blob" readonly spellcheck="false"></textarea>
       <div class="btn-row">
         <button type="button" id="mn-copy-blob">Copy signed blob</button>
@@ -881,13 +913,14 @@
           <li>The <strong>destination must be a different, already-funded account</strong>. Only its address goes in the form — never its seed.</li>
         </ul>
       </div>
+      <p class="small"><strong>Same two-session rhythm as rekeying:</strong> eligibility and numbers are fetched online just before the signing session; the seed is typed from paper in airplane mode; copy the blob, wipe, then submit online within its window. If the numbers expire, wipe first, refetch online, and redo from paper — never go back online with seeds on screen. For a permanent close, setting LastLedgerSequence is especially worthwhile.</p>
       <div class="checklist-box">
         <h3>Do it in this order</h3>
         <ol>
-          <li><strong>Online first.</strong> Check eligibility, and fetch the account <strong>Sequence</strong> and <strong>LastLedgerSequence</strong>. Write both numbers down.</li>
-          <li><strong>Airplane mode ON.</strong> Open this saved file, confirm the self-test passed, fill in the form, tick the permanence confirmation, and sign with the account’s master seed — the only seed typed in this section.</li>
-          <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page and submit it with <span class="mono">fail_hard</span>, promptly, before it expires.</li>
-          <li><strong>Verify on an explorer</strong> that the closed account is gone and the destination received the remaining XRP. Then wipe this page.</li>
+          <li><strong>Online, just before signing.</strong> Check eligibility, and fetch the account <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> (WHD Sovereignty Tools page button or an explorer). Write both numbers down.</li>
+          <li><strong>Airplane mode ON.</strong> Open this saved file, confirm the self-test passed, fill in the form, tick the permanence confirmation, and sign with the account’s master seed typed from paper — the only seed typed in this section. Copy the blob, then wipe this section.</li>
+          <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page and submit it with <span class="mono">fail_hard</span>, promptly, within its window.</li>
+          <li><strong>Verify on an explorer</strong> that the closed account is gone and the destination received the remaining XRP.</li>
         </ol>
       </div>
       <h3 class="form-title">Fill in and sign — airplane mode on</h3>
@@ -943,15 +976,15 @@
         <input type="number" class="js-fee" id="mg-fee" value="200000" data-default="200000" min="1" step="1" inputmode="numeric">
       </div>
     </div>
-    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. The fee for closing an account is 200000 drops (0.2 XRP) — see the warning above.</p>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check you did just before this signing session</strong> — the WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer. Fetch them minutes before signing, never before a search. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. The fee for closing an account is 200000 drops (0.2 XRP) — see the warning above.</p>
 
-    <label class="field" for="mg-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <label class="field" for="mg-lll">LastLedgerSequence — optional; copy from the online check (recommended)</label>
     <input type="number" class="js-clear" id="mg-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
-    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <p class="small" style="margin-top:8px"><strong>This field is optional.</strong> When you fetched the numbers minutes ago — the normal two-session flow — fill it in: copy it exactly as the online check showed it (current ledger + about 200, roughly ten minutes; on an explorer, take the current validated ledger index and add about 200 yourself). The signed blob then expires after that ledger, so submit it promptly. If it expires unused, wipe first if any seed is on screen, refetch online, and redo the signing session from paper with the same Sequence. <strong>Leaving it blank is also acceptable</strong> for a change you intend and will submit yourself: the blob then stays valid until it is used, with no expiry pressure. The trade-off is that anyone who later holds a copy of that blob could submit that one intended change at any time — it can do nothing else, and it holds no seed — so only leave it blank deliberately, and guard the blob like a signed cheque for that one action.</p>
     <label class="check-row js-confirm-wrap hidden" id="mg-no-lll-wrap" for="mg-no-lll">
       <input type="checkbox" class="js-confirm" id="mg-no-lll">
       <span>I understand this signed blob will never expire
-        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+        <span class="small">Blank is acceptable for a change you will submit yourself — the blob stays valid until used, and anyone holding it could submit that one intended change.</span>
       </span>
     </label>
     <label class="check-row js-confirm-wrap hidden" id="mg-fee-confirm-wrap" for="mg-fee-confirm">
@@ -983,7 +1016,7 @@
 
     <div id="mg-blob-wrap" class="js-blob-wrap hidden">
       <label class="field" for="mg-blob">Signed blob — safe to paste online; not secret</label>
-      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <p><strong>Next step: copy this blob, wipe this section, then turn airplane mode off and paste the blob into NFT Guardian’s Rekey page (or another submit page you trust) to submit within its window. Never go back online with seeds still on screen. The blob is not secret, contains no seed, and can only do this one action. If the window has passed, wipe first, refetch fresh numbers online, and redo this signing session from paper.</strong></p>
       <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="mg-blob" readonly spellcheck="false"></textarea>
       <div class="btn-row">
         <button type="button" id="mg-copy-blob">Copy signed blob</button>
@@ -1017,6 +1050,7 @@
         </ul>
       </div>
 
+      <p class="small"><strong>Same two-session rhythm as rekeying, for every signing here:</strong> fetch Sequence + LastLedgerSequence online just before the signing session (for part B, allow signers enough time before expiry); each seed is typed from paper in airplane mode; copy the blob or contribution, wipe, then submit or combine online. If the numbers expire, wipe first, refetch online, and redo from paper — never go back online with seeds on screen.</p>
       <div class="checklist-box">
         <h3>Order of operations — do not skip ahead</h3>
         <ol>
@@ -1096,15 +1130,15 @@
         <input type="number" class="js-fee" id="ms-fee" value="12" data-default="12" min="1" step="1" inputmode="numeric">
       </div>
     </div>
-    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check before going offline</strong> — the NFT Guardian / WHD Rekey page, or an explorer. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. Fee: the base fee is 10 drops; 12 gives a little headroom. Setting the list also locks a 0.2 XRP owner reserve while the list exists.</p>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from the online check you did just before this signing session</strong> — the WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer. Fetch them minutes before signing, never before a search. This file cannot look them up, by design. Sequence is the account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. Fee: the base fee is 10 drops; 12 gives a little headroom. Setting the list also locks a 0.2 XRP owner reserve while the list exists.</p>
 
-    <label class="field" for="ms-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+    <label class="field" for="ms-lll">LastLedgerSequence — optional; copy from the online check (recommended)</label>
     <input type="number" class="js-clear" id="ms-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
-    <p class="small" style="margin-top:8px">Copy this exactly as the online check showed it (it works out current ledger + about 200, roughly ten minutes). The signed blob expires after that ledger, so submit it promptly. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <p class="small" style="margin-top:8px"><strong>This field is optional.</strong> When you fetched the numbers minutes ago, fill it in — copy it exactly as the online check showed it (current ledger + about 200, roughly ten minutes) — and submit promptly before the blob expires. If it expires unused, wipe first if any seed is on screen, refetch online, and redo the signing session from paper. Leaving it blank keeps the blob valid until used, which removes expiry pressure; the trade-off is that anyone holding a copy could submit that one intended change at any time, so for a signer-list change, setting an expiry is the safer habit.</p>
     <label class="check-row js-confirm-wrap hidden" id="ms-no-lll-wrap" for="ms-no-lll">
       <input type="checkbox" class="js-confirm" id="ms-no-lll">
       <span>I understand this signed blob will never expire
-        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+        <span class="small">Blank is acceptable for a change you will submit yourself — the blob stays valid until used, and anyone holding it could submit that one intended change.</span>
       </span>
     </label>
     <label class="check-row js-confirm-wrap hidden" id="ms-fee-confirm-wrap" for="ms-fee-confirm">
@@ -1146,7 +1180,7 @@
 
     <div id="ms-blob-wrap" class="js-blob-wrap hidden">
       <label class="field" for="ms-blob">Signed blob — safe to paste online; not secret</label>
-      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit. The blob is not secret, contains no seed, and can only do this one action.</strong></p>
+      <p><strong>Next step: copy this blob, wipe this section, then turn airplane mode off and paste the blob into NFT Guardian’s Rekey page (or another submit page you trust) to submit within its window. Never go back online with seeds still on screen. The blob is not secret, contains no seed, and can only do this one action. If the window has passed, wipe first, refetch fresh numbers online, and redo this signing session from paper.</strong></p>
       <textarea class="blob-output mono js-blob" aria-label="Signed blob — safe to paste online; not secret" id="ms-blob" readonly spellcheck="false"></textarea>
       <div class="btn-row">
         <button type="button" id="ms-copy-blob">Copy signed blob</button>
@@ -1190,9 +1224,9 @@
             <input type="number" class="js-fee" id="mp-fee" value="36" data-default="36" min="1" step="1" inputmode="numeric">
           </div>
         </div>
-        <label class="field" for="mp-lll">LastLedgerSequence — copy from the online check (strongly recommended)</label>
+        <label class="field" for="mp-lll">LastLedgerSequence — optional; copy from the online check (recommended)</label>
         <input type="number" class="js-clear" id="mp-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number the online check showed you">
-        <p class="small" style="margin-top:8px">Fetch the treasury account’s Sequence and the LastLedgerSequence online first, then work offline. Give signers enough time: the transaction expires after LastLedgerSequence, so for a treasury vote consider a later expiry than usual — and fetch fresh numbers and start again if it passes.</p>
+        <p class="small" style="margin-top:8px">Fetch the treasury account’s Sequence and LastLedgerSequence online just before preparing this — minutes before the signing session, not days ahead — then work offline, each signer typing their seed from paper. LastLedgerSequence is optional, but for a treasury transaction an expiry is strongly recommended: give signers enough time to sign (consider a later expiry than usual), and if it passes, wipe any seed on screen, refetch fresh numbers online, and start again. A blank expiry would leave a fully-signed treasury blob valid indefinitely in whoever’s hands it ends up.</p>
       </div>
 
       <div id="mp-paste-wrap" class="hidden">
@@ -1265,7 +1299,7 @@
       <pre class="json-preview js-preview" id="mc-preview" aria-live="polite"></pre>
       <div id="mc-blob-wrap" class="js-blob-wrap hidden">
         <label class="field" for="mc-blob">Final multisigned blob — safe to paste online; not secret</label>
-        <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit — promptly, before it expires. Anyone holding the blob can submit it, and it can only do this one action.</strong></p>
+        <p><strong>Next step: copy this blob, wipe step 5, then turn airplane mode off and paste it into NFT Guardian’s Rekey page (or another submit page you trust) to submit — promptly, within its window. Never go back online with seeds still on screen. Anyone holding the blob can submit it, and it can only do this one action. If the window has passed, wipe first, refetch fresh numbers online, and redo the signing from paper.</strong></p>
         <textarea class="blob-output mono js-blob" aria-label="Final multisigned blob — safe to paste online; not secret" id="mc-blob" readonly spellcheck="false"></textarea>
         <div class="btn-row">
           <button type="button" id="mc-copy-blob">Copy final blob</button>
@@ -1284,7 +1318,7 @@
 
   <section class="card" aria-labelledby="finish-h">
     <h2 id="finish-h">Finish: wipe everything</h2>
-    <p>When every seed you need is written on paper and checked, wipe this page. Wiping clears matches and pins from step 1, generated wallets and signing seeds from steps 2–5, signer contributions, and every signed blob — all sections at once. Anything not on paper is gone forever.</p>
+    <p>Paper is what carries you between sessions — wipe freely once it holds every seed you need, and wipe before going back online after any signing session. When every seed you need is written on paper and checked, wipe this page. Wiping clears matches and pins from step 1, generated wallets and signing seeds from steps 2–5, signer contributions, and every signed blob — all sections at once. Anything not on paper is gone forever.</p>
     <button type="button" class="danger big" id="wipe-btn-bottom" disabled>Wipe everything, all sections</button>
     <p class="feedback" id="wipe-bottom-feedback" aria-live="polite"></p>
   </section>
@@ -3748,7 +3782,7 @@ function combineMultisignedTx(tx, contributions) {
         (!isFinite(destinationTag) || destinationTag > 4294967295)) {
       errors.push('The destination tag must be a whole number that fits in 32 bits, or left empty.');
     }
-    if (sequence === null) errors.push('Enter the Sequence — copy it from the online check (Guardian’s Rekey fetch, the WHD page, or an explorer) before going offline. It is not 0 for a funded account.');
+    if (sequence === null) errors.push('Enter the Sequence — copy it from the online check you did just before this signing session (WHD Sovereignty Tools page button, Guardian’s Rekey fetch, or an explorer). It is not 0 for a funded account.');
     else if (!isFinite(sequence) || sequence > 4294967295) errors.push('The sequence must be a whole number that fits in 32 bits.');
     else if (sequence === 0) warnings.push('Sequence 0 is almost certainly wrong for a funded account. Double-check it in the online check or on an explorer.');
     if (fee === null) errors.push(action === 'account-delete'
@@ -3768,7 +3802,7 @@ function combineMultisignedTx(tx, contributions) {
     if (lll !== null && (!isFinite(lll) || lll > 4294967295)) {
       errors.push('LastLedgerSequence must be a whole number that fits in 32 bits, or left empty.');
     } else if (lll === null) {
-      warnings.push('No LastLedgerSequence: the signed blob will stay valid indefinitely. Copying it from the online check is strongly recommended.');
+      warnings.push('No LastLedgerSequence (optional): the signed blob will stay valid until used. That is acceptable for a change you submit yourself, but anyone holding the blob could submit that one intended change. Filling it in from numbers fetched minutes ago is recommended.');
       if (forSigning && !els.noLll.checked) {
         errors.push('Tick the “blob will never expire” confirmation, or fill in LastLedgerSequence from the online check.');
       }
@@ -3990,7 +4024,7 @@ function combineMultisignedTx(tx, contributions) {
       previewTx.TxnSignature = result.signatureHex;
       els.preview.textContent = JSON.stringify(previewTx, null, 2);
       els.feedback.textContent = 'Signed offline with the ' + engineName + ' engine. Signer address: ' +
-        result.signerAddress + '. Next: copy the blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page to submit. The blob is not secret and can only do this one action.' +
+        result.signerAddress + '. Next: copy the blob, wipe this section, then turn airplane mode off and paste it into NFT Guardian’s Rekey page to submit within its window. Never go back online with seeds on screen. The blob is not secret and can only do this one action.' +
         verifyNote(collected.action) +
         (collected.lll !== null ? ' Submit before ledger ' + collected.lll + ' or the blob expires.' : '');
       updateStartButton();
@@ -4417,7 +4451,7 @@ function combineMultisignedTx(tx, contributions) {
     function intField(name, required, max) {
       var value = input[name];
       if (value === undefined || value === null || value === '') {
-        if (required) errors.push(name + ' is missing — copy it from the online check before going offline.');
+        if (required) errors.push(name + ' is missing — copy it from the online check you did just before this signing session.');
         return;
       }
       var number = typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value) : value;
@@ -4455,7 +4489,7 @@ function combineMultisignedTx(tx, contributions) {
     intField('SourceTag', false);
     intField('NetworkID', false);
     if (tx.LastLedgerSequence === undefined) {
-      warnings.push('No LastLedgerSequence: this transaction will stay valid indefinitely once signed. Copying an expiry from the online check is strongly recommended.');
+      warnings.push('No LastLedgerSequence (optional): this transaction will stay valid until used once signed. For a treasury transaction an expiry is strongly recommended.');
     } else if (tx.LastLedgerSequence < 1000000) {
       warnings.push('That LastLedgerSequence looks very small for mainnet and has probably already passed.');
     }
@@ -4585,7 +4619,7 @@ function combineMultisignedTx(tx, contributions) {
     else if (!accountIdFromAddress(destination)) errors.push('The destination address is not a valid classic XRPL address (r…). Check every character.');
     if (!drops) errors.push('Enter the amount in XRP, like 25 or 0.5 — up to six decimal places, more than zero.');
     if (tag !== null && (!isFinite(tag) || tag > 4294967295)) errors.push('The destination tag must be a whole number that fits in 32 bits, or left empty.');
-    if (sequence === null) errors.push('Enter the Sequence — copy it from the online check before going offline. It is not 0 for a funded account.');
+    if (sequence === null) errors.push('Enter the Sequence — copy it from the online check you did just before this signing session. It is not 0 for a funded account.');
     else if (!isFinite(sequence) || sequence > 4294967295) errors.push('The sequence must be a whole number that fits in 32 bits.');
     if (fee === null || !isFinite(fee) || fee < 1) errors.push('Enter a fee in drops — for multisig, roughly (signers + 1) × the base fee.');
     else if (fee > 100000000) errors.push('That fee is over 100 XRP. Refusing — recheck the number of drops.');

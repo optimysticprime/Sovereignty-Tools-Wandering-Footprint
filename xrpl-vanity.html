@@ -288,6 +288,25 @@
     details.adv-section>summary{padding:16px 14px}
     .adv-body{padding:0 14px 16px}
   }
+
+  /* Opening screen: what to do first, machinery last and small. */
+  .start-steps{margin:0 0 4px;padding-left:26px;font-size:1.08rem}
+  .start-steps li{margin:0 0 14px}
+  .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px}
+  .choice{display:block;border:1.5px solid var(--accent);border-radius:14px;padding:16px;
+    background:var(--card2);color:var(--ink);text-decoration:none;min-height:64px}
+  .choice strong{display:block;font-size:1.12rem;line-height:1.3;margin-bottom:6px}
+  .choice span{color:var(--muted)}
+  .choice.primary-choice{background:var(--accent);color:var(--accent-ink)}
+  .choice.primary-choice span{color:var(--accent-ink);opacity:.92}
+  .choice:active{transform:translateY(1px)}
+  .advanced-links{margin:0 0 6px}
+  .advanced-links a{color:var(--accent);font-weight:700}
+  details.machinery{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+  details.machinery>summary{font-size:.98rem;color:var(--muted)}
+  .start-card .status-row{margin:14px 0 0}
+  .start-card .pill{font-size:.85rem;min-height:36px;padding:6px 11px}
+  @media (max-width:560px){ .choice-grid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -303,42 +322,48 @@
     </svg></span>
     <h1>Make a vanity XRPL address — then change its lock</h1>
   </div>
-  <p class="lede">Five steps, in order. <strong>1</strong> Make an address with your word in it. <strong>2</strong> Rekey it right away, so the seed that appeared on a screen is not the only lock. Steps <strong>3</strong>, <strong>4</strong> and <strong>5</strong> are advanced extras most people never need — minting wallet, close &amp; merge, and a multisig treasury — and they stay folded away until you open them. Nothing is sent anywhere and nothing is stored: save this page as one file, switch on airplane mode, and open the saved file to search or sign.</p>
-  <p class="lede"><strong>Do this in two airplane sessions, not one.</strong> Session 1 is the search — however long it takes. Paper carries you between sessions. Session 2 is the rekey, with numbers fetched online just before it. You never need the ledger numbers before searching, and you never go back online with a seed on screen.</p>
+  <p class="lede">Make an address with your word in it, then change its lock. Your keys stay on paper.</p>
 
-  <nav class="jump-nav" aria-label="Jump to a step">
-    <a href="#step-1">1 · Make</a>
-    <a href="#step-2">2 · Rekey</a>
-    <a href="#step-3">3 · Minter</a>
-    <a href="#step-4">4 · Merge</a>
-    <a href="#step-5">5 · Multisig</a>
-  </nav>
-
-  <section class="card" aria-labelledby="ready-h">
-    <h2 id="ready-h">Before you start</h2>
+  <section class="card start-card" aria-labelledby="ready-h">
+    <h2 id="ready-h">Start here</h2>
+    <ol class="start-steps">
+      <li><strong>Turn on airplane mode.</strong> Check Wi-Fi and Bluetooth are really off too — airplane mode sometimes leaves them on.</li>
+      <li><strong>Get paper and a pen.</strong> Every seed goes on paper before you wipe. A seed that is not on paper is gone forever — there is no recovery.</li>
+      <li><strong>Choose where you are:</strong></li>
+    </ol>
+    <div class="choice-grid">
+      <a class="choice primary-choice" href="#step-1"><strong>Step 1 · New address</strong><span>Search for a vanity address, write it on paper, wipe.</span></a>
+      <a class="choice" href="#step-2"><strong>Step 2 · Already have an address on paper</strong><span>Rekey it: type the seed from paper, sign, copy the blob, wipe.</span></a>
+    </div>
+    <p class="small advanced-links">Advanced — most people never need them: <a href="#step-3">3 · Minter</a> · <a href="#step-4">4 · Merge</a> · <a href="#step-5">5 · Multisig</a>. They stay folded away below until you open them.</p>
+    <details class="machinery">
+      <summary>How the two sessions work</summary>
+      <p><strong>Do this in two airplane sessions, not one.</strong> Session 1 is the search — however long it takes. Paper carries you between sessions. Session 2 is the rekey, with numbers fetched online just before it. You never need the ledger numbers before searching, and you never go back online with a seed on screen.</p>
+      <div class="session-flow" aria-label="The two-session flow">
+        <div>
+          <h3>Session 1 · airplane mode</h3>
+          <p><strong>Search</strong> for as long as it takes — 2 minutes or 20. Pin the matches you like, <strong>write the keeper’s address and seed on paper</strong>, then <strong>wipe</strong>. Paper is the storage, so wiping loses nothing.</p>
+        </div>
+        <div class="online">
+          <h3>Between sessions · online</h3>
+          <p><strong>Fund the address</strong> from the paper copy. Then fetch its <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> — the button on the WHD Sovereignty Tools page, NFT Guardian’s Rekey page, or an explorer — and write both numbers down.</p>
+        </div>
+        <div>
+          <h3>Session 2 · airplane mode</h3>
+          <p>Open this file fresh, go straight to <strong>step 2</strong>, type the master seed <strong>from paper</strong>, enter the numbers you fetched minutes ago, sign, copy the blob, wipe — then go back online and submit within its window.</p>
+        </div>
+      </div>
+      <p class="small"><strong>Do not fetch the numbers before searching.</strong> A brand-new address has no Sequence to fetch until it is funded, and Sequence only moves when a transaction is sent from the account — so it will be exactly the same after your search as before it. Fetching minutes before signing is soon enough; fetching before a long search only lets the expiry number go stale.</p>
+    </details>
     <div class="status-row">
       <span class="pill" id="selftest-pill"><span class="dot" aria-hidden="true"></span><span id="selftest-text">Running self-test…</span></span>
       <span class="pill" id="engine-pill">Engine: detecting…</span>
     </div>
-    <p class="small" id="selftest-detail">Checking the maths in this file against known answers before searching or signing is allowed.</p>
-    <button type="button" class="primary big" id="download-btn">Save this as one HTML file</button>
-    <p class="small" style="margin-top:12px">Save the file while you are online. Then turn on <strong>airplane mode</strong> (and check Wi-Fi and Bluetooth are really off — airplane mode sometimes leaves them on), open the saved file from your Files or Downloads, confirm the self-test passed, and work there. If the save button does not work inside an app, open this page in your phone browser and use its “Save page” or “Add to Files” option instead.</p>
-    <div class="warn-box"><strong>Write every seed on paper BEFORE you wipe.</strong> Wiping erases matches, pins, and generated wallets from this page permanently. Any seed that is not on paper is gone forever — there is no recovery.</div>
-    <div class="session-flow" aria-label="The two-session flow">
-      <div>
-        <h3>Session 1 · airplane mode</h3>
-        <p><strong>Search</strong> for as long as it takes — 2 minutes or 20. Pin the matches you like, <strong>write the keeper’s address and seed on paper</strong>, then <strong>wipe</strong>. Paper is the storage, so wiping loses nothing.</p>
-      </div>
-      <div class="online">
-        <h3>Between sessions · online</h3>
-        <p><strong>Fund the address</strong> from the paper copy. Then fetch its <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> — the button on the WHD Sovereignty Tools page, NFT Guardian’s Rekey page, or an explorer — and write both numbers down.</p>
-      </div>
-      <div>
-        <h3>Session 2 · airplane mode</h3>
-        <p>Open this file fresh, go straight to <strong>step 2</strong>, type the master seed <strong>from paper</strong>, enter the numbers you fetched minutes ago, sign, copy the blob, wipe — then go back online and submit within its window.</p>
-      </div>
-    </div>
-    <p class="small"><strong>Do not fetch the numbers before searching.</strong> A brand-new address has no Sequence to fetch until it is funded, and Sequence only moves when a transaction is sent from the account — so it will be exactly the same after your search as before it. Fetching minutes before signing is soon enough; fetching before a long search only lets the expiry number go stale.</p>
+    <details class="machinery">
+      <summary>About this file — self-test and safety</summary>
+      <p class="small" id="selftest-detail">Checking the maths in this file against known answers before searching or signing is allowed.</p>
+      <p class="small">Nothing is sent anywhere and nothing is stored: this file has no network code and no storage code, and a strict content-security policy forbids connections. If the self-test ever says FAILED, do not use this copy.</p>
+    </details>
   </section>
 
   <section class="step" id="step-1" aria-labelledby="step-1-h">
@@ -461,9 +486,8 @@
     <section class="card" aria-labelledby="steps-h">
       <h3 id="steps-h" style="font-size:1.12rem;margin:0 0 10px">Safe way to search, step by step</h3>
       <ol class="steps">
-        <li><strong>Save the file</strong> with the button near the top, while you are still online.</li>
         <li><strong>Turn on airplane mode.</strong> Check Wi-Fi and Bluetooth are off too.</li>
-        <li><strong>Open the saved file</strong> from Files or Downloads — not a website. Confirm the self-test says it passed. If it ever says FAILED, do not use that copy.</li>
+        <li><strong>Get paper and a pen ready</strong>, and confirm the self-test near the top says it passed. If it ever says FAILED, do not use this copy.</li>
         <li><strong>Search</strong> for your pattern. Matches appear as they are found and the search keeps going until you press Stop. Pin the ones you like as they stream by. Make sure nobody can see or record your screen.</li>
         <li><strong>Write the address and seed on paper</strong> for each keeper — pinned ones first — exactly as shown. The seed starts with <span class="mono">sEd</span>. Avoid screenshots and avoid copying it if you can. Pins are only in this tab’s memory: closing the tab loses them, but paper does not lose anything.</li>
         <li><strong>Optional check, still offline:</strong> import the seed into Xaman as a family seed and confirm Xaman shows exactly the same <span class="mono">r…</span> address as this page. If the address differs, do not fund it — recheck what you typed.</li>
@@ -474,7 +498,7 @@
       <details>
         <summary>What airplane mode does — and does not — prove</summary>
         <p>Airplane mode stops anything leaving your phone while the seed is on screen. By itself it does not prove a generator is honest: a dishonest page could still show you a seed somebody else already knows.</p>
-        <p>That is why this is one inspectable file with no network code and no storage code, a strict content-security policy that forbids connections, and a self-test that checks its maths against known answers — including two published seed-to-address test vectors — before searching is allowed. The test seeds in the source are public examples; never send funds to a test address. Only trust a copy you saved yourself from a page you trust; if somebody sends you a modified copy, do not use it.</p>
+        <p>That is why this is one inspectable file with no network code and no storage code, a strict content-security policy that forbids connections, and a self-test that checks its maths against known answers — including two published seed-to-address test vectors — before searching is allowed. The test seeds in the source are public examples; never send funds to a test address. Only trust a copy you got yourself from a page you trust; if somebody sends you a modified copy, do not use it.</p>
         <p>A vanity address is not safer than any other address — it is just rarer to find. Never type your seed into a website, and never share a photo of it.</p>
       </details>
     </section>
@@ -506,7 +530,7 @@
         <h3>Session 2, in this order</h3>
         <ol>
           <li><strong>Online, just before this session.</strong> The master account is already funded (that happened between sessions). Fetch its <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> — the WHD Sovereignty Tools page button, NFT Guardian’s Rekey page, or an explorer — and write both numbers down. Fetch them minutes before signing, not before searching: Sequence only moves when a transaction is sent, so it cannot drift while you search.</li>
-          <li><strong>Airplane mode ON.</strong> Open this saved file fresh, check the self-test at the top says it passed, and come straight to this step.</li>
+          <li><strong>Airplane mode ON.</strong> Open this file fresh, check the self-test near the top says it passed, and come straight to this step.</li>
           <li><strong>Make the new wallet below</strong> (or type an address you already have). Write its seed on paper and label it “regular key”. Only its <strong>address</strong> goes in the form — never its seed.</li>
           <li><strong>Sign below with the master seed typed from paper</strong> — the only seed typed in this section — and the numbers you fetched minutes ago.</li>
           <li><strong>Copy the signed blob, then wipe this section.</strong> The blob is not secret and can only do this one action; the seeds must not still be on screen when you go back online. (Wiping clears the blob from the page, so copy it first and do not copy anything else over it until you have pasted it. If you lose the copy, just redo session 2 from paper.)</li>
@@ -918,7 +942,7 @@
         <h3>Do it in this order</h3>
         <ol>
           <li><strong>Online, just before signing.</strong> Check eligibility, and fetch the account <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> (WHD Sovereignty Tools page button or an explorer). Write both numbers down.</li>
-          <li><strong>Airplane mode ON.</strong> Open this saved file, confirm the self-test passed, fill in the form, tick the permanence confirmation, and sign with the account’s master seed typed from paper — the only seed typed in this section. Copy the blob, then wipe this section.</li>
+          <li><strong>Airplane mode ON.</strong> Open this file, confirm the self-test passed, fill in the form, tick the permanence confirmation, and sign with the account’s master seed typed from paper — the only seed typed in this section. Copy the blob, then wipe this section.</li>
           <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page and submit it with <span class="mono">fail_hard</span>, promptly, within its window.</li>
           <li><strong>Verify on an explorer</strong> that the closed account is gone and the destination received the remaining XRP.</li>
         </ol>
@@ -4097,183 +4121,6 @@ function combineMultisignedTx(tx, contributions) {
     updateStartButton();
   }
 
-  /* ---------- Save a clean copy of this file ---------- */
-  $('download-btn').addEventListener('click', function () {
-    var clone = document.documentElement.cloneNode(true);
-    function resetText(id, text) {
-      var el = clone.querySelector('#' + id);
-      if (el) el.textContent = text;
-    }
-    /* Matches, pins and older matches never travel into the saved
-       copy — a revealed seed on a card must not leak into the file. */
-    ['results', 'pinned-results', 'older-results'].forEach(function (id) {
-      var el = clone.querySelector('#' + id);
-      if (el) el.replaceChildren();
-    });
-    var cloneNoResults = clone.querySelector('#no-results');
-    if (cloneNoResults) cloneNoResults.removeAttribute('style');
-    var cloneNoPinned = clone.querySelector('#no-pinned');
-    if (cloneNoPinned) cloneNoPinned.removeAttribute('style');
-    resetText('pinned-count', '0 pinned');
-    resetText('pinned-count-live', '0');
-    resetText('total-count', '0 total');
-    resetText('live-status', 'Not searching. Matches will appear in the list below as they are found — pin the ones you like, and press Stop whenever you have enough.');
-    var cloneLiveRow = clone.querySelector('#live-row');
-    if (cloneLiveRow) cloneLiveRow.className = 'live-row';
-    var cloneProgress = clone.querySelector('#progress');
-    if (cloneProgress) cloneProgress.className = 'progress';
-    var cloneOlderBar = clone.querySelector('#older-bar');
-    if (cloneOlderBar) cloneOlderBar.className = 'older-bar hidden';
-    resetText('older-text', '');
-    var cloneWipeConfirm = clone.querySelector('#wipe-confirm-box');
-    if (cloneWipeConfirm) cloneWipeConfirm.className = 'warn-box hidden';
-    var cloneKeepLooking = clone.querySelector('#keep-looking-btn');
-    if (cloneKeepLooking) cloneKeepLooking.className = 'primary hidden';
-    var cloneWipe = clone.querySelector('#wipe-btn');
-    if (cloneWipe) cloneWipe.setAttribute('disabled', '');
-    var cloneWipeBottom = clone.querySelector('#wipe-btn-bottom');
-    if (cloneWipeBottom) cloneWipeBottom.setAttribute('disabled', '');
-    resetText('global-feedback', '');
-    resetText('wipe-bottom-feedback', '');
-    resetText('found-announce', '');
-    var clonePill = clone.querySelector('#selftest-pill');
-    if (clonePill) clonePill.className = 'pill';
-    resetText('selftest-text', 'Running self-test…');
-    resetText('selftest-detail', 'Checking the maths in this file against known answers before searching or signing is allowed.');
-    resetText('engine-pill', 'Engine: detecting…');
-    resetText('stat-tried', '0');
-    resetText('stat-speed', '—');
-    resetText('stat-elapsed', '0:00');
-    resetText('stat-found', '0');
-    resetText('search-note', initialSearchNote);
-    var cloneBar = clone.querySelector('#progress-bar');
-    if (cloneBar) cloneBar.removeAttribute('style');
-    var cloneEstimate = clone.querySelector('#estimate');
-    if (cloneEstimate) cloneEstimate.replaceChildren();
-    var cloneStart = clone.querySelector('#start-btn');
-    if (cloneStart) {
-      cloneStart.setAttribute('disabled', '');
-      cloneStart.className = 'primary big';
-      cloneStart.textContent = 'Start searching';
-    }
-    clone.querySelectorAll('input, select, button').forEach(function (el) {
-      el.removeAttribute('disabled');
-    });
-    if (cloneStart) cloneStart.setAttribute('disabled', '');
-    if (cloneWipe) cloneWipe.setAttribute('disabled', '');
-    if (cloneWipeBottom) cloneWipeBottom.setAttribute('disabled', '');
-    var cloneStop = clone.querySelector('#stop-btn');
-    if (cloneStop) { cloneStop.setAttribute('disabled', ''); cloneStop.textContent = 'Stop'; }
-    /* Keep the pattern settings in the saved copy, but never any result. */
-    var clonePattern = clone.querySelector('#pattern');
-    if (clonePattern) clonePattern.setAttribute('value', currentPattern());
-    var cloneStopAfter = clone.querySelector('#stop-after');
-    if (cloneStopAfter) {
-      if (stopAfterInput.value) cloneStopAfter.setAttribute('value', stopAfterInput.value);
-      else cloneStopAfter.removeAttribute('value');
-    }
-    var cloneExact = clone.querySelector('#exact-case');
-    if (cloneExact) {
-      if (exactInput.checked) cloneExact.setAttribute('checked', '');
-      else cloneExact.removeAttribute('checked');
-    }
-    clone.querySelectorAll('input[name="position"]').forEach(function (radio) {
-      if (radio.value === currentPosition()) radio.setAttribute('checked', '');
-      else radio.removeAttribute('checked');
-    });
-    clone.querySelectorAll('#engine option').forEach(function (option) {
-      if (option.value === engineSelect.value) option.setAttribute('selected', '');
-      else option.removeAttribute('selected');
-    });
-    /* Steps 2-5: never carry a seed, generated wallet, or blob into
-       the saved copy. Every signing form resets to a clean start;
-       the page script rebuilds help text and previews on open. */
-    clone.querySelectorAll('.js-generated-result').forEach(function (el) { el.replaceChildren(); });
-    clone.querySelectorAll('.js-gen-feedback, .js-feedback, .js-action-help, .js-preview').forEach(function (el) {
-      el.textContent = '';
-    });
-    clone.querySelectorAll('.js-warnings').forEach(function (el) { el.replaceChildren(); });
-    clone.querySelectorAll('.js-blob-wrap').forEach(function (el) { el.className = 'js-blob-wrap hidden'; });
-    clone.querySelectorAll('.js-blob').forEach(function (el) {
-      el.textContent = ''; el.removeAttribute('value');
-    });
-    clone.querySelectorAll('.js-clear, .js-seed').forEach(function (el) {
-      el.removeAttribute('value'); el.textContent = '';
-    });
-    clone.querySelectorAll('.js-seed').forEach(function (el) { el.setAttribute('type', 'password'); });
-    clone.querySelectorAll('.js-toggle-seed').forEach(function (el) {
-      el.textContent = 'Show seed while I check it';
-    });
-    clone.querySelectorAll('.js-fee').forEach(function (el) {
-      el.setAttribute('value', el.getAttribute('data-default'));
-    });
-    clone.querySelectorAll('.js-confirm').forEach(function (el) { el.removeAttribute('checked'); });
-    clone.querySelectorAll('.js-confirm-wrap').forEach(function (el) {
-      el.className = 'check-row js-confirm-wrap hidden';
-    });
-    clone.querySelectorAll('.js-second-wrap').forEach(function (el) {
-      el.className = 'js-second-wrap' +
-        (el.getAttribute('data-default-needs-second') === '1' ? '' : ' hidden');
-    });
-    clone.querySelectorAll('.js-tag-wrap').forEach(function (el) { el.className = 'js-tag-wrap hidden'; });
-    clone.querySelectorAll('.js-session-seed').forEach(function (el) {
-      el.replaceChildren();
-      var placeholderOption = document.createElement('option');
-      placeholderOption.value = '';
-      placeholderOption.textContent = '— or type the signing seed from paper below —';
-      el.appendChild(placeholderOption);
-    });
-    clone.querySelectorAll('.js-action').forEach(function (select) {
-      var fallback = select.getAttribute('data-default');
-      select.querySelectorAll('option').forEach(function (option) {
-        if (option.value === fallback) option.setAttribute('selected', '');
-        else option.removeAttribute('selected');
-      });
-    });
-    clone.querySelectorAll('.js-signer-role').forEach(function (select) {
-      select.querySelectorAll('option').forEach(function (option) {
-        if (option.value === 'master') option.setAttribute('selected', '');
-        else option.removeAttribute('selected');
-      });
-    });
-    clone.querySelectorAll('.js-gen-btn, .js-sign-btn').forEach(function (el) {
-      el.setAttribute('disabled', '');
-    });
-    /* Step 5: signer rows are rebuilt empty on open, and part B
-       returns to the payment builder. Entered signer addresses,
-       contributions and blobs never travel into the saved copy. */
-    var cloneEntries = clone.querySelector('#ms-entries');
-    if (cloneEntries) cloneEntries.replaceChildren();
-    var cloneMode = clone.querySelector('#msign-mode');
-    if (cloneMode) {
-      cloneMode.querySelectorAll('option').forEach(function (option) {
-        if (option.value === 'build-payment') option.setAttribute('selected', '');
-        else option.removeAttribute('selected');
-      });
-    }
-    var cloneBuildWrap = clone.querySelector('#mp-build-wrap');
-    if (cloneBuildWrap) cloneBuildWrap.removeAttribute('class');
-    var clonePasteWrap = clone.querySelector('#mp-paste-wrap');
-    if (clonePasteWrap) clonePasteWrap.setAttribute('class', 'hidden');
-    var cloneSignerWrap = clone.querySelector('#ms-signer-wrap');
-    if (cloneSignerWrap) cloneSignerWrap.removeAttribute('class');
-    resetText('ms-total-weight', '');
-    resetText('mp-fee-help', '');
-    resetText('step5-wipe-feedback', '');
-    clone.querySelectorAll('details').forEach(function (el) { el.removeAttribute('open'); });
-    var html = '<!doctype html>\n' + clone.outerHTML;
-    var blob = new Blob([html], { type: 'text/html' });
-    var url = URL.createObjectURL(blob);
-    var link = document.createElement('a');
-    link.href = url;
-    link.download = 'xrpl-vanity-address-generator.html';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    globalFeedback.textContent = 'Saved a clean copy with no results in it. Now switch on airplane mode and open that saved file.';
-  });
-
   window.addEventListener('beforeunload', function (event) {
     if (anySecretsOnPage()) {
       event.preventDefault();
@@ -5135,7 +4982,7 @@ function combineMultisignedTx(tx, contributions) {
     } else {
       selftestPill.className = 'pill fail';
       selftestText.textContent = 'SELF-TEST FAILED — do not use this copy';
-      selftestDetail.textContent = 'The maths in this file did not reproduce the known answers, so searching and signing are disabled. Delete this copy and save a fresh one from a page you trust.';
+      selftestDetail.textContent = 'The maths in this file did not reproduce the known answers, so searching and signing are disabled. Delete this copy and get a fresh one from a page you trust.';
     }
     updateStartButton();
     updateSigningButtons();

@@ -1,0 +1,193 @@
+==============================================================
+  WHD VOICE VAULT - TROUBLESHOOTING
+==============================================================
+
+Most common problems and how to fix them.
+
+
+------------------------------------------------------------
+PROBLEM:  "Access denied" or "Could not find file" when the
+          kit tries to write logs, MP3s, or any file.
+
+          You may see a small popup in the bottom-right of
+          your screen that flashes and disappears.
+
+CAUSE:    Windows Defender's "Controlled Folder Access" (CFA)
+          is blocking the Voice Vault from writing to your Documents
+          or OneDrive folder. CFA is a ransomware protection
+          feature; it blocks programs it does not recognize.
+
+FIX:      Add the Voice Vault programs to CFA's allowed list.
+
+  1. Press the Windows key. Type:  Windows Security
+     Press Enter.
+
+  2. In the Windows Security window, click  Virus & threat
+     protection  in the left sidebar.
+
+  3. Scroll down to  Ransomware protection.
+     Click  Manage ransomware protection.
+
+  4. You should see  Controlled folder access  near the top.
+     If it is OFF, that is not your problem - scroll down
+     for other issues.
+     If it is ON, that is the culprit. Keep reading.
+
+  5. Below the toggle, click:
+        Allow an app through Controlled folder access
+
+  6. Windows may ask  "Do you want to allow this app to make
+     changes to your device?"  Click  Yes.
+
+  7. Click the  + Add an allowed app  button -> Browse all apps.
+
+  8. A file picker opens. You need to add THESE FOUR PROGRAMS,
+     one at a time:
+
+     a. C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+
+     b. yt-dlp.exe  -- the one inside your kit folder
+
+     c. ffmpeg.exe  -- the one inside your kit folder
+
+     d. C:\Windows\System32\curl.exe
+
+     To add each:
+       - Type the path into the "File name" field at the
+         bottom of the picker.
+       - Click  Open.
+       - The app appears in the "Allowed apps" list.
+       - Repeat for the next.
+
+  9. Close Windows Security.
+
+  10. Run the Voice Vault again. The blockage should be gone.
+
+
+------------------------------------------------------------
+PROBLEM:  "Twitter Space not found"  or  "Unable to extract"
+
+CAUSE:    Three usual reasons:
+
+          (1) The Space is more than 30 days old. X has
+              deleted the audio from their servers. There is
+              nothing to download. This is not a fix-it
+              situation; the audio is gone.
+
+          (2) The Space is in a community you are not a
+              member of, or your cookies file is missing
+              or expired.
+
+          (3) The Space URL is wrong.
+
+FIX:      In order:
+
+  1. Open the URL in your browser. If clicking "Play
+     recording" works in your browser, the Space is still
+     alive. If not, the audio is gone.
+
+  2. If the Space plays in your browser but the Voice Vault fails,
+     your cookies are probably missing or stale. Re-export
+     x-cookies.txt:
+
+       a. Open Chrome to x.com.
+       b. Make sure you are logged in to the right account.
+       c. Click the "Get cookies.txt LOCALLY" extension.
+       d. Click Export.
+       e. Save (or move) the file as x-cookies.txt into
+          the Voice Vault folder, replacing the old one.
+
+  3. Run the rescue again.
+
+
+------------------------------------------------------------
+PROBLEM:  "Could not copy Chrome cookie database"  or
+          "PermissionError: ... Cookies"
+
+CAUSE:    This usually only happens if you are running yt-dlp
+          with the older flag  --cookies-from-browser chrome.
+          Chrome locks its own cookies file while running.
+
+FIX:      You do not need that flag. This kit uses the
+          x-cookies.txt file approach instead, which works
+          with Chrome open or closed. If you somehow ran a
+          custom command with --cookies-from-browser, switch
+          to:
+            .\voice-vault.ps1 -Url "URL"
+          which uses the file approach automatically.
+
+
+------------------------------------------------------------
+PROBLEM:  PowerShell says "scripts is disabled on this system"
+          when you try to run voice-vault.ps1 directly.
+
+CAUSE:    Windows defaults to blocking PowerShell scripts.
+
+FIX:      Use the .bat launcher. It sets the right flag for
+          you. Just double-click  Run Voice Vault.bat  and
+          ignore the .ps1 file.
+
+          (If you must run the .ps1 directly: in PowerShell,
+          first run:
+             Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+          and answer Yes. This allows local scripts to run
+          for your account only.)
+
+
+------------------------------------------------------------
+PROBLEM:  Download stops partway through. Error mentions
+          "mime type is not rfc8216 compliant".
+
+CAUSE:    The "mime type" line is a benign warning from
+          ffmpeg, not the actual error. The real error is
+          earlier in the output. Scroll up.
+
+FIX:      Look for a line that starts with  ERROR:  - that
+          tells you what really went wrong.
+
+
+------------------------------------------------------------
+PROBLEM:  Cookies worked yesterday, fail today.
+
+CAUSE:    X session cookies typically expire every 1-4 weeks.
+
+FIX:      Re-export x-cookies.txt from the Chrome extension.
+          Make sure you are logged in to X when you export.
+
+
+------------------------------------------------------------
+PROBLEM:  The MP3 plays but cuts off early or has gaps.
+
+CAUSE:    Network interruption during download, or X served
+          a partial m3u8 playlist.
+
+FIX:      Delete the bad MP3 from the rescued-spaces folder,
+          then run the rescue again for that URL.
+
+
+------------------------------------------------------------
+PROBLEM:  Antivirus quarantines yt-dlp.exe or ffmpeg.exe.
+
+CAUSE:    Some heuristic-based antivirus tools mistake these
+          legitimate open-source binaries for suspicious
+          programs.
+
+FIX:      Verify you downloaded from the official sources:
+            - yt-dlp from github.com/yt-dlp/yt-dlp
+            - ffmpeg from gyan.dev/ffmpeg
+
+          Then add an exclusion for these specific files in
+          your antivirus. Each AV has slightly different
+          steps; search:
+            "[your antivirus name] exclude file"
+
+
+------------------------------------------------------------
+STILL STUCK?
+------------------------------------------------------------
+
+  Documentation:  https://wanderinghome.directory/info/voice-vault
+
+  This kit is open and free. If you have a fix that worked
+  but is not listed here, we would love to hear about it
+  so we can help the next person.

@@ -1,0 +1,258 @@
+==============================================================
+  WHD VOICE VAULT - MANUAL SETUP GUIDE
+  For users who do not want to run Run Voice Vault.bat
+==============================================================
+
+This guide walks you through the SAME steps the .bat file would
+walk you through, but you do every step yourself. It is longer
+to read but identical in result. Pick whichever feels safer.
+
+If anything goes wrong, open  Troubleshooting.txt  in this folder.
+
+
+================================================================
+PART A - GET THE TWO HELPER PROGRAMS
+================================================================
+
+The kit needs two free programs in this folder:
+
+  1. yt-dlp.exe   (downloads the audio chunks from X)
+  2. ffmpeg.exe   (joins the chunks into one MP3)
+
+You only do this part ONCE. Forever.
+
+
+STEP A1 - DOWNLOAD yt-dlp.exe
+------------------------------
+
+  1. Open a web browser (Chrome, Edge, Firefox).
+  2. Click the address bar at the top of the browser.
+  3. Copy and paste this address, then press Enter:
+        https://github.com/yt-dlp/yt-dlp/releases/latest
+
+  4. The page that loads has a section called "Assets" further
+     down. Scroll until you see a list of files.
+
+  5. Look for the file named:    yt-dlp.exe
+     Click it. Your browser will download it (usually into
+     your Downloads folder).
+
+  6. Open File Explorer (Windows key + E).
+  7. In the left sidebar, click "Downloads".
+  8. Find  yt-dlp.exe.
+  9. Right-click it -> Cut.
+  10. Open the folder where THIS guide is. (You are reading
+      this guide from inside the Voice Vault folder.)
+  11. Right-click in an empty spot in the folder -> Paste.
+
+      yt-dlp.exe should now be sitting next to this guide.
+
+
+STEP A2 - DOWNLOAD ffmpeg.exe
+------------------------------
+
+  1. Open your browser, paste this address in the address bar:
+        https://www.gyan.dev/ffmpeg/builds/
+
+  2. Look for a button labeled  "release essentials"  or
+     similar. Click it. This downloads a .7z or .zip file.
+
+  3. Open File Explorer and go to your Downloads folder.
+
+  4. Right-click the .zip (or .7z) file you just downloaded.
+       If it is a .zip: choose "Extract All..."  -> Extract.
+       If it is a .7z:  you need a free tool called 7-Zip.
+            Get it at  https://www.7-zip.org/  then right-click
+            the .7z -> 7-Zip -> Extract Here.
+
+  5. A new folder appears with a name like
+     "ffmpeg-release-essentials" inside Downloads. Open it.
+
+  6. Inside that folder, open the "bin" folder.
+
+  7. You should see  ffmpeg.exe  (about 80 MB).
+
+  8. Right-click  ffmpeg.exe  -> Cut.
+
+  9. Open the Voice Vault folder (where this guide is).
+
+  10. Right-click in empty space -> Paste.
+
+      ffmpeg.exe should now be next to this guide and yt-dlp.exe.
+
+
+You can delete the leftover ffmpeg downloaded folder and .zip
+file - we do not need them.
+
+
+================================================================
+PART B - SET UP COOKIES (ONLY IF YOU NEED COMMUNITY SPACES)
+================================================================
+
+If you only need to download PUBLIC Spaces (anyone can listen,
+not gated to a community), skip this part. You are done with
+setup.
+
+If you need community Spaces (e.g. Stone's Coffee & Crypto,
+Keda's Brew, or any Space inside an X Community), do these steps.
+
+These steps make a file called  x-cookies.txt  that proves to X
+that you are logged in as a community member. The file stays
+on your computer; nothing is sent to us.
+
+
+STEP B1 - INSTALL THE COOKIES EXTENSION FOR CHROME
+---------------------------------------------------
+
+  1. Open Chrome. Click the address bar, paste this URL,
+     press Enter:
+
+       https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc
+
+  2. Click the blue "Add to Chrome" button.
+  3. A confirmation popup appears. Click "Add extension".
+
+
+STEP B2 - LOG IN TO X
+----------------------
+
+  1. In Chrome, go to  https://x.com
+  2. If you are not already logged in, log in now with the
+     account that has access to the communities you want
+     to rescue.
+  3. Make sure you can see your normal X home page.
+
+
+STEP B3 - EXPORT YOUR COOKIES
+------------------------------
+
+  1. Look at the top-right of the Chrome window. You should
+     see a small puzzle-piece icon (this is the extensions menu).
+     Click it.
+
+  2. In the list that appears, click  "Get cookies.txt LOCALLY".
+
+  3. A small window pops up showing cookies for the current
+     page (x.com). Click the button labeled  "Export"  or
+     "Export As".
+
+  4. A Save As dialog opens. You need to save the file:
+       - File name:    x-cookies.txt
+       - Location:     the Voice Vault folder (where this guide is)
+
+     Click Save.
+
+     If the extension downloaded the file to your Downloads
+     folder instead of letting you pick a location:
+       a. Open File Explorer -> Downloads.
+       b. Right-click the cookies file -> Rename. Rename it
+          to exactly:  x-cookies.txt
+       c. Right-click -> Cut.
+       d. Open the Voice Vault folder -> Right-click in empty space
+          -> Paste.
+
+  5. The kit folder should now have:
+        yt-dlp.exe
+        ffmpeg.exe
+        x-cookies.txt
+        (plus the original kit files)
+
+
+================================================================
+PART C - SAVE A SPACE
+================================================================
+
+You have two ways to run the rescue: the easy guided way (the
+.bat file), or fully manual through PowerShell.
+
+
+THE EASY WAY (still no .bat? this part assumes you are okay
+opening PowerShell yourself):
+
+STEP C1 - OPEN POWERSHELL IN THE KIT FOLDER
+--------------------------------------------
+
+  1. Open File Explorer (Windows key + E).
+  2. Navigate to the Voice Vault folder (the one containing this guide).
+  3. Click once on the address bar at the top of File Explorer
+     (the bar that shows your current path).
+  4. The path becomes editable. Delete what is there.
+  5. Type:    powershell
+     ...and press Enter.
+
+     A blue or black window opens. Its top line will say
+     something like:
+        Windows PowerShell
+        Copyright (C) Microsoft Corporation. All rights reserved.
+
+     This is PowerShell. Your "current folder" is already the
+     kit folder.
+
+
+STEP C2 - GET YOUR SPACE URL READY
+-----------------------------------
+
+  1. Open X.com (in your browser).
+  2. Find the Space you want to rescue.
+  3. Click the Space (so it opens, or so the recording shows).
+  4. Click the Share icon (looks like an arrow pointing up
+     out of a box).
+  5. Click "Copy link".
+
+  Your URL should look like:
+    https://x.com/i/spaces/1abcDEFghiJK
+
+
+STEP C3 - RUN THE RESCUE
+-------------------------
+
+  1. Go back to the PowerShell window.
+  2. Type or copy-paste this command (use your real URL):
+
+       .\voice-vault.ps1 -Url "https://x.com/i/spaces/PASTE_YOURS_HERE"
+
+  3. Press Enter.
+
+  4. You will see lines like:
+        [twitter:spaces] Downloading guest token
+        [download] 5% of 90 MiB
+        [download] 100% of 90 MiB
+        [ExtractAudio] Destination: ...
+
+     This usually takes 2-5 minutes depending on the Space's
+     length.
+
+  5. When it finishes, your MP3 is in the  rescued-spaces
+     subfolder of the Voice Vault folder.
+
+  6. To rescue another Space, repeat step 2 with a different URL.
+
+
+BATCH MODE (RESCUE MANY AT ONCE)
+---------------------------------
+
+  1. Open  urls.txt  in Notepad (right-click -> Open with -> Notepad).
+  2. Paste one Space URL per line. Save the file.
+  3. In PowerShell, type:
+
+       .\voice-vault.ps1 -UrlFile urls.txt
+
+  4. Press Enter. The kit goes through every URL one at a time.
+
+
+================================================================
+ALL DONE
+================================================================
+
+Your rescued MP3s are in the  rescued-spaces  folder inside the
+kit. Back them up to two places (your computer AND a cloud
+service, or external drive).
+
+When the WHD permanent archive ships, you can drop these MP3s
+at  https://wanderinghome.directory  to pin them to IPFS
+forever (full WHD is in private beta).
+
+For early access to the broader Wandering Home Directory beta:
+  https://wanderinghome.directory/beta
+
+Need help? Open  Troubleshooting.txt  in this folder.

@@ -1,0 +1,100 @@
+==============================================================
+  WANDERING HOME DIRECTORY - VOICE VAULT
+  Save X Spaces to your computer before they vanish forever.
+==============================================================
+
+THREE-STEP GUIDED USE (recommended for most people):
+-----------------------------------------------------
+
+  1. Double-click the file called  Run Voice Vault.bat
+
+     IMPORTANT — Windows will show a warning that says "Windows
+     protected your PC" with "Unknown publisher". This is NORMAL
+     for new indie tools. To proceed:
+
+         a. Click "More info"  (small link, easy to miss)
+         b. Click "Run anyway"
+
+     The Voice Vault is open source. Every script in this folder
+     is plain text you can open in Notepad and read before
+     running. yt-dlp and ffmpeg are mature, widely-used tools.
+
+     (We are working on getting a code-signing certificate that
+      will remove this warning. Until then, the "Run anyway"
+      step is the price of being a small indie project.)
+
+  2. Follow the instructions on screen. The Voice Vault walks
+     you through the one-time setup (downloads yt-dlp and ffmpeg,
+     helps you export X cookies if you need community Spaces).
+
+  3. When asked, paste your Space URL. Your MP3 will appear in
+     the "rescued-spaces" folder right next to this README.
+
+     (To get a Space URL: on X, open the Space, click the Share
+     icon, click "Copy link". It will look like
+     https://x.com/i/spaces/1AbCdEfGhIjK )
+
+That is it. Future saves take 10 seconds.
+
+
+DO NOT WANT TO RUN A .BAT FILE?
+--------------------------------
+
+That is fine. Open the file called  Manual Setup Guide.txt
+and follow the click-by-click instructions there instead.
+
+
+WHAT'S IN THIS KIT?
+-------------------
+
+  Run Voice Vault.bat          -- Double-click to start (easy mode)
+  voice-vault.ps1            -- The script that does the work
+  urls.txt                    -- Paste URLs here for batch rescues
+  Read Me First.txt           -- This file
+  Manual Setup Guide.txt      -- Step-by-step (no .bat needed)
+  Troubleshooting.txt         -- If something goes wrong
+  About This Kit.txt          -- Privacy, beta signup, what we do
+
+  (Created the first time you run it:)
+  rescued-spaces\             -- Your MP3s land here
+  logs\                       -- Per-rescue logs in case of errors
+
+
+PRIVACY PROMISE
+---------------
+
+The Voice Vault runs ENTIRELY on your computer. We do not collect
+your URLs, your cookies, your downloads, or any data of any
+kind. The Voice Vault only contacts X (twitter.com) to fetch
+the audio you are saving. Open  About the Voice Vault.txt  for
+the full privacy breakdown.
+
+
+WHEN YOU ARE DONE
+-----------------
+
+The Voice Vault is the free public preview of what we are building.
+
+The full Wandering Home Directory is in private beta. It includes
+a permanent IPFS archive (your Spaces stored on a decentralized
+network no single company can shut down), an MP3 player so you
+can play your archive in the browser, search, transcripts, and
+more.
+
+You do NOT need to sign up for anything to use the Voice Vault.
+It is free, public, and forever.
+
+But if you are curious about the rest of what we are building:
+
+  https://wanderinghome.directory/beta
+
+That is the beta signup for the Wandering Home Directory as a
+whole - the archive, the player, the search. Optional. No
+strings on the Voice Vault either way.
+
+
+HELP
+----
+
+  Documentation: https://wanderinghome.directory/info/voice-vault
+  Troubleshooting: open  Troubleshooting.txt  in this folder

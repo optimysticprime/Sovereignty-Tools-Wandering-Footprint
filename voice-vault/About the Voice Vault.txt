@@ -1,0 +1,166 @@
+==============================================================
+  ABOUT THE WHD VOICE VAULT
+==============================================================
+
+WHAT IT DOES
+------------
+
+The Voice Vault downloads X (Twitter) Spaces to your computer as MP3
+files. It works for public Spaces AND for community-gated
+Spaces (when you provide your own X login cookies).
+
+This is an EMERGENCY tool. X is shutting down Communities
+within weeks. Anything inside a Community that you do not
+download will be gone forever.
+
+
+HOW IT WORKS (PLAIN ENGLISH)
+----------------------------
+
+  1. You paste a Space URL.
+
+  2. The Voice Vault asks X for the Space's audio playlist (a small
+     file called .m3u8 that tells your computer where every
+     audio chunk lives on X's servers).
+
+  3. The Voice Vault downloads each audio chunk (they are usually
+     50-200 small files of a few seconds each).
+
+  4. The Voice Vault joins all the chunks into a single MP3 file.
+
+  5. The MP3 is saved to a folder called "rescued-spaces"
+     right next to this guide.
+
+That is it. There is no AI, no cloud service, no clever trick.
+Just a download, a stitch, and a file on your computer.
+
+
+HOW IT WORKS (FOR THE TECHNICAL)
+--------------------------------
+
+  - yt-dlp.exe  resolves the X Space URL, fetches the m3u8
+    playlist, and downloads audio chunks via HTTP. For
+    community Spaces it uses the x-cookies.txt file you
+    exported from Chrome to authenticate.
+
+  - ffmpeg.exe  is invoked by yt-dlp to concatenate the
+    chunks and transcode them to MP3 at the highest quality
+    available from the source.
+
+  - The PowerShell script is just a friendly wrapper around
+    yt-dlp with sensible defaults and an interactive menu.
+
+Both yt-dlp and ffmpeg are mature open-source projects with
+millions of users. You can verify them at:
+  https://github.com/yt-dlp/yt-dlp
+  https://ffmpeg.org
+
+
+PRIVACY
+-------
+
+The Voice Vault makes contact with exactly TWO domains during normal
+operation:
+
+  - x.com (and its CDN at pscp.tv)  -- to download the Space
+    audio chunks. This is the unavoidable bit; the audio
+    lives there.
+
+  - github.com  -- only during the one-time yt-dlp install
+    step, if you used the guided setup. You can verify this
+    by watching the Voice Vault's output during setup.
+
+The Voice Vault does NOT contact:
+
+  - wanderinghome.directory  -- not even to "phone home" or
+    report version info. We do not know who runs the Voice Vault.
+  - Any analytics or telemetry endpoints.
+  - Any third-party APIs.
+
+The Voice Vault does NOT collect:
+
+  - Your X login or password (it never asks for them).
+  - Your cookies (those stay in x-cookies.txt on your machine).
+  - Your URLs, your downloads, your file names.
+  - Your email, name, IP, or any identifier.
+
+The Voice Vault DOES write to your local disk:
+
+  - rescued-spaces\  -- your MP3 files.
+  - logs\            -- per-rescue log files so you can see
+                        what happened on failure.
+  - x-cookies.txt    -- only if you set it up. Stays local.
+
+
+WHAT THE VOICE VAULT IS, AND WHAT THE BROADER PROJECT IS
+--------------------------------------------------------
+
+The Voice Vault is the FREE PUBLIC preview of what we are building
+at Wandering Home Directory. It is permanently free, requires
+no account, never asks for an email, and will keep working on
+its own whether or not you ever interact with the rest of WHD.
+
+The broader Wandering Home Directory is currently in private
+beta. It includes:
+
+  - A permanent IPFS archive (your rescued Spaces and other
+    media pinned to a decentralized network, undeletable by
+    any single company including ours)
+
+  - An in-browser MP3 player for your archived audio
+
+  - Search across your archive
+
+  - Transcripts and AI summaries (optional, opt-in)
+
+  - More we are building
+
+Saving the MP3 to your computer is great. Storing it in two
+places is better. Storing it on a network nobody can take
+down is best - and that is what the broader WHD adds on top
+of this kit.
+
+
+BETA SIGNUP (FOR THE BROADER WHD, NOT FOR THIS KIT)
+---------------------------------------------------
+
+If you are curious about the rest of WHD and want early
+access when we open more invites:
+
+   https://wanderinghome.directory/beta
+
+That signup is for the broader directory. The Voice Vault
+you are using right now is permanently free. There is no
+beta tier for the Voice Vault; this is THE version, and it
+will keep being updated as a free public tool.
+
+The beta signup is the only place the Voice Vault ever invites
+you to share an email, and it is fully optional.
+
+
+CREDITS
+-------
+
+  yt-dlp           -- github.com/yt-dlp/yt-dlp (Unlicense)
+  ffmpeg           -- ffmpeg.org (LGPL / GPL)
+  Get cookies.txt LOCALLY -- Rainable (Chrome extension)
+  Voice Vault wrapper -- Wandering Home Directory community
+
+The Voice Vault is freely shareable. If you are a host of a show
+that loses content to platform shutdowns, copy the Voice Vault
+to your show's followers. The more people who can save their
+own audio, the more our community memory survives.
+
+
+LICENSE
+-------
+
+The Voice Vault's scripts and documentation are released to the
+public domain. Use, share, modify, sell - anything goes.
+yt-dlp and ffmpeg retain their own open-source licenses.
+
+
+REPORTING ISSUES / IDEAS
+------------------------
+
+   https://wanderinghome.directory/info/voice-vault

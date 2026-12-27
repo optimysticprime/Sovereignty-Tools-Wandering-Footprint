@@ -1,0 +1,3259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>XRPL Vanity Address Generator</title>
+<style>
+  :root{
+    --bg:#e9eff6; --card:#ffffff; --card2:#f2f7fc; --ink:#10233b; --muted:#4d647c;
+    --line:#c9d8e8; --accent:#006fa8; --accent-ink:#ffffff; --accent-soft:#dff2fd;
+    --good:#0b6e3f; --good-bg:#e2f4e8; --bad:#a1121f; --bad-bg:#fde8ea;
+    --warn:#8a5a00; --warn-bg:#fff3d6; --mark:#ffe58a; --mark-ink:#3d2f00;
+    --geo-deep:#005a96; --geo:#0077c8; --geo-bright:#1299d6; --geo-teal:#0a9a8a;
+    --geo-green:#0a9367; --umbrella:#0077c8; --umbrella-deep:#004e7e; --umbrella-light:#6ec6ef;
+    --shadow:0 10px 30px rgba(16,48,84,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#06121f; --card:#0c1e33; --card2:#10283f; --ink:#eaf4ff; --muted:#a9bfd4;
+      --line:#24425f; --accent:#2ea8e0; --accent-ink:#04121f; --accent-soft:#123a55;
+      --good:#5fd598; --good-bg:#0d2f21; --bad:#ff8f9a; --bad-bg:#3a1218;
+      --warn:#ffd166; --warn-bg:#33270a; --mark:#8a6d00; --mark-ink:#fff3c4;
+      --geo-deep:#2ea8e0; --geo:#45bdea; --geo-bright:#6fd0f5; --geo-teal:#2dd4bf;
+      --geo-green:#34d399; --umbrella:#1b9bd8; --umbrella-deep:#7dd3fc; --umbrella-light:#a5e3ff;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:1.55rem;line-height:1.25;margin:6px 0 8px;letter-spacing:-.01em}
+  h2{font-size:1.12rem;margin:0 0 10px}
+  p{margin:0 0 12px}
+  .lede{color:var(--muted);font-size:1.02rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:var(--shadow)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+  .status-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card2);
+    border-radius:999px;padding:8px 12px;font-size:.92rem;font-weight:600;min-height:40px}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--warn);flex:none}
+  .pill.ok .dot{background:var(--good)} .pill.fail .dot{background:var(--bad)}
+  .pill.fail{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+  .small{font-size:.92rem;color:var(--muted)}
+  .tiny{font-size:.85rem;color:var(--muted)}
+  button,input,select{font:inherit;color:inherit}
+  button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+    padding:10px 16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.danger{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  button.big{width:100%;min-height:60px;font-size:1.12rem;border-radius:14px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  label.field{display:block;font-weight:700;margin:16px 0 7px}
+  label.field:first-child{margin-top:0}
+  input[type="text"],input[type="number"],select{
+    width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
+    padding:10px 14px}
+  input[type="text"]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.25rem;letter-spacing:.04em}
+  .segmented{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .segmented label{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;
+    border:1.5px solid var(--line);border-radius:12px;padding:11px 6px;min-height:54px;cursor:pointer;font-weight:600;background:var(--card)}
+  .segmented label:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+  .segmented input{width:19px;height:19px;accent-color:var(--accent);flex:none;margin:0}
+  .check-row{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;
+    padding:12px 14px;min-height:56px;cursor:pointer;font-weight:600;margin-top:14px;background:var(--card)}
+  .check-row input{width:24px;height:24px;accent-color:var(--accent);flex:none;margin:0}
+  .check-row .small{display:block;font-weight:400}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .estimate{border-radius:12px;background:var(--card2);border:1px solid var(--line);padding:14px;margin-top:16px}
+  .estimate .big-number{font-size:1.25rem;font-weight:800}
+  .estimate.error{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .estimate ul{margin:8px 0 0;padding-left:20px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .stat .value{font-size:1.18rem;font-weight:800;font-variant-numeric:tabular-nums;word-break:break-all}
+  .stat .name{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .progress{height:10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+  .progress>div{height:100%;width:0;background:var(--accent);transition:width .25s ease}
+  .progress.searching>div{background-image:repeating-linear-gradient(45deg,var(--accent) 0 12px,var(--accent-soft) 12px 24px);
+    background-size:34px 100%}
+  .search-controls{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+  /* Brand marks: the blue umbrella by the headline and, while a
+     search runs, a sacred-geometry bloom — 1 circle, vesica piscis
+     (2), then 4, 8, 16, 32, 64 circles, then back to 1. Both are
+     inline SVG; the only animated properties are transform and
+     opacity, so the compositor carries them and the search slices
+     never wait on paint or layout. No JavaScript drives the bloom:
+     the existing "searching" class on the live row switches the CSS
+     keyframes on and off. */
+  .masthead{display:flex;align-items:flex-start;gap:14px}
+  .masthead h1{flex:1;margin-top:2px}
+  .umbrella-mark{flex:none;width:52px;height:52px;margin-top:4px}
+  .umbrella-mark svg{display:block;width:100%;height:100%;
+    transform-origin:50% 80%;animation:umbrella-rock 5.5s ease-in-out infinite alternate}
+  @keyframes umbrella-rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  .live-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;min-height:44px;
+    border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card2);font-weight:600}
+  .live-row .live-text{flex:1 1 100%;order:3}
+  .live-row #jump-pinned-btn{order:2;margin-left:auto}
+  /* Idle / reduced-motion state: the 8-circle flower, still. The
+     searching keyframes below override these opacities stage by
+     stage; each ring group is named for the total circle count
+     once it has bloomed in (g2 = vesica, g4, g8, g16, g32, g64). */
+  .geo-bloom{order:1;flex:none;width:96px;height:96px;opacity:.6}
+  .live-row.searching .geo-bloom{opacity:1}
+  .geo-bloom svg{display:block;width:100%;height:100%}
+  .geo-bloom g{transform-box:fill-box;transform-origin:center}
+  .geo-bloom circle{fill:none;stroke:currentColor}
+  .geo-bloom .g1{color:var(--geo-deep);opacity:0}
+  .geo-bloom .g1 circle{stroke-width:2.4;fill:currentColor;fill-opacity:.07}
+  .geo-bloom .g2{color:var(--geo);opacity:.95}
+  .geo-bloom .g2 circle{stroke-width:2.2;fill:currentColor;fill-opacity:.07}
+  .geo-bloom .g4{color:var(--geo-bright);opacity:.95}
+  .geo-bloom .g4 circle{stroke-width:2.1}
+  .geo-bloom .g8{color:var(--geo-bright);opacity:.8}
+  .geo-bloom .g8 circle{stroke-width:1.9}
+  .geo-bloom .g16{color:var(--geo-teal);opacity:0}
+  .geo-bloom .g16 circle{stroke-width:1.7}
+  .geo-bloom .g32{color:var(--geo-green);opacity:0}
+  .geo-bloom .g32 circle{stroke-width:1.5}
+  .geo-bloom .g64{color:var(--geo-green);opacity:0}
+  .geo-bloom .g64 circle{stroke-width:1.3}
+  /* One 5.6s cycle: each stage holds about 0.7s, the 64-circle
+     mandala holds a little longer, then everything fades back to
+     the single circle. Later rings sit at lower opacity so 64
+     circles read as a fine mandala, not noise. */
+  .live-row.searching .geo-bloom g{animation-duration:5.6s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+  .live-row.searching .geo-bloom .g1{animation-name:geo-1}
+  .live-row.searching .geo-bloom .g2{animation-name:geo-2}
+  .live-row.searching .geo-bloom .g4{animation-name:geo-4}
+  .live-row.searching .geo-bloom .g8{animation-name:geo-8}
+  .live-row.searching .geo-bloom .g16{animation-name:geo-16}
+  .live-row.searching .geo-bloom .g32{animation-name:geo-32}
+  .live-row.searching .geo-bloom .g64{animation-name:geo-64}
+  @keyframes geo-1{
+    0%,9%{opacity:1;transform:scale(1)}
+    14%,93%{opacity:0;transform:scale(.86)}
+    99%,100%{opacity:1;transform:scale(1)}
+  }
+  @keyframes geo-2{
+    0%,9%{opacity:0;transform:scale(.9)}
+    14%,93%{opacity:1;transform:scale(1)}
+    98%,100%{opacity:0;transform:scale(.94)}
+  }
+  @keyframes geo-4{
+    0%,21.5%{opacity:0;transform:scale(.86)}
+    27%,93%{opacity:1;transform:scale(1)}
+    98%,100%{opacity:0;transform:scale(.96)}
+  }
+  @keyframes geo-8{
+    0%,34%{opacity:0;transform:scale(.86)}
+    40%,93%{opacity:.92;transform:scale(1)}
+    98%,100%{opacity:0;transform:scale(.96)}
+  }
+  @keyframes geo-16{
+    0%,46.5%{opacity:0;transform:scale(.86)}
+    52%,93%{opacity:.88;transform:scale(1)}
+    98%,100%{opacity:0;transform:scale(.97)}
+  }
+  @keyframes geo-32{
+    0%,59%{opacity:0;transform:scale(.86)}
+    64.5%,93%{opacity:.8;transform:scale(1)}
+    98%,100%{opacity:0;transform:scale(.97)}
+  }
+  @keyframes geo-64{
+    0%,71.5%{opacity:0;transform:scale(.86)}
+    77%,93%{opacity:.72;transform:scale(1)}
+    98%,100%{opacity:0;transform:scale(.98)}
+  }
+  .pinned-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+  .pinned-head h3{margin:0;font-size:1.02rem}
+  .count-badge{display:inline-block;border:1px solid var(--accent);border-radius:999px;
+    padding:1px 10px;font-weight:800;background:var(--accent-soft)}
+  .older-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;
+    border:1px dashed var(--line);border-radius:12px;padding:10px 12px;background:var(--card2)}
+  .older-bar span{flex:1}
+  .result{border:1.5px solid var(--accent);border-radius:14px;padding:14px;margin-top:12px;background:var(--card2);
+    content-visibility:auto;contain-intrinsic-size:auto 300px}
+  .result.pinned{border-color:var(--good);background:var(--good-bg)}
+  .result .btn-row button{min-height:44px;padding:8px 10px;flex:1 1 104px}
+  .result .addr{font-size:1.08rem;font-weight:700;word-break:break-all;line-height:1.45}
+  .result mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px}
+  .seed-box{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:12px;background:var(--card)}
+  .seed-label{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .seed-text{word-break:break-all;font-size:1.02rem;margin-top:4px;min-height:1.5em}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .btn-row button{flex:1 1 140px}
+  .feedback{min-height:1.5em;margin-top:10px;font-weight:600}
+  .warn-box{background:var(--warn-bg);border:1px solid var(--warn);border-radius:12px;padding:13px 15px;margin-top:14px}
+  .good-box{background:var(--good-bg);border:1px solid var(--good);border-radius:12px;padding:13px 15px;margin-top:14px}
+  ol.steps{margin:0;padding-left:24px} ol.steps li{margin:0 0 12px}
+  ul.plain{margin:0;padding-left:20px} ul.plain li{margin:0 0 9px}
+  details{margin-top:14px} summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:560px){
+    .stats{grid-template-columns:1fr 1fr}
+    .two-col{grid-template-columns:1fr}
+    .segmented{grid-template-columns:1fr}
+    .segmented label{justify-content:flex-start;padding-left:16px}
+    main{padding:16px 12px 44px}
+    .card{padding:16px 14px}
+  }
+  input[type="password"],textarea{
+    width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
+    padding:10px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  input.addr-input{font-size:.98rem;letter-spacing:0}
+  textarea.blob-output{min-height:120px;font-size:.85rem;line-height:1.45;word-break:break-all;resize:vertical}
+  pre.json-preview{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;
+    white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.5;margin:12px 0 0}
+  .path-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .path-box{border:1.5px solid var(--line);border-radius:14px;padding:15px;background:var(--card2)}
+  .path-box.recommended{border-color:var(--accent);background:var(--accent-soft)}
+  .path-box h3{margin:0 0 8px;font-size:1.02rem}
+  .path-box p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
+    border:1px solid var(--accent);border-radius:999px;padding:2px 9px;margin-bottom:9px}
+  .hidden{display:none !important}
+  .checklist-box{background:var(--card2);border:1.5px solid var(--accent);border-radius:14px;padding:15px;margin:14px 0}
+  .checklist-box h3{margin:0 0 10px;font-size:1.05rem}
+  .checklist-box ol{margin:0;padding-left:24px}
+  .checklist-box li{margin:0 0 10px}
+  .checklist-box li:last-child{margin-bottom:0}
+  .which-key{background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:14px;padding:15px;margin:14px 0}
+  .which-key h3{margin:0 0 8px;font-size:1.05rem}
+  .which-key ul{margin:0;padding-left:20px}
+  .which-key li{margin:0 0 8px}
+  .which-key li:last-child{margin-bottom:0}
+  @media (max-width:560px){ .path-grid{grid-template-columns:1fr} }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;scroll-behavior:auto !important;animation:none !important}
+    /* Static 8-circle flower; the heartbeat text still updates. */
+    .geo-bloom{opacity:.9}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="masthead">
+    <span class="umbrella-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false">
+      <path d="M32 6 L32 2" stroke="var(--umbrella-deep)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M4 30 C6 14 18 5 32 5 C46 5 58 14 60 30 C55 25.5 50 25.5 46 30 C42 25.5 37 25.5 32 30 C27 25.5 22 25.5 18 30 C14 25.5 9 25.5 4 30 Z" fill="var(--umbrella)"/>
+      <path d="M4 30 C6 14 18 5 32 5 C24 12 20 20 18 30 C14 25.5 9 25.5 4 30 Z" fill="var(--umbrella-deep)" opacity=".38"/>
+      <path d="M60 30 C58 14 46 5 32 5 C40 12 44 20 46 30 C50 25.5 55 25.5 60 30 Z" fill="var(--umbrella-light)" opacity=".55"/>
+      <path d="M32 6 C27 13 22 21 18 29 M32 6 C32 14 32 22 32 29 M32 6 C37 13 42 21 46 29" fill="none" stroke="var(--umbrella-deep)" stroke-width="1.6" opacity=".55"/>
+      <path d="M32 30 L32 50 C32 56.5 25.5 57.5 23.2 54.3 C21.4 51.8 23 48.8 25.6 49.4" fill="none" stroke="var(--umbrella-deep)" stroke-width="3.2" stroke-linecap="round"/>
+    </svg></span>
+    <h1>Find an XRPL address with your word in it — and rekey it safely, all on this phone</h1>
+  </div>
+  <p class="lede">This page creates brand-new XRPL accounts over and over until one matches your pattern, then shows you its address and secret family seed. Further down it can also sign rekey and authorized-minter transactions offline, so a server only ever holds a limited, replaceable key while your master seed stays on paper. Nothing is sent anywhere and nothing is stored: save this page as one file, switch on airplane mode, and open the saved file to search or sign.</p>
+
+  <section class="card" aria-labelledby="ready-h">
+    <h2 id="ready-h">Before you search</h2>
+    <div class="status-row">
+      <span class="pill" id="selftest-pill"><span class="dot" aria-hidden="true"></span><span id="selftest-text">Running self-test…</span></span>
+      <span class="pill" id="engine-pill">Engine: detecting…</span>
+    </div>
+    <p class="small" id="selftest-detail">Checking the maths in this file against known answers before searching is allowed.</p>
+    <button type="button" class="primary big" id="download-btn">Save this as one HTML file</button>
+    <p class="small" style="margin-top:12px">Save the file while you are online. Then turn on <strong>airplane mode</strong> (and check Wi-Fi and Bluetooth are really off — airplane mode sometimes leaves them on), open the saved file from your Files or Downloads, confirm the self-test passed, and search there. If the save button does not work inside an app, open this page in your phone browser and use its “Save page” or “Add to Files” option instead.</p>
+  </section>
+
+  <section class="card" aria-labelledby="pattern-h">
+    <h2 id="pattern-h">Your pattern</h2>
+
+    <label class="field" for="pattern">Letters or numbers to look for</label>
+    <input type="text" id="pattern" value="home" maxlength="12" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" aria-describedby="pattern-help">
+    <p class="small" id="pattern-help" style="margin-top:8px">XRPL addresses use 58 characters and never contain <span class="mono">0</span>, capital <span class="mono">O</span>, capital <span class="mono">I</span>, or lowercase <span class="mono">l</span>. Three or four letters is realistic on a phone; each extra character multiplies the wait by up to 58.</p>
+
+    <label class="field" id="position-label">Where should it appear?</label>
+    <div class="segmented" role="radiogroup" aria-labelledby="position-label">
+      <label><input type="radio" name="position" value="prefix"> Right after the r</label>
+      <label><input type="radio" name="position" value="anywhere" checked> Anywhere inside</label>
+      <label><input type="radio" name="position" value="ends"> At the end</label>
+    </div>
+
+    <label class="check-row" for="exact-case">
+      <input type="checkbox" id="exact-case">
+      <span>Exact capital letters matter
+        <span class="small">Off is much faster: “home” also matches “HoMe”, “HOME”, and every mix.</span>
+      </span>
+    </label>
+
+    <div class="two-col">
+      <div>
+        <label class="field" for="stop-after">Stop after this many matches (optional)</label>
+        <input type="number" id="stop-after" value="" placeholder="No limit — I will press Stop" min="0" max="1000" step="1" inputmode="numeric">
+        <p class="small" style="margin-top:8px">Leave this blank and the search keeps going, showing each match as it is found, until you press <strong>Stop</strong>. Fill it in only if you want it to stop by itself. As a safety pause it also stops after 1,000 matches in one run — then you can pin or write down keepers and keep looking for more.</p>
+      </div>
+      <div>
+        <label class="field" for="engine">Engine</label>
+        <select id="engine">
+          <option value="auto" selected>Automatic (fastest available)</option>
+          <option value="pure">Pure JavaScript in this file only</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="estimate" id="estimate" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="search-h">
+    <h2 id="search-h">Search</h2>
+    <div class="search-controls">
+      <button type="button" class="primary big" id="start-btn" disabled>Start searching</button>
+      <button type="button" class="danger big" id="stop-btn" disabled>Stop</button>
+    </div>
+    <div class="live-row" id="live-row">
+      <span class="geo-bloom" aria-hidden="true"><svg viewBox="14 14 92 92" focusable="false">
+        <!-- Bloom stages, cumulative: g1 = 1 circle, g2 = vesica piscis (2),
+             then rings bringing the total to 4, 8, 16, 32 and 64. -->
+        <g class="g1"><circle cx="60" cy="60" r="27"/></g>
+        <g class="g2"><circle cx="46.5" cy="60" r="27"/><circle cx="73.5" cy="60" r="27"/></g>
+        <g class="g4"><circle cx="60" cy="46.5" r="27"/><circle cx="60" cy="73.5" r="27"/></g>
+        <g class="g8"><circle cx="69.55" cy="69.55" r="27"/><circle cx="50.45" cy="69.55" r="27"/><circle cx="50.45" cy="50.45" r="27"/><circle cx="69.55" cy="50.45" r="27"/></g>
+        <g class="g16"><circle cx="77.55" cy="67.27" r="21"/><circle cx="67.27" cy="77.55" r="21"/><circle cx="52.73" cy="77.55" r="21"/><circle cx="42.45" cy="67.27" r="21"/><circle cx="42.45" cy="52.73" r="21"/><circle cx="52.73" cy="42.45" r="21"/><circle cx="67.27" cy="42.45" r="21"/><circle cx="77.55" cy="52.73" r="21"/></g>
+        <g class="g32"><circle cx="85.5" cy="65.07" r="14.5"/><circle cx="81.62" cy="74.44" r="14.5"/><circle cx="74.44" cy="81.62" r="14.5"/><circle cx="65.07" cy="85.5" r="14.5"/><circle cx="54.93" cy="85.5" r="14.5"/><circle cx="45.56" cy="81.62" r="14.5"/><circle cx="38.38" cy="74.44" r="14.5"/><circle cx="34.5" cy="65.07" r="14.5"/><circle cx="34.5" cy="54.93" r="14.5"/><circle cx="38.38" cy="45.56" r="14.5"/><circle cx="45.56" cy="38.38" r="14.5"/><circle cx="54.93" cy="34.5" r="14.5"/><circle cx="65.07" cy="34.5" r="14.5"/><circle cx="74.44" cy="38.38" r="14.5"/><circle cx="81.62" cy="45.56" r="14.5"/><circle cx="85.5" cy="54.93" r="14.5"/></g>
+        <g class="g64"><circle cx="91.85" cy="63.14" r="9.5"/><circle cx="90.62" cy="69.29" r="9.5"/><circle cx="88.22" cy="75.08" r="9.5"/><circle cx="84.74" cy="80.3" r="9.5"/><circle cx="80.3" cy="84.74" r="9.5"/><circle cx="75.08" cy="88.22" r="9.5"/><circle cx="69.29" cy="90.62" r="9.5"/><circle cx="63.14" cy="91.85" r="9.5"/><circle cx="56.86" cy="91.85" r="9.5"/><circle cx="50.71" cy="90.62" r="9.5"/><circle cx="44.92" cy="88.22" r="9.5"/><circle cx="39.7" cy="84.74" r="9.5"/><circle cx="35.26" cy="80.3" r="9.5"/><circle cx="31.78" cy="75.08" r="9.5"/><circle cx="29.38" cy="69.29" r="9.5"/><circle cx="28.15" cy="63.14" r="9.5"/><circle cx="28.15" cy="56.86" r="9.5"/><circle cx="29.38" cy="50.71" r="9.5"/><circle cx="31.78" cy="44.92" r="9.5"/><circle cx="35.26" cy="39.7" r="9.5"/><circle cx="39.7" cy="35.26" r="9.5"/><circle cx="44.92" cy="31.78" r="9.5"/><circle cx="50.71" cy="29.38" r="9.5"/><circle cx="56.86" cy="28.15" r="9.5"/><circle cx="63.14" cy="28.15" r="9.5"/><circle cx="69.29" cy="29.38" r="9.5"/><circle cx="75.08" cy="31.78" r="9.5"/><circle cx="80.3" cy="35.26" r="9.5"/><circle cx="84.74" cy="39.7" r="9.5"/><circle cx="88.22" cy="44.92" r="9.5"/><circle cx="90.62" cy="50.71" r="9.5"/><circle cx="91.85" cy="56.86" r="9.5"/></g>
+      </svg></span>
+      <span class="live-text" id="live-status">Not searching. Matches will appear in the list below as they are found — pin the ones you like, and press Stop whenever you have enough.</span>
+      <button type="button" id="jump-pinned-btn">Pinned: <span id="pinned-count-live">0</span></button>
+    </div>
+    <div class="stats" aria-label="Search statistics">
+      <div class="stat"><div class="value" id="stat-tried">0</div><div class="name">Tried</div></div>
+      <div class="stat"><div class="value" id="stat-speed">—</div><div class="name">Per second</div></div>
+      <div class="stat"><div class="value" id="stat-elapsed">0:00</div><div class="name">Elapsed</div></div>
+      <div class="stat"><div class="value" id="stat-found">0</div><div class="name">Found this run</div></div>
+    </div>
+    <div class="progress" id="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+    <p class="small" id="search-note" style="margin-top:10px">The bar shows the chance a match would have appeared by now. The average is not a promise — a match can come in the first second or take several times the average. Keep this tab in front and the phone plugged in for longer searches; the page will try to keep the screen awake while searching. The blooming circles above — 1, then 2, 4, 8, 16, 32, 64, then back to 1 — together with the ticking clock and “last update” line show the search is alive: if those stop moving, the page really has frozen.</p>
+  </section>
+
+  <section class="card" aria-labelledby="results-h">
+    <h2 id="results-h">Results</h2>
+    <p class="small">Matches stream into the list below as they are found. <strong>Pin</strong> the ones you like and they move up into the pinned section, where they stay while the search keeps running, after you press Stop, and while you keep looking for more — then decide at your leisure which ones to write on paper. Your secret seed is hidden until you tap Reveal. Whoever holds the seed controls the account, and there is no recovery if you lose it. Write it on paper, double-check every character, and avoid screenshots.</p>
+    <div class="warn-box"><strong>Clipboard warning:</strong> copied text can sync to your other devices through your keyboard or account clipboard. Prefer writing the seed on paper. If you do copy it, paste it only into your wallet app, then copy something harmless over it straight away.</div>
+
+    <div class="pinned-head" id="pinned-section">
+      <h3>Pinned — write these on paper</h3>
+      <span class="count-badge" id="pinned-count">0 pinned</span>
+    </div>
+    <p class="small">Pins live only in this tab’s memory — they are never stored on the phone. Closing or reloading this tab loses every pin and every seed shown here, so write the keepers on paper before you close it.</p>
+    <div id="pinned-results"></div>
+    <p class="small" id="no-pinned">Nothing pinned yet. Tap Pin on any match below to keep it here while more stream in.</p>
+
+    <div class="pinned-head">
+      <h3>Matches as found</h3>
+      <span class="count-badge" id="total-count">0 total</span>
+    </div>
+    <div class="older-bar hidden" id="older-bar">
+      <span id="older-text"></span>
+      <button type="button" id="show-older-btn">Show older matches</button>
+    </div>
+    <div id="older-results"></div>
+    <div id="results"></div>
+    <p class="small" id="no-results" style="margin-top:14px">No matches yet. Closing this tab destroys any results shown here — the paper copy is the one that matters.</p>
+    <div class="btn-row">
+      <button type="button" class="primary hidden" id="keep-looking-btn">Keep looking for more</button>
+      <button type="button" class="danger" id="wipe-btn" disabled>Wipe everything</button>
+    </div>
+    <div class="warn-box hidden" id="wipe-confirm-box">
+      <p style="margin:0 0 10px"><strong id="wipe-confirm-text">You have pinned matches.</strong> Wiping destroys their seeds on this page permanently. Any seed not written on paper is gone forever — there is no recovery. Only wipe if every keeper is already on paper.</p>
+      <div class="btn-row" style="margin-top:0">
+        <button type="button" class="danger" id="wipe-confirm-btn">Wipe anyway — lose the pins</button>
+        <button type="button" id="wipe-cancel-btn">Keep my pins</button>
+      </div>
+    </div>
+    <p class="feedback" id="global-feedback" aria-live="polite"></p>
+    <p class="sr-only" id="found-announce" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="rekey-h" id="rekey-section">
+    <h2 id="rekey-h">Rekey &amp; minting setup — offline signing</h2>
+    <p>Use this to set up a new issuer wallet for minting — for example mutable dandelion NFTs and the 2027 nOMads — without ever putting the issuer’s master seed in Railway or on any website. <strong>This file stays 100% offline:</strong> it only builds and signs one transaction on this phone and gives you a signed blob. The online parts — fetching the ledger numbers and submitting the blob — happen in NFT Guardian’s Rekey page. Do the signing here in airplane mode, in the saved file, just like the search above.</p>
+
+    <div class="checklist-box">
+      <h3>Do it in this order</h3>
+      <ol>
+        <li><strong>Online first.</strong> Fund the master account. Then, in NFT Guardian’s Rekey page (or an explorer), fetch the account <strong>Sequence</strong> and <strong>LastLedgerSequence</strong> and write both numbers down.</li>
+        <li><strong>Airplane mode ON.</strong> Open this saved file and check the self-test at the top says it passed.</li>
+        <li><strong>Fill in the form below and sign.</strong> Copy the signed blob it gives you.</li>
+        <li><strong>Airplane mode OFF.</strong> Paste the blob into NFT Guardian’s Rekey page to submit it — promptly, because the blob expires.</li>
+        <li><strong>Verify the change on an explorer.</strong> Then come back here and Wipe.</li>
+      </ol>
+    </div>
+    <div class="warn-box"><strong>Write every seed on paper BEFORE you wipe.</strong> Wiping erases pinned and generated seeds from this page permanently. Any seed that is not on paper is gone forever — there is no recovery.</div>
+
+    <div class="which-key">
+      <h3>Which key goes where</h3>
+      <ul>
+        <li><strong>Master seed</strong> — the only seed typed on this page. It signs the change, and it stays on paper. Never put it in Railway or on a website.</li>
+        <li><strong>New wallet seed</strong> (the minting wallet or regular key being added) — <strong>never typed on this page.</strong> Only its <strong>address</strong> goes in the form below. Its seed goes on paper now, and into Railway or Xaman later.</li>
+        <li><strong>Signed blob</strong> — safe to paste online in Guardian. It is not secret, contains no seed, and can only ever do the one action you signed.</li>
+      </ul>
+    </div>
+
+    <div class="path-grid">
+      <div class="path-box recommended">
+        <span class="tag">Recommended for Railway minting</span>
+        <h3>Path A — Authorize a minting wallet</h3>
+        <p>The issuer authorizes a <strong>separate minter account</strong> with an <span class="mono">AccountSet</span> (<span class="mono">NFTokenMinter</span> field, <span class="mono">SetFlag 10</span>). Railway holds only the minter account’s seed. It can mint with <span class="mono">Account = minter</span> and <span class="mono">Issuer = issuer</span>, and can modify or burn that issuer’s NFTs where the NFT flags allow — but it <strong>cannot move the issuer’s XRP or tokens, or change the issuer’s settings</strong>.</p>
+        <p>Revoke or replace it any time from the offline master key. Minted NFTs are first owned by the minter account, so keep enough XRP there for reserves and fees; initial sale proceeds go to the minter as seller, while transfer fees (royalties) go to the issuer.</p>
+        <p><strong>Not harmless if leaked:</strong> until you revoke it, a stolen minter seed could mint unwanted NFTs under your issuer name, change mutable URIs, or burn burnable NFTs, and drain whatever XRP sits in the minter account. Keep its balance low and revoke first, ask questions later.</p>
+      </div>
+      <div class="path-box">
+        <span class="tag">General rekey — use with care</span>
+        <h3>Path B — Set a regular key</h3>
+        <p><span class="mono">SetRegularKey</span> gives the same account a second keypair. It can sign almost everything the master key can — payments, settings, and changing the regular key itself. The master-only exceptions are the account’s first transaction, disabling the master key, permanently giving up freeze, and the zero-cost key reset.</p>
+        <p><strong>A regular-key seed in a server is nearly full control if it leaks.</strong> The offline master can rotate it, but an attacker can drain the account or change keys until you do. For server minting, path A is the safer shape.</p>
+        <p>Disabling the master key is optional and comes last: only after the regular key is set, tested with a real transaction, and backed up on paper. It must be signed by the master key. Afterwards the regular key or a signer list can re-enable it — but losing the regular key with the master disabled and no signer list locks the account for good.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:20px 0 6px">Make the new wallet (only if you need one)</h3>
+    <p class="small">For Path A this new wallet is your minting wallet; for Path B it is the regular key. It is a fresh <span class="mono">sEd…</span> seed and address, made the same way as the vanity results. <strong>Write its seed on paper and label it</strong> — generating again replaces what is shown here. Only its <strong>address</strong> is filled into the form below; its seed is <strong>not</strong> typed into the signing form. If you already have the new wallet, skip this and type its address below instead.</p>
+    <button type="button" class="primary big" id="gen-second-btn" disabled>Generate new wallet (minting wallet / regular key)</button>
+    <div id="second-result"></div>
+    <p class="feedback" id="second-feedback" aria-live="polite"></p>
+
+    <h3 style="margin:24px 0 6px">Fill in and sign — airplane mode on</h3>
+    <p class="small">First choose Path A or Path B. Then: master address, master seed (the only seed typed here), new wallet address (address only, never its seed), and the two numbers you copied from Guardian before going offline.</p>
+
+    <label class="field" for="rekey-action">What do you want to do?</label>
+    <select id="rekey-action">
+      <option value="authorize-minter" selected>Path A — Authorize a minting wallet (for Railway minting; it can only mint, cannot move funds)</option>
+      <option value="set-regular">Path B — Set a regular key (full signing power, treat like master)</option>
+      <optgroup label="Other actions — remove, disable, re-enable">
+        <option value="remove-minter">Remove authorized minting wallet</option>
+        <option value="remove-regular">Remove regular key</option>
+        <option value="disable-master">Disable master key (only after regular key is tested)</option>
+        <option value="re-enable-master">Re-enable master key (signed by the regular key)</option>
+        <option value="account-delete">Close account and merge into another (AccountDelete) — permanent, 0.2 XRP fee</option>
+      </optgroup>
+    </select>
+    <p class="small" id="action-help" style="margin-top:8px"></p>
+
+    <label class="field" for="master-address">Master account address — the account being changed (starts with r)</label>
+    <input type="text" class="addr-input" id="master-address" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p class="small" style="margin-top:8px">This is the issuer/master account itself — the one that must already be funded, and whose Sequence you fetched in Guardian. If you found a vanity address above, the first result is filled in here for you.</p>
+
+    <label class="field" for="signer-role">Signing with</label>
+    <select id="signer-role">
+      <option value="master" selected>The master seed (kept offline on paper)</option>
+      <option value="regular">The current regular-key seed (master already disabled)</option>
+    </select>
+
+    <label class="field" for="session-seed">Master seed generated or pinned this session (optional shortcut)</label>
+    <select id="session-seed">
+      <option value="">— or type the master seed from paper below —</option>
+    </select>
+    <p class="small" style="margin-top:8px">Picking one fills in the master seed below for you. Only pick the seed that belongs to the master account above — never the new wallet’s seed.</p>
+
+    <label class="field" for="master-seed" id="master-seed-label">Master seed — signs this change; the ONLY seed typed on this page; keep it on paper</label>
+    <input type="password" id="master-seed" placeholder="sEd…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div class="btn-row">
+      <button type="button" id="toggle-seed-btn">Show seed while I check it</button>
+    </div>
+    <p class="small" style="margin-top:8px">This is the master account’s own seed — not the new wallet’s seed. Typed here only to sign, held only in memory, never stored or sent. The page checks it produces the master address above and refuses to sign if it does not match. (One exception: re-enabling a disabled master must be signed by the current regular key, and the label above says so when you choose that action.)</p>
+
+    <div id="second-address-wrap">
+      <label class="field" for="second-address" id="second-address-label">New wallet address — the minting wallet being added (starts with r). Its seed does NOT go on this page — only its address.</label>
+      <input type="text" class="addr-input" id="second-address" placeholder="r…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="small" id="second-address-help" style="margin-top:8px">Address only. The new wallet’s seed stays on your paper for now, and goes into Railway (minting wallet) or Xaman later — never into this form.</p>
+    </div>
+
+    <div id="destination-tag-wrap" class="hidden">
+      <label class="field" for="destination-tag">Destination tag (optional)</label>
+      <input type="number" id="destination-tag" min="0" step="1" inputmode="numeric" placeholder="Only if the receiving account asks for one">
+      <p class="small" style="margin-top:8px">Leave this empty unless the destination is an exchange or service that told you a destination tag. A wrong tag can send the merged XRP to the wrong place inside that service.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label class="field" for="rekey-sequence">Sequence — copy from Guardian’s Rekey fetch</label>
+        <input type="number" id="rekey-sequence" min="0" step="1" inputmode="numeric" placeholder="e.g. 12345678">
+      </div>
+      <div>
+        <label class="field" for="rekey-fee">Fee (drops)</label>
+        <input type="number" id="rekey-fee" value="12" min="1" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <p class="small" style="margin-top:8px"><strong>Copy Sequence and LastLedgerSequence from Guardian’s Rekey fetch (or an explorer) before going offline</strong> — this file cannot look them up, by design. Sequence is the master account’s next sequence number; for a brand-new funded account it is <strong>not 0</strong>. If you sign more than one transaction offline for the same account, each uses the next number up. Fee: the base fee is 10 drops; 12 gives a little headroom.</p>
+
+    <label class="field" for="rekey-lll">LastLedgerSequence — copy from Guardian’s Rekey fetch (strongly recommended)</label>
+    <input type="number" id="rekey-lll" min="0" step="1" inputmode="numeric" placeholder="copy the number Guardian showed you">
+    <p class="small" style="margin-top:8px">Copy this exactly as Guardian’s Rekey fetch showed it (Guardian works out current ledger + about 200, roughly ten minutes). On an explorer instead, take the current validated ledger index and add about 200 yourself. The signed blob expires after that ledger, so submit it promptly in Guardian; if it expires unused, fetch fresh numbers and sign again with the same Sequence. Without it, a signed blob stays valid indefinitely — anyone who later gets a copy could submit it.</p>
+    <label class="check-row hidden" id="no-lll-confirm-wrap" for="no-lll-confirm">
+      <input type="checkbox" id="no-lll-confirm">
+      <span>I understand this signed blob will never expire
+        <span class="small">Leave LastLedgerSequence empty only if you have a deliberate reason.</span>
+      </span>
+    </label>
+    <label class="check-row hidden" id="fee-confirm-wrap" for="fee-confirm">
+      <input type="checkbox" id="fee-confirm">
+      <span id="fee-confirm-text">I understand this fee is unusually large</span>
+    </label>
+    <label class="check-row hidden" id="disable-confirm-wrap" for="disable-confirm">
+      <input type="checkbox" id="disable-confirm">
+      <span>The regular key is set, tested, and backed up on paper
+        <span class="small">I have sent a real transaction signed by the regular key, and I understand losing it with the master disabled and no signer list locks this account forever.</span>
+      </span>
+    </label>
+
+    <label class="check-row hidden" id="delete-confirm-wrap" for="delete-confirm">
+      <input type="checkbox" id="delete-confirm">
+      <span>I understand closing this account is permanent
+        <span class="small">Eligibility was checked online first (Guardian’s Rekey fetch). The remaining XRP after the 0.2 XRP fee goes to the destination; tokens and NFTs held here are NOT merged — I have moved or burned them first. The 0.2 XRP fee is burned even if deletion fails once the transaction is in a validated ledger.</span>
+      </span>
+    </label>
+
+    <p class="small" style="margin-top:16px"><strong>Transaction preview</strong> — exactly the fields that will be signed, in plain JSON. The binary blob orders fields canonically and adds the signing public key and signature; after signing, this preview shows those too.</p>
+    <pre class="json-preview" id="rekey-preview" aria-live="polite"></pre>
+    <div id="rekey-warnings"></div>
+
+    <div class="btn-row">
+      <button type="button" class="primary" id="sign-btn" disabled>Sign offline</button>
+      <button type="button" class="danger" id="wipe-rekey-btn">Wipe rekey secrets only</button>
+    </div>
+    <p class="feedback" id="rekey-feedback" aria-live="polite"></p>
+
+    <div id="blob-wrap" class="hidden">
+      <label class="field" for="signed-blob">Signed blob — safe to paste online; not secret</label>
+      <p><strong>Next step: copy this blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page to submit. The blob is not secret and can only do this one action.</strong></p>
+      <textarea class="blob-output mono" id="signed-blob" readonly spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button type="button" id="copy-blob-btn">Copy signed blob</button>
+      </div>
+      <div class="good-box">
+        <strong>After submitting in Guardian,</strong> check the master account on an explorer: for Path A confirm the <span class="mono">NFTokenMinter</span> field shows your minting wallet address; for Path B confirm the <span class="mono">RegularKey</span> field shows the new wallet address. Wait until the transaction is validated, not just accepted. The blob cannot be altered without breaking the signature, but anyone holding it can submit it — share it only when you are ready, and never enter any seed into Guardian or any website.
+      </div>
+    </div>
+
+    <details>
+      <summary>The full minting setup, step by step (your dandelions &amp; 2027 nOMads)</summary>
+      <ol class="steps" style="margin-top:12px">
+        <li><strong>Offline, generate both wallets.</strong> Find the issuer address with the vanity search above, then generate the minter keypair in this section. Write <em>both</em> seeds on paper, labelled clearly — issuer master seed, minter seed — and double-check every character. The issuer master seed never goes into Railway, a website, or a photo.</li>
+        <li><strong>Test on testnet first</strong> with throwaway seeds you will never use on mainnet: fund test accounts from a faucet, sign an authorize-minter transaction here, submit the blob to testnet, and mint a test NFT. Same tool, same format — only the sequence, fee, and ledger numbers come from the testnet account.</li>
+        <li><strong>Fund both mainnet accounts.</strong> Base reserve is 1 XRP per account and each owned object (NFT page, offer, trust line) adds a 0.2 XRP owner reserve — check current reserve values, and keep a buffer on top for NFT pages and fees. The minter needs the larger working balance, because minted NFTs and sell offers sit on the minter account first. The issuer can stay lean.</li>
+        <li><strong>Online, fetch the numbers in NFT Guardian’s Rekey page</strong> (or an explorer): the master account’s Sequence and the LastLedgerSequence. Write both down, then go to airplane mode in the saved file.</li>
+        <li><strong>Sign “Path A — Authorize a minting wallet”</strong> here with the master seed — the only seed typed on this page — and the minting wallet’s address only. Check the preview shows the right master and minting wallet addresses before signing.</li>
+        <li><strong>Airplane mode off, paste only the blob into Guardian’s Rekey page to submit.</strong> Verify on an explorer that the master account now shows your minting wallet in its <span class="mono">NFTokenMinter</span> field. Then wipe here — after every seed is on paper.</li>
+        <li><strong>Put only two things in Railway:</strong> the minter seed (as a secret environment variable, for example <span class="mono">MINTER_SEED</span>) and the issuer address (for example <span class="mono">ISSUER_ADDRESS</span>). The issuer master seed stays on paper. Anyone with Railway access still cannot touch issuer funds.</li>
+        <li><strong>Mint from the backend</strong> with <span class="mono">Account</span> = minter, <span class="mono">Issuer</span> = issuer address, a <span class="mono">NFTokenTaxon</span> for the collection, the <span class="mono">URI</span> hex-encoded, and <span class="mono">Flags</span> including <span class="mono">tfMutable = 16</span> for mutable NFTs. The DynamicNFT amendment is live, but mutability must be set at mint — it cannot be added later. Decide the other flags (transferable, burnable, only-XRP) before minting too; they are permanent. Later, the issuer or its authorized minter can change a mutable NFT’s URI with <span class="mono">NFTokenModify</span>.</li>
+        <li><strong>Mint one, check it, then mint the collection.</strong> Confirm the NFT shows the right issuer, taxon, flags, and URI, and that a modify works on a throwaway mutable NFT before the real run.</li>
+      </ol>
+      <p><strong>Rotating or revoking.</strong> Minter: sign “Authorize minter” again with a fresh minter address to replace it (an account has at most one), or “Remove authorized minter” (<span class="mono">ClearFlag 10</span>, no minter field) to revoke outright — then update Railway with the new seed and move any XRP/NFTs out of the old minter account. Regular key: sign “Set / replace regular key” with the new key’s address, or “Remove regular key” (the field is simply omitted) — never remove it while the master is disabled unless a signer list remains. Re-enabling the master is an <span class="mono">AccountSet</span> with <span class="mono">ClearFlag 4</span> signed by the regular key. Every one of these is signed here, offline, the same way.</p>
+      <p><strong>If a seed leaks.</strong> Minter seed: revoke or replace the minter from the offline master immediately, then empty the old minter account — issuer funds were never at risk, but unauthorized mints or URI changes are possible until you revoke. Regular-key seed: rotate it from the master immediately and check the account for transactions you did not make; if the master was disabled, an attacker may already have rotated the regular key, which is exactly why a regular key does not belong in a server. Master seed: move everything to a fresh account — there is no rotation for a master key, only disabling it, and a leaked master can race you.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="steps-h">
+    <h2 id="steps-h">Safe way to use the vanity search, step by step</h2>
+    <ol class="steps">
+      <li><strong>Save the file</strong> with the button near the top, while you are still online.</li>
+      <li><strong>Turn on airplane mode.</strong> Check Wi-Fi and Bluetooth are off too.</li>
+      <li><strong>Open the saved file</strong> from Files or Downloads — not a website. Confirm the self-test says it passed. If it ever says FAILED, do not use that copy.</li>
+      <li><strong>Search</strong> for your pattern. Matches appear as they are found and the search keeps going until you press Stop. Pin the ones you like as they stream by. Make sure nobody can see or record your screen.</li>
+      <li><strong>Write the seed on paper</strong> for each keeper — pinned ones first — exactly as shown. It starts with <span class="mono">sEd</span>. Avoid screenshots and avoid copying it if you can. Pins are only in this tab’s memory: closing the tab loses them.</li>
+      <li><strong>Import it into Xaman while still offline</strong> as a family seed, and confirm Xaman shows exactly the same <span class="mono">r…</span> address as this page. If the address differs, do not fund it — recheck what you typed.</li>
+      <li><strong>Only then go back online.</strong> Fund the account with just enough to activate it, confirm it arrives in Xaman, and only then send more.</li>
+    </ol>
+    <details>
+      <summary>What airplane mode does — and does not — prove</summary>
+      <p>Airplane mode stops anything leaving your phone while the seed is on screen. By itself it does not prove a generator is honest: a dishonest page could still show you a seed somebody else already knows.</p>
+      <p>That is why this is one inspectable file with no network code and no storage code, a strict content-security policy that forbids connections, and a self-test that checks its maths against known answers — including two published seed-to-address test vectors — before searching is allowed. The test seeds in the source are public examples; never send funds to a test address. Only trust a copy you saved yourself from a page you trust; if somebody sends you a modified copy, do not use it.</p>
+      <p>For real funds or server minting, use the rekey section above: an authorized minter for minting, or a regular key (and only later, disabling the master) for general use. Test on testnet or a small account first: disabling the master key before a regular key works can lock the funds forever.</p>
+      <p>A vanity address is not safer than any other address — it is just rarer to find. Never type your seed into a website, and never share a photo of it.</p>
+    </details>
+  </section>
+</main>
+<script>
+'use strict';
+/* =====================================================================
+   XRPL vanity address generator — all cryptography is in this file.
+   There is deliberately no code here that can talk to a network or
+   store anything. Seeds exist only in memory and on screen until wiped
+   or the tab is closed.
+   ===================================================================== */
+
+/* CRYPTO-START */
+var XRPL_ALPHABET = 'rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz';
+
+function bytesToHex(bytes) {
+  var out = '';
+  for (var i = 0; i < bytes.length; i++) {
+    out += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+  }
+  return out;
+}
+function concatBytes(a, b) {
+  var out = new Uint8Array(a.length + b.length);
+  out.set(a, 0); out.set(b, a.length);
+  return out;
+}
+
+/* ---- SHA-256 / SHA-512 constants, derived from primes ----
+   FIPS 180-4 defines these constants from the fractional parts of the
+   square and cube roots of the first primes. Deriving them here avoids
+   transcription errors from typing out long tables; the self-test
+   verifies the result against known answers. */
+function firstPrimes(n) {
+  var primes = [], candidate = 2;
+  while (primes.length < n) {
+    var isPrime = true;
+    for (var i = 0; i < primes.length && primes[i] * primes[i] <= candidate; i++) {
+      if (candidate % primes[i] === 0) { isPrime = false; break; }
+    }
+    if (isPrime) primes.push(candidate);
+    candidate++;
+  }
+  return primes;
+}
+function bigIsqrt(n) {
+  if (n < 2n) return n;
+  var x = n, y = (x + 1n) / 2n;
+  while (y < x) { x = y; y = (x + n / x) / 2n; }
+  return x;
+}
+function bigIcbrt(n) {
+  if (n < 2n) return n;
+  var bits = n.toString(2).length;
+  var x = 1n << BigInt(Math.ceil(bits / 3) + 1);
+  var y = (2n * x + n / (x * x)) / 3n;
+  while (y < x) { x = y; y = (2n * x + n / (x * x)) / 3n; }
+  while ((x + 1n) * (x + 1n) * (x + 1n) <= n) x += 1n;
+  while (x * x * x > n) x -= 1n;
+  return x;
+}
+var PRIMES_80 = firstPrimes(80);
+var SHA256_K = [], SHA256_H0 = [], SHA512_K = [], SHA512_H0 = [];
+(function deriveConstants() {
+  var i, p;
+  for (i = 0; i < 64; i++) {
+    p = BigInt(PRIMES_80[i]);
+    SHA256_K.push(Number(bigIcbrt(p << 96n) & 0xffffffffn));
+    if (i < 8) SHA256_H0.push(Number(bigIsqrt(p << 64n) & 0xffffffffn));
+  }
+  for (i = 0; i < 80; i++) {
+    p = BigInt(PRIMES_80[i]);
+    SHA512_K.push(bigIcbrt(p << 192n) & 0xffffffffffffffffn);
+    if (i < 8) SHA512_H0.push(bigIsqrt(p << 128n) & 0xffffffffffffffffn);
+  }
+})();
+
+/* ---- SHA-256 (pure JavaScript) ---- */
+function sha256(input) {
+  var H = SHA256_H0.slice();
+  var bitLen = input.length * 8;
+  var paddedLen = (((input.length + 9 + 63) >> 6) << 6);
+  var msg = new Uint8Array(paddedLen);
+  msg.set(input);
+  msg[input.length] = 0x80;
+  var view = new DataView(msg.buffer);
+  view.setUint32(paddedLen - 4, bitLen >>> 0);
+  view.setUint32(paddedLen - 8, Math.floor(bitLen / 4294967296));
+  var w = new Uint32Array(64);
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  for (var block = 0; block < paddedLen; block += 64) {
+    var t;
+    for (t = 0; t < 16; t++) w[t] = view.getUint32(block + t * 4);
+    for (t = 16; t < 64; t++) {
+      var s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+      var s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+    }
+    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (t = 0; t < 64; t++) {
+      var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      var ch = (e & f) ^ (~e & g);
+      var temp1 = (h + S1 + ch + SHA256_K[t] + w[t]) >>> 0;
+      var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      var maj = (a & b) ^ (a & c) ^ (b & c);
+      var temp2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+    H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+    H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  var out = new Uint8Array(32);
+  var outView = new DataView(out.buffer);
+  for (var i = 0; i < 8; i++) outView.setUint32(i * 4, H[i]);
+  return out;
+}
+
+/* ---- SHA-512 (pure JavaScript, BigInt words) ---- */
+var MASK64 = 0xffffffffffffffffn;
+function sha512(input) {
+  var H = SHA512_H0.slice();
+  var bitLen = BigInt(input.length) * 8n;
+  var paddedLen = (((input.length + 17 + 127) >> 7) << 7);
+  var msg = new Uint8Array(paddedLen);
+  msg.set(input);
+  msg[input.length] = 0x80;
+  var view = new DataView(msg.buffer);
+  view.setBigUint64(paddedLen - 8, bitLen);
+  var w = new Array(80);
+  function rotr(x, n) { var bn = BigInt(n); return ((x >> bn) | (x << (64n - bn))) & MASK64; }
+  for (var block = 0; block < paddedLen; block += 128) {
+    var t;
+    for (t = 0; t < 16; t++) w[t] = view.getBigUint64(block + t * 8);
+    for (t = 16; t < 80; t++) {
+      var s0 = rotr(w[t - 15], 1) ^ rotr(w[t - 15], 8) ^ (w[t - 15] >> 7n);
+      var s1 = rotr(w[t - 2], 19) ^ rotr(w[t - 2], 61) ^ (w[t - 2] >> 6n);
+      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) & MASK64;
+    }
+    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (t = 0; t < 80; t++) {
+      var S1 = rotr(e, 14) ^ rotr(e, 18) ^ rotr(e, 41);
+      var ch = (e & f) ^ ((~e & MASK64) & g);
+      var temp1 = (h + S1 + ch + SHA512_K[t] + w[t]) & MASK64;
+      var S0 = rotr(a, 28) ^ rotr(a, 34) ^ rotr(a, 39);
+      var maj = (a & b) ^ (a & c) ^ (b & c);
+      var temp2 = (S0 + maj) & MASK64;
+      h = g; g = f; f = e; e = (d + temp1) & MASK64;
+      d = c; c = b; b = a; a = (temp1 + temp2) & MASK64;
+    }
+    H[0] = (H[0] + a) & MASK64; H[1] = (H[1] + b) & MASK64;
+    H[2] = (H[2] + c) & MASK64; H[3] = (H[3] + d) & MASK64;
+    H[4] = (H[4] + e) & MASK64; H[5] = (H[5] + f) & MASK64;
+    H[6] = (H[6] + g) & MASK64; H[7] = (H[7] + h) & MASK64;
+  }
+  var out = new Uint8Array(64);
+  var outView = new DataView(out.buffer);
+  for (var i = 0; i < 8; i++) outView.setBigUint64(i * 8, H[i]);
+  return out;
+}
+
+/* ---- RIPEMD-160 (pure JavaScript) ---- */
+var RIPE_R = [
+  0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,
+  7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8,
+  3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12,
+  1,9,11,10,0,8,12,4,13,3,7,15,14,5,6,2,
+  4,0,5,9,7,12,2,10,14,1,3,8,11,6,15,13
+];
+var RIPE_R2 = [
+  5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12,
+  6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2,
+  15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13,
+  8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14,
+  12,15,10,4,1,5,8,7,6,2,13,14,0,3,9,11
+];
+var RIPE_S = [
+  11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8,
+  7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12,
+  11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5,
+  11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12,
+  9,15,5,11,6,8,13,12,5,12,13,14,11,8,5,6
+];
+var RIPE_S2 = [
+  8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6,
+  9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11,
+  9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5,
+  15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8,
+  8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11
+];
+var RIPE_K = [0x00000000, 0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xa953fd4e];
+var RIPE_K2 = [0x50a28be6, 0x5c4dd124, 0x6d703ef3, 0x7a6d76e9, 0x00000000];
+function ripeF(round, x, y, z) {
+  if (round === 0) return x ^ y ^ z;
+  if (round === 1) return (x & y) | (~x & z);
+  if (round === 2) return (x | ~y) ^ z;
+  if (round === 3) return (x & z) | (y & ~z);
+  return x ^ (y | ~z);
+}
+function ripemd160(input) {
+  var bitLen = input.length * 8;
+  var paddedLen = (((input.length + 9 + 63) >> 6) << 6);
+  var msg = new Uint8Array(paddedLen);
+  msg.set(input);
+  msg[input.length] = 0x80;
+  var view = new DataView(msg.buffer);
+  view.setUint32(paddedLen - 8, bitLen >>> 0, true);
+  view.setUint32(paddedLen - 4, Math.floor(bitLen / 4294967296), true);
+  var h0 = 0x67452301, h1 = 0xefcdab89, h2 = 0x98badcfe, h3 = 0x10325476, h4 = 0xc3d2e1f0;
+  function rol(x, n) { return (x << n) | (x >>> (32 - n)); }
+  for (var block = 0; block < paddedLen; block += 64) {
+    var X = new Array(16);
+    for (var i = 0; i < 16; i++) X[i] = view.getUint32(block + i * 4, true);
+    var aL = h0, bL = h1, cL = h2, dL = h3, eL = h4;
+    var aR = h0, bR = h1, cR = h2, dR = h3, eR = h4;
+    for (var j = 0; j < 80; j++) {
+      var round = (j / 16) | 0;
+      var tL = (rol((aL + ripeF(round, bL, cL, dL) + X[RIPE_R[j]] + RIPE_K[round]) | 0, RIPE_S[j]) + eL) | 0;
+      aL = eL; eL = dL; dL = rol(cL, 10); cL = bL; bL = tL;
+      var tR = (rol((aR + ripeF(4 - round, bR, cR, dR) + X[RIPE_R2[j]] + RIPE_K2[round]) | 0, RIPE_S2[j]) + eR) | 0;
+      aR = eR; eR = dR; dR = rol(cR, 10); cR = bR; bR = tR;
+    }
+    var t = (h1 + cL + dR) | 0;
+    h1 = (h2 + dL + eR) | 0;
+    h2 = (h3 + eL + aR) | 0;
+    h3 = (h4 + aL + bR) | 0;
+    h4 = (h0 + bL + cR) | 0;
+    h0 = t;
+  }
+  var out = new Uint8Array(20);
+  var outView = new DataView(out.buffer);
+  outView.setUint32(0, h0 >>> 0, true);
+  outView.setUint32(4, h1 >>> 0, true);
+  outView.setUint32(8, h2 >>> 0, true);
+  outView.setUint32(12, h3 >>> 0, true);
+  outView.setUint32(16, h4 >>> 0, true);
+  return out;
+}
+
+/* ---- Base58check with the XRPL alphabet ---- */
+function base58Encode(bytes) {
+  var zeros = 0;
+  while (zeros < bytes.length && bytes[zeros] === 0) zeros++;
+  var digits = [0];
+  for (var i = zeros; i < bytes.length; i++) {
+    var carry = bytes[i];
+    for (var j = 0; j < digits.length; j++) {
+      carry += digits[j] << 8;
+      digits[j] = carry % 58;
+      carry = (carry / 58) | 0;
+    }
+    while (carry > 0) {
+      digits.push(carry % 58);
+      carry = (carry / 58) | 0;
+    }
+  }
+  var out = '';
+  for (var z = 0; z < zeros; z++) out += XRPL_ALPHABET[0];
+  if (!(bytes.length === zeros)) {
+    for (var k = digits.length - 1; k >= 0; k--) out += XRPL_ALPHABET[digits[k]];
+  }
+  return out;
+}
+function base58Decode(str) {
+  var zeros = 0;
+  while (zeros < str.length && str[zeros] === XRPL_ALPHABET[0]) zeros++;
+  var bytes = [0];
+  for (var i = zeros; i < str.length; i++) {
+    var value = XRPL_ALPHABET.indexOf(str[i]);
+    if (value < 0) return null;
+    var carry = value;
+    for (var j = 0; j < bytes.length; j++) {
+      carry += bytes[j] * 58;
+      bytes[j] = carry & 0xff;
+      carry >>= 8;
+    }
+    while (carry > 0) {
+      bytes.push(carry & 0xff);
+      carry >>= 8;
+    }
+  }
+  var out = new Uint8Array(zeros + (str.length === zeros ? 0 : bytes.length));
+  for (var k = 0; k < bytes.length && str.length !== zeros; k++) {
+    out[zeros + bytes.length - 1 - k] = bytes[k];
+  }
+  return out;
+}
+function base58CheckEncode(payload) {
+  var checksum = sha256(sha256(payload)).slice(0, 4);
+  return base58Encode(concatBytes(payload, checksum));
+}
+function base58CheckDecode(str) {
+  var decoded = base58Decode(str);
+  if (!decoded || decoded.length < 5) return null;
+  var payload = decoded.slice(0, decoded.length - 4);
+  var checksum = decoded.slice(decoded.length - 4);
+  var expected = sha256(sha256(payload)).slice(0, 4);
+  for (var i = 0; i < 4; i++) if (checksum[i] !== expected[i]) return null;
+  return payload;
+}
+
+/* ---- Ed25519 public key (pure JavaScript, RFC 8032) ----
+   Extended twisted-Edwards coordinates, fixed-base window table.
+   The secret is the 32-byte value the XRPL seed derivation produces;
+   as in RFC 8032 it is hashed with SHA-512 and clamped to form the
+   scalar. */
+var ED_P = (1n << 255n) - 19n;
+function edMod(x) { var r = x % ED_P; return r < 0n ? r + ED_P : r; }
+function edAdd(a, b) { var r = a + b; return r >= ED_P ? r - ED_P : r; }
+function edSub(a, b) { var r = a - b; return r < 0n ? r + ED_P : r; }
+function edMul(a, b) { return (a * b) % ED_P; }
+function edPow(base, exp) {
+  var result = 1n, b = edMod(base), e = exp;
+  while (e > 0n) {
+    if (e & 1n) result = edMul(result, b);
+    b = edMul(b, b);
+    e >>= 1n;
+  }
+  return result;
+}
+function edInv(x) { return edPow(x, ED_P - 2n); }
+var ED_D = edMod(-121665n * edInv(121666n));
+var ED_2D = edAdd(ED_D, ED_D);
+var ED_BASE = (function () {
+  var by = edMul(4n, edInv(5n));
+  var by2 = edMul(by, by);
+  var xx = edMul(edSub(by2, 1n), edInv(edAdd(edMul(ED_D, by2), 1n)));
+  var bx = edPow(xx, (ED_P + 3n) / 8n);
+  if (edMul(bx, bx) !== xx) {
+    bx = edMul(bx, edPow(2n, (ED_P - 1n) / 4n));
+  }
+  if (bx & 1n) bx = ED_P - bx; /* base point x is even */
+  return [bx, by, 1n, edMul(bx, by)];
+})();
+/* Point = [X, Y, Z, T] with x = X/Z, y = Y/Z, T = XY/Z. */
+function edPointAdd(P, Q) {
+  var A = edMul(edSub(P[1], P[0]), edSub(Q[1], Q[0]));
+  var B = edMul(edAdd(P[1], P[0]), edAdd(Q[1], Q[0]));
+  var C = edMul(ED_2D, edMul(P[3], Q[3]));
+  var D = edMul(2n, edMul(P[2], Q[2]));
+  var E = edSub(B, A);
+  var F = edSub(D, C);
+  var G = edAdd(D, C);
+  var H = edAdd(B, A);
+  return [edMul(E, F), edMul(G, H), edMul(F, G), edMul(E, H)];
+}
+function edPointDouble(P) {
+  var A = edMul(P[0], P[0]);
+  var B = edMul(P[1], P[1]);
+  var C = edMul(2n, edMul(P[2], P[2]));
+  var D = edSub(0n, A);
+  var E = edSub(edSub(edMul(edAdd(P[0], P[1]), edAdd(P[0], P[1])), A), B);
+  var G = edAdd(D, B);
+  var F = edSub(G, C);
+  var H = edSub(D, B);
+  return [edMul(E, F), edMul(G, H), edMul(F, G), edMul(E, H)];
+}
+var ED_TABLE = null;
+function edTable() {
+  if (ED_TABLE) return ED_TABLE;
+  var table = [];
+  var positionPoint = ED_BASE;
+  for (var i = 0; i < 64; i++) {
+    var multiples = [positionPoint];
+    var current = positionPoint;
+    for (var j = 2; j <= 15; j++) {
+      current = edPointAdd(current, positionPoint);
+      multiples.push(current);
+    }
+    table.push(multiples);
+    positionPoint = edPointDouble(edPointDouble(edPointDouble(edPointDouble(positionPoint))));
+  }
+  ED_TABLE = table;
+  return table;
+}
+function edPublicKeyPure(secret32) {
+  var h = sha512(secret32);
+  var a = h.slice(0, 32);
+  a[0] &= 248;
+  a[31] &= 127;
+  a[31] |= 64;
+  var table = edTable();
+  var result = [0n, 1n, 1n, 0n];
+  for (var i = 0; i < 64; i++) {
+    var byte = a[i >> 1];
+    var digit = (i % 2 === 0) ? (byte & 15) : (byte >> 4);
+    if (digit !== 0) result = edPointAdd(result, table[i][digit - 1]);
+  }
+  var invZ = edInv(result[2]);
+  var x = edMul(result[0], invZ);
+  var y = edMul(result[1], invZ);
+  var out = new Uint8Array(32);
+  var yy = y;
+  for (var k = 0; k < 32; k++) {
+    out[k] = Number(yy & 0xffn);
+    yy >>= 8n;
+  }
+  if (x & 1n) out[31] |= 0x80;
+  return out;
+}
+
+/* ---- XRPL seed and address derivation (as xrpl.js does) ---- */
+function addressFromPublicKey(publicKey32) {
+  var prefixed = new Uint8Array(33);
+  prefixed[0] = 0xed;
+  prefixed.set(publicKey32, 1);
+  var accountId = ripemd160(sha256(prefixed));
+  var payload = new Uint8Array(21);
+  payload[0] = 0x00;
+  payload.set(accountId, 1);
+  return base58CheckEncode(payload);
+}
+function seedFromEntropy(entropy16) {
+  var payload = new Uint8Array(19);
+  payload[0] = 0x01; payload[1] = 0xe1; payload[2] = 0x4b;
+  payload.set(entropy16, 3);
+  return base58CheckEncode(payload);
+}
+function entropyFromSeed(seed) {
+  var payload = base58CheckDecode(seed);
+  if (!payload || payload.length !== 19) return null;
+  if (payload[0] !== 0x01 || payload[1] !== 0xe1 || payload[2] !== 0x4b) return null;
+  return payload.slice(3);
+}
+function deriveAddressPure(entropy16) {
+  var secret = sha512(entropy16).slice(0, 32);
+  return addressFromPublicKey(edPublicKeyPure(secret));
+}
+
+/* ---- Native WebCrypto Ed25519, when the browser offers it ---- */
+var PKCS8_ED25519_PREFIX = new Uint8Array([
+  0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
+  0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20
+]);
+function base64UrlDecode(str) {
+  var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  var out = [];
+  var buffer = 0, bits = 0;
+  for (var i = 0; i < str.length; i++) {
+    var value = alphabet.indexOf(str[i]);
+    if (value < 0) continue;
+    buffer = (buffer << 6) | value;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push((buffer >> bits) & 0xff);
+    }
+  }
+  return new Uint8Array(out);
+}
+function deriveAddressNative(entropy16) {
+  if (!window.crypto || !window.crypto.subtle) {
+    return Promise.reject(new Error('WebCrypto unavailable'));
+  }
+  return window.crypto.subtle.digest('SHA-512', entropy16).then(function (digest) {
+    var secret = new Uint8Array(digest).slice(0, 32);
+    var pkcs8 = concatBytes(PKCS8_ED25519_PREFIX, secret);
+    return window.crypto.subtle.importKey(
+      'pkcs8', pkcs8, { name: 'Ed25519' }, true, ['sign']
+    );
+  }).then(function (key) {
+    return window.crypto.subtle.exportKey('jwk', key);
+  }).then(function (jwk) {
+    if (!jwk || !jwk.x) throw new Error('No public key returned');
+    var publicKey = base64UrlDecode(jwk.x);
+    if (publicKey.length !== 32) throw new Error('Bad public key length');
+    return addressFromPublicKey(publicKey);
+  });
+}
+
+/* ---- Pattern matching and difficulty estimate ---- */
+function matchingVariants(ch, exactCase) {
+  var variants = [];
+  for (var i = 0; i < XRPL_ALPHABET.length; i++) {
+    var c = XRPL_ALPHABET[i];
+    if (exactCase ? c === ch : c.toLowerCase() === ch.toLowerCase()) variants.push(c);
+  }
+  return variants;
+}
+function validatePattern(pattern, exactCase) {
+  var notes = [];
+  if (!pattern) return { ok: false, error: 'Type the letters or numbers you want to look for.', notes: notes };
+  if (pattern.length > 12) {
+    return { ok: false, error: 'That is longer than 12 characters. Even 6 exact characters is far beyond a phone search, so shorten it.', notes: notes };
+  }
+  var seenNote = {};
+  for (var i = 0; i < pattern.length; i++) {
+    var ch = pattern[i];
+    if (!/[A-Za-z0-9]/.test(ch)) {
+      return { ok: false, error: 'Only letters and numbers can appear in an XRPL address — remove “' + ch + '”.', notes: notes };
+    }
+    if (ch === '0') {
+      return { ok: false, error: 'XRPL addresses never contain the number 0, so that pattern could search forever. Did you mean the letter o?', notes: notes };
+    }
+    if (exactCase && (ch === 'O' || ch === 'I' || ch === 'l')) {
+      var suggestion = ch === 'O' ? 'lowercase o' : (ch === 'I' ? 'lowercase i' : 'capital L');
+      return {
+        ok: false,
+        error: 'XRPL addresses never contain ' + (ch === 'l' ? 'lowercase l' : 'capital ' + ch) +
+          ', so that pattern could search forever. Use ' + suggestion + ' instead, or turn exact case off.',
+        notes: notes
+      };
+    }
+    if (!exactCase) {
+      var lower = ch.toLowerCase();
+      if ((lower === 'o' || lower === 'i' || lower === 'l') && !seenNote[lower]) {
+        seenNote[lower] = true;
+        var only = lower === 'o' ? 'lowercase o' : (lower === 'i' ? 'lowercase i' : 'capital L');
+        notes.push('“' + ch + '” can only match ' + only + ' — the other case does not exist in XRPL addresses — so it is rarer than letters that exist in both cases.');
+      }
+    }
+  }
+  return { ok: true, error: '', notes: notes };
+}
+/* The character right after the r is not uniform over the alphabet:
+   the account bytes make most addresses start with one of a small set.
+   These probabilities come from the base58 encoding ranges. */
+var FIRST_CHAR_PROBS = (function () {
+  var probs = new Array(58).fill(0);
+  var total = Math.pow(256, 24);
+  var minValue = Math.pow(256, 23); /* first account byte is not zero */
+  for (var len = 1; len <= 33; len++) {
+    var unit = Math.pow(58, len - 1);
+    var low = Math.max(unit, minValue);
+    var high = Math.min(Math.pow(58, len), total);
+    if (high <= low) continue;
+    for (var k = 1; k < 58; k++) {
+      var a = Math.max(low, k * unit);
+      var b = Math.min(high, (k + 1) * unit);
+      if (b > a) probs[k] += (b - a) / total;
+    }
+  }
+  probs[0] = 1 / 256; /* another r, when the first account byte is zero */
+  return probs;
+})();
+function patternProbability(pattern, position, exactCase) {
+  var i, variants;
+  if (position === 'prefix') {
+    variants = matchingVariants(pattern[0], exactCase);
+    var p = 0;
+    for (i = 0; i < variants.length; i++) {
+      p += FIRST_CHAR_PROBS[XRPL_ALPHABET.indexOf(variants[i])];
+    }
+    for (i = 1; i < pattern.length; i++) {
+      p *= matchingVariants(pattern[i], exactCase).length / 58;
+    }
+    return p;
+  }
+  var windowP = 1;
+  for (i = 0; i < pattern.length; i++) {
+    windowP *= matchingVariants(pattern[i], exactCase).length / 58;
+  }
+  if (position === 'ends') return windowP;
+  var windows = Math.max(1, 34 - pattern.length);
+  return 1 - Math.pow(1 - windowP, windows);
+}
+function matchRange(address, pattern, position, exactCase) {
+  var haystack = exactCase ? address : address.toLowerCase();
+  var needle = exactCase ? pattern : pattern.toLowerCase();
+  if (position === 'prefix') {
+    return haystack.slice(1, 1 + needle.length) === needle ? [1, 1 + needle.length] : null;
+  }
+  if (position === 'ends') {
+    return haystack.slice(haystack.length - needle.length) === needle
+      ? [address.length - needle.length, address.length] : null;
+  }
+  var index = haystack.slice(1).indexOf(needle);
+  return index < 0 ? null : [index + 1, index + 1 + needle.length];
+}
+/* ---- Ed25519 signing and verification (pure JavaScript, RFC 8032) ----
+   The 32-byte secret here is the value the XRPL seed derivation
+   produces (first half of SHA-512 of the seed entropy), which is used
+   as the Ed25519 secret seed: it is hashed with SHA-512, the first
+   half clamped to form the scalar, the second half used as the nonce
+   prefix. This matches how the public key above is derived. */
+var ED_L = (1n << 252n) + 27742317777372353535851937790883648493n;
+function bytesToBigIntLE(bytes) {
+  var value = 0n;
+  for (var i = bytes.length - 1; i >= 0; i--) value = (value << 8n) | BigInt(bytes[i]);
+  return value;
+}
+function bigIntToBytesLE(value, length) {
+  var out = new Uint8Array(length);
+  var remaining = value;
+  for (var i = 0; i < length; i++) {
+    out[i] = Number(remaining & 0xffn);
+    remaining >>= 8n;
+  }
+  return out;
+}
+function edEncodePoint(P) {
+  var invZ = edInv(P[2]);
+  var x = edMul(P[0], invZ);
+  var y = edMul(P[1], invZ);
+  var out = bigIntToBytesLE(y, 32);
+  if (x & 1n) out[31] |= 0x80;
+  return out;
+}
+function edScalarMultBase(scalar) {
+  var bytes = bigIntToBytesLE(scalar, 32);
+  var table = edTable();
+  var result = [0n, 1n, 1n, 0n];
+  for (var i = 0; i < 64; i++) {
+    var byte = bytes[i >> 1];
+    var digit = (i % 2 === 0) ? (byte & 15) : (byte >> 4);
+    if (digit !== 0) result = edPointAdd(result, table[i][digit - 1]);
+  }
+  return result;
+}
+function edScalarMultPoint(P, scalar) {
+  var result = [0n, 1n, 1n, 0n];
+  var addend = P;
+  var remaining = scalar;
+  while (remaining > 0n) {
+    if (remaining & 1n) result = edPointAdd(result, addend);
+    addend = edPointDouble(addend);
+    remaining >>= 1n;
+  }
+  return result;
+}
+function edDecodePoint(bytes) {
+  if (!bytes || bytes.length !== 32) return null;
+  var signBit = (bytes[31] & 0x80) !== 0;
+  var yBytes = bytes.slice();
+  yBytes[31] &= 0x7f;
+  var y = bytesToBigIntLE(yBytes);
+  if (y >= ED_P) return null;
+  var y2 = edMul(y, y);
+  var xx = edMul(edSub(y2, 1n), edInv(edAdd(edMul(ED_D, y2), 1n)));
+  var x = edPow(xx, (ED_P + 3n) / 8n);
+  if (edMul(x, x) !== xx) {
+    x = edMul(x, edPow(2n, (ED_P - 1n) / 4n));
+  }
+  if (edMul(x, x) !== xx) return null;
+  if (x === 0n && signBit) return null;
+  if (((x & 1n) !== 0n) !== signBit) x = ED_P - x;
+  return [x, y, 1n, edMul(x, y)];
+}
+function edSignPure(secret32, message) {
+  var h = sha512(secret32);
+  var aBytes = h.slice(0, 32);
+  aBytes[0] &= 248;
+  aBytes[31] &= 127;
+  aBytes[31] |= 64;
+  var a = bytesToBigIntLE(aBytes);
+  var publicKey = edPublicKeyPure(secret32);
+  var r = bytesToBigIntLE(sha512(concatBytes(h.slice(32), message))) % ED_L;
+  var rEncoded = edEncodePoint(edScalarMultBase(r));
+  var k = bytesToBigIntLE(sha512(concatBytes(concatBytes(rEncoded, publicKey), message))) % ED_L;
+  var s = (r + k * a) % ED_L;
+  return concatBytes(rEncoded, bigIntToBytesLE(s, 32));
+}
+function edVerifyPure(publicKey32, message, signature64) {
+  if (!publicKey32 || publicKey32.length !== 32) return false;
+  if (!signature64 || signature64.length !== 64) return false;
+  var rEncoded = signature64.slice(0, 32);
+  var s = bytesToBigIntLE(signature64.slice(32));
+  if (s >= ED_L) return false;
+  var aPoint = edDecodePoint(publicKey32);
+  var rPoint = edDecodePoint(rEncoded);
+  if (!aPoint || !rPoint) return false;
+  var k = bytesToBigIntLE(sha512(concatBytes(concatBytes(rEncoded, publicKey32), message))) % ED_L;
+  var left = edEncodePoint(edScalarMultBase(s));
+  var right = edEncodePoint(edPointAdd(rPoint, edScalarMultPoint(aPoint, k)));
+  for (var i = 0; i < 32; i++) if (left[i] !== right[i]) return false;
+  return true;
+}
+function hexToBytes(hex) {
+  var out = new Uint8Array(hex.length / 2);
+  for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+
+/* ---- Canonical XRPL binary serialization for rekey transactions ----
+   Field type codes, field codes (nth), variable-length encoding, and
+   transaction type values follow ripple-binary-codec definitions.json:
+   UInt16=1, UInt32=2, Amount=6, Blob=7, AccountID=8;
+   TransactionType (UInt16,2), Flags (UInt32,2), Sequence (UInt32,4),
+   LastLedgerSequence (UInt32,27), SetFlag (UInt32,33),
+   ClearFlag (UInt32,34), Fee (Amount,8), SigningPubKey (Blob,3,
+   VL-encoded), TxnSignature (Blob,4, VL-encoded, not a signing field),
+   Account (AccountID,1, VL-encoded), Destination (AccountID,3,
+   VL-encoded), RegularKey (AccountID,8, VL-encoded),
+   NFTokenMinter (AccountID,9, VL-encoded),
+   DestinationTag (UInt32,14); AccountSet=3, SetRegularKey=5,
+   AccountDelete=21. Fields are ordered by type code,
+   then field code. Flags is omitted (equivalent to 0). */
+var TX_FIELD_DEFS = {
+  TransactionType: [1, 2, false],
+  Flags: [2, 2, false],
+  Sequence: [2, 4, false],
+  DestinationTag: [2, 14, false],
+  LastLedgerSequence: [2, 27, false],
+  SetFlag: [2, 33, false],
+  ClearFlag: [2, 34, false],
+  Fee: [6, 8, false],
+  SigningPubKey: [7, 3, true],
+  TxnSignature: [7, 4, true],
+  Account: [8, 1, true],
+  Destination: [8, 3, true],
+  RegularKey: [8, 8, true],
+  NFTokenMinter: [8, 9, true]
+};
+var TX_TYPE_VALUES = { AccountSet: 3, SetRegularKey: 5, AccountDelete: 21 };
+function accountIdFromAddress(address) {
+  if (typeof address !== 'string') return null;
+  var payload = base58CheckDecode(address.trim());
+  if (!payload || payload.length !== 21 || payload[0] !== 0x00) return null;
+  return payload.slice(1);
+}
+function vlLengthPrefix(length) {
+  if (length <= 192) return new Uint8Array([length]);
+  if (length <= 12480) {
+    var rest = length - 193;
+    return new Uint8Array([193 + (rest >> 8), rest & 0xff]);
+  }
+  var rest3 = length - 12481;
+  return new Uint8Array([241 + (rest3 >> 16), (rest3 >> 8) & 0xff, rest3 & 0xff]);
+}
+function fieldHeader(typeCode, fieldCode) {
+  if (typeCode < 16 && fieldCode < 16) return new Uint8Array([(typeCode << 4) | fieldCode]);
+  if (typeCode < 16) return new Uint8Array([typeCode << 4, fieldCode]);
+  if (fieldCode < 16) return new Uint8Array([fieldCode, typeCode]);
+  return new Uint8Array([0, typeCode, fieldCode]);
+}
+function uintBytes(value, length) {
+  var out = new Uint8Array(length);
+  var remaining = BigInt(value);
+  for (var i = length - 1; i >= 0; i--) {
+    out[i] = Number(remaining & 0xffn);
+    remaining >>= 8n;
+  }
+  return out;
+}
+function xrpAmountBytes(drops) {
+  /* XRP amount: positive, not an IOU — top bits 01, then the drops. */
+  return uintBytes((1n << 62n) | BigInt(drops), 8);
+}
+function serializeTxFields(fields) {
+  var sorted = fields.slice().sort(function (a, b) {
+    return (a.type - b.type) || (a.nth - b.nth);
+  });
+  var parts = [];
+  var total = 0;
+  sorted.forEach(function (field) {
+    var header = fieldHeader(field.type, field.nth);
+    parts.push(header); total += header.length;
+    if (field.vl) {
+      var prefix = vlLengthPrefix(field.value.length);
+      parts.push(prefix); total += prefix.length;
+    }
+    parts.push(field.value); total += field.value.length;
+  });
+  var out = new Uint8Array(total);
+  var offset = 0;
+  parts.forEach(function (part) { out.set(part, offset); offset += part.length; });
+  return out;
+}
+function txField(name, value) {
+  var def = TX_FIELD_DEFS[name];
+  return { name: name, type: def[0], nth: def[1], vl: def[2], value: value };
+}
+/* Build the JSON form of one of the six rekey actions. Sequence, fee,
+   and LastLedgerSequence are filled in by the caller. */
+function buildRekeyTxJson(action, account, secondAddress, destinationTag) {
+  var tx;
+  if (action === 'authorize-minter') {
+    tx = { TransactionType: 'AccountSet', Account: account, NFTokenMinter: secondAddress, SetFlag: 10 };
+  } else if (action === 'remove-minter') {
+    tx = { TransactionType: 'AccountSet', Account: account, ClearFlag: 10 };
+  } else if (action === 'set-regular') {
+    tx = { TransactionType: 'SetRegularKey', Account: account, RegularKey: secondAddress };
+  } else if (action === 'remove-regular') {
+    tx = { TransactionType: 'SetRegularKey', Account: account };
+  } else if (action === 'disable-master') {
+    tx = { TransactionType: 'AccountSet', Account: account, SetFlag: 4 };
+  } else if (action === 're-enable-master') {
+    tx = { TransactionType: 'AccountSet', Account: account, ClearFlag: 4 };
+  } else if (action === 'account-delete') {
+    tx = { TransactionType: 'AccountDelete', Account: account, Destination: secondAddress };
+    if (destinationTag !== undefined && destinationTag !== null) tx.DestinationTag = destinationTag;
+  } else {
+    return null;
+  }
+  return tx;
+}
+function txFieldsFromJson(tx, signingPubKeyBytes, signatureBytes) {
+  var fields = [
+    txField('TransactionType', uintBytes(TX_TYPE_VALUES[tx.TransactionType], 2)),
+    txField('Sequence', uintBytes(tx.Sequence, 4)),
+    txField('Fee', xrpAmountBytes(tx.Fee)),
+    txField('SigningPubKey', signingPubKeyBytes),
+    txField('Account', accountIdFromAddress(tx.Account))
+  ];
+  if (tx.LastLedgerSequence !== undefined && tx.LastLedgerSequence !== null) {
+    fields.push(txField('LastLedgerSequence', uintBytes(tx.LastLedgerSequence, 4)));
+  }
+  if (tx.SetFlag !== undefined) fields.push(txField('SetFlag', uintBytes(tx.SetFlag, 4)));
+  if (tx.ClearFlag !== undefined) fields.push(txField('ClearFlag', uintBytes(tx.ClearFlag, 4)));
+  if (tx.DestinationTag !== undefined) fields.push(txField('DestinationTag', uintBytes(tx.DestinationTag, 4)));
+  if (tx.Destination !== undefined) fields.push(txField('Destination', accountIdFromAddress(tx.Destination)));
+  if (tx.RegularKey !== undefined) fields.push(txField('RegularKey', accountIdFromAddress(tx.RegularKey)));
+  if (tx.NFTokenMinter !== undefined) fields.push(txField('NFTokenMinter', accountIdFromAddress(tx.NFTokenMinter)));
+  if (signatureBytes) fields.push(txField('TxnSignature', signatureBytes));
+  return fields;
+}
+function txSigningData(tx, signingPubKeyBytes) {
+  /* 0x53545800 is the transaction signing prefix ("STX" + zero byte).
+     Ed25519 signs this data directly, with no pre-hash. */
+  return concatBytes(new Uint8Array([0x53, 0x54, 0x58, 0x00]),
+    serializeTxFields(txFieldsFromJson(tx, signingPubKeyBytes, null)));
+}
+function finishSignedTx(tx, publicKey32, signature64) {
+  var signingPubKey = new Uint8Array(33);
+  signingPubKey[0] = 0xed;
+  signingPubKey.set(publicKey32, 1);
+  var blob = serializeTxFields(txFieldsFromJson(tx, signingPubKey, signature64));
+  return {
+    blobHex: bytesToHex(blob).toUpperCase(),
+    signingPubKeyHex: bytesToHex(signingPubKey).toUpperCase(),
+    signatureHex: bytesToHex(signature64).toUpperCase(),
+    signerAddress: addressFromPublicKey(publicKey32)
+  };
+}
+function signRekeyTxPure(entropy16, tx) {
+  var secret = sha512(entropy16).slice(0, 32);
+  var publicKey = edPublicKeyPure(secret);
+  var signingPubKey = new Uint8Array(33);
+  signingPubKey[0] = 0xed;
+  signingPubKey.set(publicKey, 1);
+  var signature = edSignPure(secret, txSigningData(tx, signingPubKey));
+  return finishSignedTx(tx, publicKey, signature);
+}
+function signRekeyTxNative(entropy16, tx) {
+  if (!window.crypto || !window.crypto.subtle) {
+    return Promise.reject(new Error('WebCrypto unavailable'));
+  }
+  var secret = sha512(entropy16).slice(0, 32);
+  var publicKey = edPublicKeyPure(secret);
+  var signingPubKey = new Uint8Array(33);
+  signingPubKey[0] = 0xed;
+  signingPubKey.set(publicKey, 1);
+  var data = txSigningData(tx, signingPubKey);
+  var pkcs8 = concatBytes(PKCS8_ED25519_PREFIX, secret);
+  return window.crypto.subtle.importKey(
+    'pkcs8', pkcs8, { name: 'Ed25519' }, false, ['sign']
+  ).then(function (key) {
+    return window.crypto.subtle.sign({ name: 'Ed25519' }, key, data);
+  }).then(function (signature) {
+    return finishSignedTx(tx, publicKey, new Uint8Array(signature));
+  });
+}
+/* CRYPTO-END */
+
+/* ============================ Page logic ============================ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var patternInput = $('pattern');
+  var exactInput = $('exact-case');
+  var stopAfterInput = $('stop-after');
+  var engineSelect = $('engine');
+  var estimateBox = $('estimate');
+  var startBtn = $('start-btn');
+  var stopBtn = $('stop-btn');
+  var liveRow = $('live-row');
+  var liveStatus = $('live-status');
+  var pinnedCountLive = $('pinned-count-live');
+  var progressBox = $('progress');
+  var wipeBtn = $('wipe-btn');
+  var keepLookingBtn = $('keep-looking-btn');
+  var wipeConfirmBox = $('wipe-confirm-box');
+  var wipeConfirmText = $('wipe-confirm-text');
+  var resultsBox = $('results');
+  var olderBox = $('older-results');
+  var olderBar = $('older-bar');
+  var olderText = $('older-text');
+  var showOlderBtn = $('show-older-btn');
+  var pinnedBox = $('pinned-results');
+  var noPinned = $('no-pinned');
+  var pinnedCountEl = $('pinned-count');
+  var totalCountEl = $('total-count');
+  var noResults = $('no-results');
+  var globalFeedback = $('global-feedback');
+  var foundAnnounce = $('found-announce');
+  var selftestPill = $('selftest-pill');
+  var selftestText = $('selftest-text');
+  var selftestDetail = $('selftest-detail');
+  var enginePill = $('engine-pill');
+  var searchNote = $('search-note');
+  var initialSearchNote = searchNote.textContent;
+  var genSecondBtn = $('gen-second-btn');
+  var secondResultBox = $('second-result');
+  var secondFeedback = $('second-feedback');
+  var rekeyAction = $('rekey-action');
+  var actionHelp = $('action-help');
+  var masterAddressInput = $('master-address');
+  var signerRoleSelect = $('signer-role');
+  var sessionSeedSelect = $('session-seed');
+  var masterSeedInput = $('master-seed');
+  var masterSeedLabel = $('master-seed-label');
+  var toggleSeedBtn = $('toggle-seed-btn');
+  var secondAddressWrap = $('second-address-wrap');
+  var secondAddressLabel = $('second-address-label');
+  var secondAddressInput = $('second-address');
+  var secondAddressHelp = $('second-address-help');
+  var destinationTagWrap = $('destination-tag-wrap');
+  var destinationTagInput = $('destination-tag');
+  var deleteConfirmWrap = $('delete-confirm-wrap');
+  var deleteConfirm = $('delete-confirm');
+  var sequenceInput = $('rekey-sequence');
+  var feeInput = $('rekey-fee');
+  var lllInput = $('rekey-lll');
+  var noLllWrap = $('no-lll-confirm-wrap');
+  var noLllConfirm = $('no-lll-confirm');
+  var feeConfirmWrap = $('fee-confirm-wrap');
+  var feeConfirm = $('fee-confirm');
+  var feeConfirmText = $('fee-confirm-text');
+  var disableConfirmWrap = $('disable-confirm-wrap');
+  var disableConfirm = $('disable-confirm');
+  var rekeyPreview = $('rekey-preview');
+  var rekeyWarnings = $('rekey-warnings');
+  var signBtn = $('sign-btn');
+  var wipeRekeyBtn = $('wipe-rekey-btn');
+  var rekeyFeedback = $('rekey-feedback');
+  var blobWrap = $('blob-wrap');
+  var signedBlobInput = $('signed-blob');
+  var copyBlobBtn = $('copy-blob-btn');
+
+  /* Streaming limits that keep the phone responsive no matter how
+     fast matches arrive: only the newest stream cards live in the
+     page, older matches collapse behind a count, and one run pauses
+     after a thousand matches. Seeds themselves stay in memory. */
+  var MAX_STREAM_CARDS = 60;
+  var MAX_PINNED = 100;
+  var MAX_FOUND_PER_RUN = 1000;
+  var SLICE_BUDGET_MS = 10;
+
+  var state = {
+    selfTestPassed: false,
+    nativeAvailable: false,
+    searching: false,
+    stopRequested: false,
+    stopReason: '',
+    runId: 0,
+    resultsGeneration: 0,
+    tried: 0,
+    foundThisRun: 0,
+    stopAfter: 0, /* 0 = no limit, search until Stop */
+    startedAt: 0,
+    elapsedMs: 0,
+    expectedTries: null,
+    patternValid: false,
+    wakeLock: null,
+    timerId: null,
+    lastSliceAt: 0,
+    lastStatsAt: 0,
+    lastAnnounceAt: 0,
+    nativeBatchSize: 64,
+    nativeFailed: false,
+    results: [],
+    resultsById: {},
+    nextResultId: 1,
+    pendingMatches: [],
+    renderScheduled: false,
+    streamQueue: [],    /* ids of unpinned cards currently shown, oldest first */
+    collapsedQueue: [], /* ids of matches collapsed behind the older count */
+    pinnedCount: 0,
+    wipeConfirmPending: false,
+    pickerTimerId: null,
+    secondKeypair: null,
+    secondTimerId: null,
+    secondRevealed: false,
+    signedBlob: ''
+  };
+
+  /* Timing evidence for the slicing above: how long the longest
+     piece of main-thread work took, so a freeze can be told apart
+     from fast computation. Counts only — never any seed material. */
+  var diagnostics = {
+    slices: 0, maxSliceMs: 0, lastSliceMs: 0,
+    batches: 0, maxBatchMs: 0, lastBatchSize: 0,
+    renders: 0, maxRenderMs: 0,
+    longTasks: 0, maxLongTaskMs: 0
+  };
+  function noteSlice(ms) {
+    diagnostics.slices++;
+    diagnostics.lastSliceMs = Math.round(ms * 10) / 10;
+    if (ms > diagnostics.maxSliceMs) diagnostics.maxSliceMs = Math.round(ms * 10) / 10;
+    state.lastSliceAt = performance.now();
+  }
+  try {
+    if (window.PerformanceObserver) {
+      var longTaskObserver = new PerformanceObserver(function (list) {
+        list.getEntries().forEach(function (entry) {
+          diagnostics.longTasks++;
+          if (entry.duration > diagnostics.maxLongTaskMs) {
+            diagnostics.maxLongTaskMs = Math.round(entry.duration);
+          }
+        });
+      });
+      longTaskObserver.observe({ entryTypes: ['longtask'] });
+    }
+  } catch (err) { /* long-task reporting is not offered here */ }
+  window.__vanityDiagnostics = function () {
+    return {
+      slices: diagnostics.slices,
+      maxSliceMs: diagnostics.maxSliceMs,
+      lastSliceMs: diagnostics.lastSliceMs,
+      batches: diagnostics.batches,
+      maxBatchMs: diagnostics.maxBatchMs,
+      lastBatchSize: diagnostics.lastBatchSize,
+      renders: diagnostics.renders,
+      maxRenderMs: diagnostics.maxRenderMs,
+      longTasks: diagnostics.longTasks,
+      maxLongTaskMs: diagnostics.maxLongTaskMs,
+      searching: state.searching,
+      tried: state.tried,
+      foundThisRun: state.foundThisRun,
+      totalResults: state.results.length,
+      pinned: state.pinnedCount,
+      streamCards: state.streamQueue.length,
+      collapsed: state.collapsedQueue.length,
+      pendingRender: state.pendingMatches.length,
+      nativeBatchSize: state.nativeBatchSize
+    };
+  };
+
+  function currentPosition() {
+    var checked = document.querySelector('input[name="position"]:checked');
+    return checked ? checked.value : 'anywhere';
+  }
+  function currentPattern() { return patternInput.value.trim(); }
+  function effectiveEngine() {
+    return (engineSelect.value === 'pure' || !state.nativeAvailable) ? 'pure' : 'native';
+  }
+  function updateEnginePill() {
+    if (effectiveEngine() === 'native') {
+      enginePill.textContent = 'Engine: native WebCrypto Ed25519, batched';
+    } else if (engineSelect.value === 'pure') {
+      enginePill.textContent = 'Engine: pure JavaScript in this file';
+    } else {
+      enginePill.textContent = 'Engine: pure JavaScript in this file (native Ed25519 not available here)';
+    }
+  }
+
+  function formatNumber(n) {
+    if (!isFinite(n)) return 'an enormous number of';
+    if (n < 1000) return String(Math.round(n));
+    var units = [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand']];
+    for (var i = 0; i < units.length; i++) {
+      if (n >= units[i][0]) {
+        var value = n / units[i][0];
+        var text = value >= 100 ? String(Math.round(value)) : value.toFixed(value >= 10 ? 1 : 2).replace(/\.?0+$/, '');
+        return text + ' ' + units[i][1];
+      }
+    }
+    return String(Math.round(n));
+  }
+  function formatDuration(seconds) {
+    if (!isFinite(seconds)) return 'a very long time';
+    if (seconds < 90) return Math.max(1, Math.round(seconds)) + ' seconds';
+    if (seconds < 5400) return Math.round(seconds / 60) + ' minutes';
+    if (seconds < 172800) return (seconds / 3600).toFixed(1).replace(/\.0$/, '') + ' hours';
+    if (seconds < 63072000) return Math.round(seconds / 86400) + ' days';
+    return formatNumber(seconds / 31557600) + ' years';
+  }
+  function formatElapsed(ms) {
+    var totalSeconds = Math.floor(ms / 1000);
+    var hours = Math.floor(totalSeconds / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+    var mm = hours > 0 && minutes < 10 ? '0' + minutes : String(minutes);
+    var ss = seconds < 10 ? '0' + seconds : String(seconds);
+    return (hours > 0 ? hours + ':' : '') + mm + ':' + ss;
+  }
+
+  function updateEstimate() {
+    var pattern = currentPattern();
+    var exact = exactInput.checked;
+    var position = currentPosition();
+    var validation = validatePattern(pattern, exact);
+    state.patternValid = validation.ok;
+    estimateBox.replaceChildren();
+    if (!validation.ok) {
+      estimateBox.className = 'estimate error';
+      estimateBox.textContent = validation.error;
+      state.expectedTries = null;
+    } else {
+      estimateBox.className = 'estimate';
+      var probability = patternProbability(pattern, position, exact);
+      var expected = probability > 0 ? 1 / probability : Infinity;
+      state.expectedTries = expected;
+      var difficulty =
+        expected <= 10000 ? 'Easy — usually found quickly.' :
+        expected <= 200000 ? 'Moderate — give it a little while.' :
+        expected <= 2000000 ? 'Hard — this could take a long while on a phone.' :
+        expected <= 20000000 ? 'Very hard — likely hours or more on a phone.' :
+        'Unrealistic on a phone — shorten the pattern or change where it appears.';
+      var heading = document.createElement('div');
+      heading.className = 'big-number';
+      heading.textContent = 'Average tries needed: about ' + formatNumber(expected);
+      estimateBox.appendChild(heading);
+      var sub = document.createElement('div');
+      sub.textContent = difficulty + ' An average is not a deadline: about 63% of searches finish within the average, and some take several times longer.';
+      estimateBox.appendChild(sub);
+      var notes = validation.notes.slice();
+      if (position === 'prefix') {
+        var variants = matchingVariants(pattern[0], exact);
+        var pFirst = 0;
+        variants.forEach(function (c) { pFirst += FIRST_CHAR_PROBS[XRPL_ALPHABET.indexOf(c)]; });
+        notes.push('The character right after the r is not random over all 58 characters: it is usually one of pshnaf39wBUDNEGHJKLM4PQ, and another r only about 1 time in 256. Front patterns starting with one of those usual characters are far faster.');
+        if (pFirst < 0.002) {
+          notes.push('“' + pattern[0] + '” almost never appears right after the r, so this front search will be very slow. “Anywhere inside” or “At the end” will find it far sooner.');
+        }
+      } else {
+        notes.push('Tip: right after the r, addresses usually continue with one of pshnaf39wBUDNEGHJKLM4PQ, so some words are much faster at the front than others; anywhere and at the end, every character is roughly equally likely.');
+      }
+      if (notes.length) {
+        var list = document.createElement('ul');
+        notes.forEach(function (note) {
+          var item = document.createElement('li');
+          item.textContent = note;
+          list.appendChild(item);
+        });
+        estimateBox.appendChild(list);
+      }
+    }
+    updateStartButton();
+  }
+
+  function updateStartButton() {
+    var canStart = state.selfTestPassed && state.patternValid && !state.searching;
+    startBtn.disabled = !canStart;
+    startBtn.textContent = state.searching
+      ? 'Searching…'
+      : (state.results.length > 0 ? 'Keep looking for more' : 'Start searching');
+    startBtn.className = 'primary big';
+    stopBtn.disabled = !state.searching;
+    stopBtn.textContent = 'Stop';
+    keepLookingBtn.className = (!state.searching && state.results.length > 0)
+      ? 'primary' : 'primary hidden';
+    keepLookingBtn.disabled = !canStart;
+    wipeBtn.disabled = !(state.results.length > 0 || state.searching ||
+      state.secondKeypair || state.signedBlob || masterSeedInput.value);
+    liveRow.className = state.searching ? 'live-row searching' : 'live-row';
+    progressBox.className = state.searching ? 'progress searching' : 'progress';
+  }
+  function setInputsDisabled(disabled) {
+    patternInput.disabled = disabled;
+    exactInput.disabled = disabled;
+    stopAfterInput.disabled = disabled;
+    engineSelect.disabled = disabled;
+    document.querySelectorAll('input[name="position"]').forEach(function (radio) {
+      radio.disabled = disabled;
+    });
+  }
+
+  function updateCounts() {
+    pinnedCountEl.textContent = state.pinnedCount + (state.pinnedCount === 1 ? ' pinned' : ' pinned');
+    pinnedCountLive.textContent = String(state.pinnedCount);
+    totalCountEl.textContent = state.results.length + ' total';
+    noPinned.style.display = state.pinnedCount > 0 ? 'none' : '';
+    noResults.style.display = state.results.length > 0 ? 'none' : '';
+    if (state.collapsedQueue.length > 0) {
+      olderBar.className = 'older-bar';
+      olderText.textContent = state.collapsedQueue.length +
+        ' older match' + (state.collapsedQueue.length === 1 ? '' : 'es') +
+        ' collapsed to keep the page responsive. Their seeds are still held in this tab — show them when you want them, or pin keepers from the newest matches below.';
+      showOlderBtn.textContent = 'Show older matches (' +
+        Math.min(50, state.collapsedQueue.length) + ' at a time)';
+    } else {
+      olderBar.className = 'older-bar hidden';
+    }
+  }
+  /* Stats paint at most about four times a second, however fast the
+     search itself is running. The heartbeat line is the proof of
+     life: it names how long ago the last slice of work finished.
+     All of this timing uses the monotonic performance clock, never
+     the wall clock, so a clock change cannot stall the heartbeat. */
+  function updateStats(force) {
+    var now = performance.now();
+    if (!force && now - state.lastStatsAt < 240) return;
+    state.lastStatsAt = now;
+    var elapsed = state.searching
+      ? state.elapsedMs + (now - state.startedAt)
+      : state.elapsedMs;
+    $('stat-tried').textContent = formatNumber(state.tried);
+    $('stat-elapsed').textContent = formatElapsed(elapsed);
+    $('stat-found').textContent = String(state.foundThisRun);
+    var speed = elapsed > 500 && state.tried > 0 ? state.tried / (elapsed / 1000) : 0;
+    $('stat-speed').textContent = speed > 0 ? formatNumber(speed) : '—';
+    if (state.searching) {
+      var ago = state.lastSliceAt ? Math.max(0, (now - state.lastSliceAt) / 1000) : 0;
+      liveStatus.textContent = 'Searching… last update ' + ago.toFixed(1) +
+        's ago • ' + formatNumber(state.tried) + ' tried • ' +
+        state.foundThisRun + ' found this run' +
+        (state.stopAfter > 0 ? ' of ' + state.stopAfter : ' — press Stop any time') +
+        ' • pin keepers below as they appear.';
+    }
+    if (state.expectedTries && state.tried > 0) {
+      var chance = 1 - Math.exp(-state.tried / state.expectedTries);
+      $('progress-bar').style.width = Math.min(100,
+        Math.max(state.searching ? 6 : 0, chance * 100)).toFixed(1) + '%';
+      var text = 'Chance a match would have appeared by now: about ' +
+        (chance < 0.01 ? 'under 1' : Math.round(chance * 100)) + '%.';
+      if (speed > 0 && state.searching) {
+        text += ' At the current speed the average wait for a match is about ' +
+          formatDuration(state.expectedTries / speed) + ' from any point — luck decides the rest.';
+      }
+      searchNote.textContent = text;
+    } else {
+      $('progress-bar').style.width = state.searching ? '6%' : '0%';
+      if (!state.searching && state.tried === 0) searchNote.textContent = initialSearchNote;
+    }
+    updateCounts();
+  }
+
+  /* ---------- Results ----------
+     A match is first just a small record in memory (address plus the
+     entropy its seed is made from; the seed text is only worked out
+     when revealed, copied or picked for signing). Cards are built
+     from those records in short slices, newest first-class in the
+     stream, pinned ones in their own section, older ones collapsed
+     behind a count — so a flood of matches can never turn rendering
+     into the thing that freezes the page. */
+  function getSeed(result) {
+    if (!result.seedCache) result.seedCache = seedFromEntropy(result.entropy);
+    return result.seedCache;
+  }
+  function hideSeed(result) {
+    if (result.timerId) { clearInterval(result.timerId); result.timerId = null; }
+    result.revealed = false;
+    if (result.seedText) result.seedText.textContent = '•••••••••••••••••••••••••••••••';
+    if (result.revealBtn) result.revealBtn.textContent = 'Reveal seed';
+    if (result.autoHideNote) {
+      result.autoHideNote.textContent = 'Hidden. Reveal it only when nobody can see your screen.';
+    }
+  }
+  function revealSeed(result) {
+    if (!result.card) return;
+    result.revealed = true;
+    result.seedText.textContent = getSeed(result);
+    result.revealBtn.textContent = 'Hide seed';
+    var secondsLeft = 60;
+    result.autoHideNote.textContent = 'Showing for ' + secondsLeft + ' seconds, then it hides itself.';
+    if (result.timerId) clearInterval(result.timerId);
+    result.timerId = setInterval(function () {
+      secondsLeft--;
+      if (secondsLeft <= 0) { hideSeed(result); return; }
+      result.autoHideNote.textContent = 'Showing for ' + secondsLeft + ' seconds, then it hides itself.';
+    }, 1000);
+  }
+  function copyText(text, feedbackEl, label) {
+    function done(ok) {
+      feedbackEl.textContent = ok
+        ? label + ' copied. Remember clipboard sync can carry it to other devices — copy something harmless over it after pasting.'
+        : 'Copying did not work here. Write it down by hand instead — that is safer anyway.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+        done(fallbackCopy(text));
+      });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    area.remove();
+    return ok;
+  }
+  function createResultCard(result) {
+    var card = document.createElement('div');
+    card.className = result.pinned ? 'result pinned' : 'result';
+    var addrEl = document.createElement('div');
+    addrEl.className = 'addr mono';
+    var range = matchRange(result.address, result.pattern, result.position, result.exact);
+    if (range) {
+      addrEl.appendChild(document.createTextNode(result.address.slice(0, range[0])));
+      var mark = document.createElement('mark');
+      mark.textContent = result.address.slice(range[0], range[1]);
+      addrEl.appendChild(mark);
+      addrEl.appendChild(document.createTextNode(result.address.slice(range[1])));
+    } else {
+      addrEl.textContent = result.address;
+    }
+    card.appendChild(addrEl);
+
+    var seedBox = document.createElement('div');
+    seedBox.className = 'seed-box';
+    var seedLabel = document.createElement('div');
+    seedLabel.className = 'seed-label';
+    seedLabel.textContent = result.pinned
+      ? 'Pinned — secret family seed, write this on paper'
+      : 'Secret family seed — write this on paper';
+    var seedText = document.createElement('div');
+    seedText.className = 'seed-text mono';
+    var autoHideNote = document.createElement('div');
+    autoHideNote.className = 'tiny';
+    seedBox.appendChild(seedLabel);
+    seedBox.appendChild(seedText);
+    seedBox.appendChild(autoHideNote);
+    card.appendChild(seedBox);
+
+    var feedback = document.createElement('p');
+    feedback.className = 'feedback';
+    feedback.setAttribute('aria-live', 'polite');
+
+    var row = document.createElement('div');
+    row.className = 'btn-row';
+    var pinBtn = document.createElement('button');
+    pinBtn.type = 'button';
+    pinBtn.textContent = result.pinned ? 'Unpin' : 'Pin';
+    pinBtn.setAttribute('aria-pressed', result.pinned ? 'true' : 'false');
+    pinBtn.addEventListener('click', function () { togglePin(result); });
+    var revealBtn = document.createElement('button');
+    revealBtn.type = 'button';
+    revealBtn.addEventListener('click', function () {
+      if (result.revealed) hideSeed(result); else revealSeed(result);
+    });
+    var copyAddrBtn = document.createElement('button');
+    copyAddrBtn.type = 'button';
+    copyAddrBtn.textContent = 'Copy address';
+    copyAddrBtn.addEventListener('click', function () {
+      copyText(result.address, feedback, 'Address');
+    });
+    var copySeedBtn = document.createElement('button');
+    copySeedBtn.type = 'button';
+    copySeedBtn.textContent = 'Copy seed';
+    copySeedBtn.addEventListener('click', function () {
+      copyText(getSeed(result), feedback, 'Seed');
+    });
+    var useIssuerBtn = document.createElement('button');
+    useIssuerBtn.type = 'button';
+    useIssuerBtn.textContent = 'Use as master account below';
+    useIssuerBtn.addEventListener('click', function () {
+      masterAddressInput.value = result.address;
+      updateRekeyPreview();
+      document.getElementById('rekey-section').scrollIntoView({ block: 'start' });
+      rekeyFeedback.textContent = 'Master account address filled in from your vanity result. Its seed is the master seed: pick it in the “master seed generated or pinned this session” shortcut, or type it from paper. The new wallet below contributes only its address.';
+    });
+    row.appendChild(pinBtn);
+    row.appendChild(revealBtn);
+    row.appendChild(copyAddrBtn);
+    row.appendChild(copySeedBtn);
+    row.appendChild(useIssuerBtn);
+    card.appendChild(row);
+    card.appendChild(feedback);
+
+    result.card = card;
+    result.seedText = seedText;
+    result.autoHideNote = autoHideNote;
+    result.revealBtn = revealBtn;
+    result.pinBtn = pinBtn;
+    result.seedLabel = seedLabel;
+    hideSeed(result);
+    return card;
+  }
+  function detachCard(result) {
+    hideSeed(result);
+    if (result.card) result.card.remove();
+    result.card = null;
+    result.seedText = null;
+    result.autoHideNote = null;
+    result.revealBtn = null;
+    result.pinBtn = null;
+    result.seedLabel = null;
+  }
+  /* Keep only the newest stream cards in the page. Trimmed matches
+     are not lost: they collapse behind the older count and can be
+     shown again in small chunks, or pinned once shown. */
+  function trimStream() {
+    while (state.streamQueue.length > MAX_STREAM_CARDS) {
+      var oldestId = state.streamQueue.shift();
+      var oldest = state.resultsById[oldestId];
+      if (!oldest || oldest.location !== 'stream') continue;
+      detachCard(oldest);
+      oldest.location = 'collapsed';
+      state.collapsedQueue.push(oldestId);
+    }
+  }
+  function togglePin(result) {
+    if (!result.card) return;
+    if (!result.pinned && state.pinnedCount >= MAX_PINNED) {
+      globalFeedback.textContent = 'You already have ' + MAX_PINNED +
+        ' pinned. Write some on paper and unpin them before pinning more, so the page stays responsive.';
+      return;
+    }
+    var wasRevealed = result.revealed;
+    if (result.pinned) {
+      result.pinned = false;
+      state.pinnedCount--;
+      result.location = 'stream';
+      result.card.className = 'result';
+      result.pinBtn.textContent = 'Pin';
+      result.pinBtn.setAttribute('aria-pressed', 'false');
+      result.seedLabel.textContent = 'Secret family seed — write this on paper';
+      resultsBox.prepend(result.card);
+      state.streamQueue.push(result.id);
+      trimStream();
+      globalFeedback.textContent = 'Unpinned ' + result.address + '. It is back at the top of the matches list.';
+    } else {
+      if (result.location === 'stream') {
+        var index = state.streamQueue.indexOf(result.id);
+        if (index >= 0) state.streamQueue.splice(index, 1);
+      }
+      result.pinned = true;
+      state.pinnedCount++;
+      result.location = 'pinned';
+      result.card.className = 'result pinned';
+      result.pinBtn.textContent = 'Unpin';
+      result.pinBtn.setAttribute('aria-pressed', 'true');
+      result.seedLabel.textContent = 'Pinned — secret family seed, write this on paper';
+      pinnedBox.appendChild(result.card);
+      globalFeedback.textContent = 'Pinned ' + result.address +
+        '. It will stay in the pinned section while you keep searching — write it on paper before closing this tab.';
+    }
+    if (wasRevealed && result.card) revealSeed(result);
+    if (state.wipeConfirmPending) updateWipeConfirm();
+    updateCounts();
+    updateStartButton();
+    schedulePickerRebuild(true);
+  }
+  /* Record a match the moment it is found; painting its card is
+     queued and done in short slices so Stop, Pin and Wipe always
+     answer straight away. */
+  function recordMatch(address, entropy, pattern, position, exact) {
+    var result = {
+      id: state.nextResultId++,
+      address: address, entropy: entropy, seedCache: '',
+      pattern: pattern, position: position, exact: exact,
+      pinned: false, location: 'pending',
+      revealed: false, timerId: null,
+      card: null, seedText: null, autoHideNote: null,
+      revealBtn: null, pinBtn: null, seedLabel: null
+    };
+    state.results.push(result);
+    state.resultsById[result.id] = result;
+    state.pendingMatches.push(result);
+    if (state.results.length === 1 && !masterAddressInput.value.trim()) {
+      masterAddressInput.value = address;
+      updateRekeyPreview();
+    }
+    var now = performance.now();
+    if (now - state.lastAnnounceAt > 2000) {
+      state.lastAnnounceAt = now;
+      foundAnnounce.textContent = state.foundThisRun +
+        (state.foundThisRun === 1 ? ' match' : ' matches') + ' found this run. Latest: ' + address;
+    }
+    scheduleRender();
+    schedulePickerRebuild(false);
+    return result;
+  }
+  function scheduleRender() {
+    if (state.renderScheduled) return;
+    state.renderScheduled = true;
+    var generation = state.resultsGeneration;
+    var done = false;
+    function paint() {
+      if (done) return;
+      done = true;
+      state.renderScheduled = false;
+      if (generation !== state.resultsGeneration) return;
+      renderPendingSlice();
+    }
+    /* Animation frame when the page is painting, timer as a
+       fallback so matches still appear if frames stall. */
+    requestAnimationFrame(paint);
+    setTimeout(paint, 120);
+  }
+  /* Paint queued match cards for at most one short slice. If a flood
+     is waiting, only the newest cards are painted and the rest
+     collapse behind the older count — nothing is thrown away. */
+  function renderPendingSlice() {
+    if (!state.pendingMatches.length) { updateCounts(); return; }
+    var started = performance.now();
+    if (state.pendingMatches.length > MAX_STREAM_CARDS) {
+      var excess = state.pendingMatches.splice(
+        0, state.pendingMatches.length - MAX_STREAM_CARDS);
+      excess.forEach(function (result) {
+        result.location = 'collapsed';
+        state.collapsedQueue.push(result.id);
+      });
+    }
+    var painted = 0;
+    var fragment = document.createDocumentFragment();
+    /* Always paint at least one card per slice, so the queue can
+       never stall even if a single card takes the whole budget.
+       Newest matches go at the top of the list, right under the
+       pinned section, so keepers can be pinned as they stream by
+       without chasing the bottom of a growing list. */
+    while (state.pendingMatches.length && painted < 20 &&
+           (painted === 0 || performance.now() - started < SLICE_BUDGET_MS)) {
+      var result = state.pendingMatches.shift();
+      result.location = 'stream';
+      fragment.prepend(createResultCard(result));
+      state.streamQueue.push(result.id);
+      painted++;
+    }
+    if (painted > 0) resultsBox.prepend(fragment);
+    trimStream();
+    var ms = performance.now() - started;
+    diagnostics.renders++;
+    if (ms > diagnostics.maxRenderMs) diagnostics.maxRenderMs = Math.round(ms * 10) / 10;
+    noteSlice(ms);
+    updateCounts();
+    updateStartButton();
+    if (state.pendingMatches.length) scheduleRender();
+  }
+  /* Show collapsed older matches 50 at a time, painted in slices so
+     expanding a long list never freezes the page either. */
+  function showOlderMatches() {
+    var generation = state.resultsGeneration;
+    var ids = state.collapsedQueue.splice(0, 50);
+    if (!ids.length) { updateCounts(); return; }
+    showOlderBtn.disabled = true;
+    var index = 0;
+    function paintChunk() {
+      if (generation !== state.resultsGeneration) return;
+      var started = performance.now();
+      var paintedChunk = 0;
+      while (index < ids.length &&
+             (paintedChunk === 0 || performance.now() - started < SLICE_BUDGET_MS)) {
+        var result = state.resultsById[ids[index++]];
+        if (!result || result.location !== 'collapsed') continue;
+        result.location = 'older';
+        olderBox.appendChild(createResultCard(result));
+        paintedChunk++;
+      }
+      noteSlice(performance.now() - started);
+      updateCounts();
+      if (index < ids.length) {
+        setTimeout(paintChunk, 0);
+      } else {
+        showOlderBtn.disabled = false;
+        updateCounts();
+      }
+    }
+    paintChunk();
+  }
+  showOlderBtn.addEventListener('click', showOlderMatches);
+  $('jump-pinned-btn').addEventListener('click', function () {
+    document.getElementById('pinned-section').scrollIntoView({ block: 'start' });
+  });
+
+  function updateWipeConfirm() {
+    if (state.pinnedCount > 0) {
+      wipeConfirmText.textContent = 'You have ' + state.pinnedCount +
+        ' pinned match' + (state.pinnedCount === 1 ? '' : 'es') +
+        '. Seeds not written on paper are gone forever after wiping.';
+      wipeConfirmBox.className = 'warn-box';
+    } else {
+      state.wipeConfirmPending = false;
+      wipeConfirmBox.className = 'warn-box hidden';
+    }
+  }
+  /* Wipe everything secret on the page: stop any search at once,
+     clear matches and pins, the generated second keypair, the
+     signing seed and any signed blob, and put every control back
+     to a clean enabled state so new credentials can go straight in. */
+  function wipeEverything() {
+    state.resultsGeneration++;
+    state.runId++;
+    state.searching = false;
+    state.stopRequested = false;
+    state.stopReason = '';
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    releaseWakeLock();
+    state.results.forEach(function (result) {
+      if (result.timerId) clearInterval(result.timerId);
+      if (result.entropy) result.entropy.fill(0);
+      result.seedCache = '';
+      result.address = '';
+      result.card = null;
+    });
+    state.results = [];
+    state.resultsById = {};
+    state.pendingMatches = [];
+    state.streamQueue = [];
+    state.collapsedQueue = [];
+    state.pinnedCount = 0;
+    state.wipeConfirmPending = false;
+    resultsBox.replaceChildren();
+    olderBox.replaceChildren();
+    pinnedBox.replaceChildren();
+    wipeConfirmBox.className = 'warn-box hidden';
+    foundAnnounce.textContent = '';
+    state.tried = 0;
+    state.foundThisRun = 0;
+    state.elapsedMs = 0;
+    liveStatus.textContent = 'Wiped. Not searching — enter a pattern and start again, or put new credentials in the rekey section below.';
+    /* Rekey section back to a clean slate, ready for new credentials. */
+    if (state.secondTimerId) { clearInterval(state.secondTimerId); state.secondTimerId = null; }
+    if (state.secondKeypair) { state.secondKeypair.seed = ''; state.secondKeypair.address = ''; }
+    state.secondKeypair = null;
+    state.secondRevealed = false;
+    state.signedBlob = '';
+    secondResultBox.replaceChildren();
+    secondFeedback.textContent = '';
+    masterAddressInput.value = '';
+    secondAddressInput.value = '';
+    masterSeedInput.value = '';
+    masterSeedInput.type = 'password';
+    toggleSeedBtn.textContent = 'Show seed while I check it';
+    sessionSeedSelect.value = '';
+    sequenceInput.value = '';
+    destinationTagInput.value = '';
+    deleteConfirm.checked = false;
+    lllInput.value = '';
+    feeInput.value = '12';
+    rekeyAction.value = 'authorize-minter';
+    signerRoleSelect.value = 'master';
+    noLllConfirm.checked = false;
+    feeConfirm.checked = false;
+    disableConfirm.checked = false;
+    destinationTagInput.value = '';
+    deleteConfirm.checked = false;
+    signedBlobInput.value = '';
+    blobWrap.className = 'hidden';
+    rekeyFeedback.textContent = '';
+    setInputsDisabled(false);
+    rebuildSessionSeedPicker();
+    updateRekeyPreview();
+    updateCounts();
+    updateStats(true);
+    updateStartButton();
+    globalFeedback.textContent = 'Everything wiped from this page: matches, pins, generated keypair, signing seed and signed blob. Anything you wrote on paper is now the only copy.';
+  }
+  function requestWipe() {
+    if (state.pinnedCount > 0 && !state.wipeConfirmPending) {
+      state.wipeConfirmPending = true;
+      updateWipeConfirm();
+      globalFeedback.textContent = 'You have pinned matches — wipe anyway only if every seed is written on paper. Seeds not on paper are gone forever after wiping.';
+      wipeConfirmBox.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    wipeEverything();
+  }
+
+  /* ---------- Searching ---------- */
+  var entropyPool = new Uint8Array(0);
+  var entropyOffset = 0;
+  function nextEntropy() {
+    if (entropyOffset + 16 > entropyPool.length) {
+      entropyPool = new Uint8Array(8192);
+      window.crypto.getRandomValues(entropyPool);
+      entropyOffset = 0;
+    }
+    var entropy = entropyPool.slice(entropyOffset, entropyOffset + 16);
+    entropyOffset += 16;
+    return entropy;
+  }
+  function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  function requestWakeLock() {
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').then(function (lock) {
+          state.wakeLock = lock;
+        }, function () { /* screen may sleep; search continues when awake */ });
+      }
+    } catch (err) { /* not available here */ }
+  }
+  function releaseWakeLock() {
+    try {
+      if (state.wakeLock) { state.wakeLock.release(); state.wakeLock = null; }
+    } catch (err) { /* already released */ }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && state.searching) requestWakeLock();
+  });
+
+  /* Hand control back to the browser between slices so taps,
+     scrolling and painting always get their turn. A plain timer
+     turn, deliberately: prioritised yield continuations and
+     message-channel turns can jump ahead of taps and timers again
+     and again in a tight loop, which is exactly the freeze this
+     page must never have. A timer queues fairly behind input. */
+  function yieldToUI() {
+    return sleep(0);
+  }
+  function runIsCurrent(runId) {
+    return state.searching && state.runId === runId && !state.stopRequested;
+  }
+  function runLimitReached() {
+    var limit = state.stopAfter > 0
+      ? Math.min(state.stopAfter, MAX_FOUND_PER_RUN)
+      : MAX_FOUND_PER_RUN;
+    return state.foundThisRun >= limit;
+  }
+
+  /* The search loop. Work happens in short slices — about ten
+     milliseconds of main-thread work, then a yield — so the page
+     never blocks in a long batch however fast matches arrive.
+     Native batches size themselves from measured throughput:
+     small enough that launching and checking them stays inside a
+     slice, large enough to stay fast. Matches are recorded the
+     moment they are found and painted by the render queue. */
+  async function runSearch(runId, pattern, position, exact) {
+    var engine = effectiveEngine();
+    while (runIsCurrent(runId) && !runLimitReached()) {
+      if (engine === 'native' && !state.nativeFailed) {
+        var batchSize = state.nativeBatchSize;
+        var entropies = [];
+        var jobs = [];
+        var launchStart = performance.now();
+        for (var i = 0; i < batchSize; i++) {
+          var entropy = nextEntropy();
+          entropies.push(entropy);
+          jobs.push(deriveAddressNative(entropy));
+        }
+        var launchMs = performance.now() - launchStart;
+        noteSlice(launchMs);
+        var batchStart = performance.now();
+        var addresses;
+        try {
+          addresses = await Promise.all(jobs);
+        } catch (error) {
+          if (!runIsCurrent(runId)) return;
+          /* Native Ed25519 hiccuped mid-search: fall back to the
+             pure JavaScript engine and keep going, rather than
+             dying with a frozen-looking page. */
+          state.nativeFailed = true;
+          engine = 'pure';
+          globalFeedback.textContent = 'The native engine stopped answering, so the search has switched to the pure JavaScript engine in this file and is carrying on.';
+          continue;
+        }
+        var batchMs = performance.now() - batchStart;
+        diagnostics.batches++;
+        diagnostics.lastBatchSize = batchSize;
+        if (batchMs > diagnostics.maxBatchMs) {
+          diagnostics.maxBatchMs = Math.round(batchMs * 10) / 10;
+        }
+        /* Adapt: aim for batches that finish in a few tens of
+           milliseconds and launch inside one slice. */
+        if (launchMs > SLICE_BUDGET_MS || batchMs > 160) {
+          state.nativeBatchSize = Math.max(16, Math.floor(batchSize / 2));
+        } else if (batchMs > 90) {
+          state.nativeBatchSize = Math.max(16, Math.floor(batchSize * 0.75));
+        } else if (batchMs < 25 && batchSize < 256) {
+          state.nativeBatchSize = Math.min(256, Math.ceil(batchSize * 1.6));
+        }
+        if (!runIsCurrent(runId)) return; /* stopped or wiped mid-batch */
+        var checkStart = performance.now();
+        for (var j = 0; j < addresses.length; j++) {
+          state.tried++;
+          if (!runLimitReached() &&
+              matchRange(addresses[j], pattern, position, exact)) {
+            state.foundThisRun++;
+            recordMatch(addresses[j], entropies[j], pattern, position, exact);
+          }
+          /* Checking is cheap, but a flood of matches is not:
+             yield mid-batch if this slice runs long. */
+          if ((j & 31) === 31 && performance.now() - checkStart > SLICE_BUDGET_MS) {
+            noteSlice(performance.now() - checkStart);
+            await yieldToUI();
+            if (!runIsCurrent(runId)) return;
+            checkStart = performance.now();
+          }
+        }
+        noteSlice(performance.now() - checkStart);
+      } else {
+        var chunkStart = performance.now();
+        do {
+          var candidate = nextEntropy();
+          var address = deriveAddressPure(candidate);
+          state.tried++;
+          if (matchRange(address, pattern, position, exact)) {
+            state.foundThisRun++;
+            recordMatch(address, candidate, pattern, position, exact);
+            if (runLimitReached()) break;
+          }
+        } while (runIsCurrent(runId) &&
+                 performance.now() - chunkStart < SLICE_BUDGET_MS);
+        noteSlice(performance.now() - chunkStart);
+      }
+      updateStats(false);
+      await yieldToUI();
+    }
+  }
+
+  function finishSearch(runId, error) {
+    if (state.runId !== runId || !state.searching) return;
+    state.elapsedMs += performance.now() - state.startedAt;
+    state.searching = false;
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    releaseWakeLock();
+    setInputsDisabled(false);
+    renderPendingSlice();
+    schedulePickerRebuild(true);
+    var reason = state.stopReason;
+    state.stopRequested = false;
+    state.stopReason = '';
+    if (error) {
+      liveStatus.textContent = 'Search stopped with an error. Your matches and pins below are untouched.';
+      globalFeedback.textContent = 'The search stopped with an error (' + error.message +
+        '). Try the pure JavaScript engine instead.';
+    } else if (reason === 'limit') {
+      liveStatus.textContent = 'Stopped after ' + state.foundThisRun +
+        ' matches, as asked. Pin or write down the keepers, or keep looking for more.';
+      globalFeedback.textContent = 'Found ' + state.foundThisRun +
+        (state.foundThisRun === 1 ? ' match' : ' matches') +
+        ' this run. Pin the keepers, write their seeds on paper, then import into Xaman while still offline and check the address matches. Keep looking for more appends to the same list.';
+    } else if (reason === 'safety') {
+      liveStatus.textContent = 'Paused after ' + MAX_FOUND_PER_RUN +
+        ' matches in one run, to keep the phone responsive. Pin or write down keepers, then keep looking for more.';
+      globalFeedback.textContent = 'Paused after ' + MAX_FOUND_PER_RUN +
+        ' matches this run so the page stays responsive. Nothing is lost: older matches are collapsed behind the count above the list. Pin or write down the keepers, wipe if you are done, or keep looking for more.';
+    } else if (state.foundThisRun > 0) {
+      liveStatus.textContent = 'Stopped. ' + state.foundThisRun +
+        (state.foundThisRun === 1 ? ' match' : ' matches') +
+        ' found this run, ' + state.results.length + ' in the list, ' +
+        state.pinnedCount + ' pinned. Keep looking for more appends to the same list.';
+      globalFeedback.textContent = 'Stopped with ' + state.foundThisRun +
+        (state.foundThisRun === 1 ? ' match' : ' matches') +
+        ' this run. Pin the keepers, write their seeds on paper, then import into Xaman while still offline and check the address matches.';
+    } else {
+      liveStatus.textContent = 'Stopped. No match this run — each try is independent, so nothing carries over.';
+      globalFeedback.textContent = 'Stopped. No match yet — the tries so far do not carry over, each try is independent.';
+    }
+    updateStats(true);
+    updateStartButton();
+  }
+
+  /* Stop answers immediately: the run is invalidated on the spot and
+     any batch still in flight is discarded when it lands, instead
+     of the button waiting for the search to notice. */
+  function stopSearch() {
+    if (!state.searching) return;
+    state.stopRequested = true;
+    state.stopReason = 'user';
+    finishSearch(state.runId, null);
+  }
+
+  function startSearch() {
+    if (state.searching) return;
+    if (!state.selfTestPassed || !state.patternValid) return;
+    if (!window.crypto || !window.crypto.getRandomValues) {
+      globalFeedback.textContent = 'This browser does not offer secure random numbers here, so searching is disabled.';
+      return;
+    }
+    var stopAfter = parseInt(stopAfterInput.value, 10);
+    if (!isFinite(stopAfter) || stopAfter < 1) {
+      stopAfter = 0; /* blank or 0: keep going until Stop */
+      stopAfterInput.value = '';
+    } else if (stopAfter > MAX_FOUND_PER_RUN) {
+      stopAfter = MAX_FOUND_PER_RUN;
+      stopAfterInput.value = String(stopAfter);
+    }
+    state.stopAfter = stopAfter;
+    state.tried = 0;
+    state.foundThisRun = 0;
+    state.elapsedMs = 0;
+    state.stopRequested = false;
+    state.stopReason = '';
+    state.searching = true;
+    state.startedAt = performance.now();
+    state.lastSliceAt = performance.now();
+    var runId = ++state.runId;
+    globalFeedback.textContent = state.results.length > 0
+      ? 'Looking for more — new matches append to the list below and your pins stay where they are.'
+      : '';
+    setInputsDisabled(true);
+    updateStartButton();
+    updateStats(true);
+    requestWakeLock();
+    if (state.timerId) clearInterval(state.timerId);
+    state.timerId = setInterval(function () { updateStats(false); }, 250);
+    runSearch(runId, currentPattern(), currentPosition(), exactInput.checked).then(
+      function () {
+        if (state.searching && state.runId === runId && !state.stopReason) {
+          state.stopReason = (state.stopAfter > 0 &&
+            state.foundThisRun >= Math.min(state.stopAfter, MAX_FOUND_PER_RUN))
+            ? 'limit' : 'safety';
+        }
+        finishSearch(runId, null);
+      },
+      function (error) { finishSearch(runId, error); }
+    );
+  }
+  startBtn.addEventListener('click', startSearch);
+  keepLookingBtn.addEventListener('click', startSearch);
+  stopBtn.addEventListener('click', stopSearch);
+  wipeBtn.addEventListener('click', requestWipe);
+  $('wipe-confirm-btn').addEventListener('click', wipeEverything);
+  $('wipe-cancel-btn').addEventListener('click', function () {
+    state.wipeConfirmPending = false;
+    wipeConfirmBox.className = 'warn-box hidden';
+    globalFeedback.textContent = 'Kept. Your pins and matches are untouched — write the keepers on paper when you are ready.';
+  });
+
+  /* ---------- Rekey & minting setup: offline signing ---------- */
+  var ACTION_INFO = {
+    'authorize-minter': {
+      help: 'Path A: the master seed signs, and only the minting wallet ADDRESS goes in below — never its seed. Afterwards that wallet can mint (and modify or burn, where NFT flags allow) for this master account, and nothing else on it: it cannot move the master account’s funds.',
+      secondLabel: 'New wallet address — the minting wallet being added (starts with r). Its seed does NOT go on this page — only its address.', needsSecond: true, forcedRole: null
+    },
+    'remove-minter': {
+      help: 'Signed by the master seed; no new wallet address is needed. This revokes the authorized minting wallet immediately once validated. Do this first if a minting wallet seed may have leaked.',
+      secondLabel: '', needsSecond: false, forcedRole: null
+    },
+    'set-regular': {
+      help: 'Path B: the master seed signs, and only the new wallet ADDRESS goes in below — never its seed. This replaces any existing regular key. A regular key can sign almost everything, so treat the new wallet’s seed like a master seed.',
+      secondLabel: 'New wallet address — the regular key being added (starts with r). Its seed does NOT go on this page — only its address.', needsSecond: true, forcedRole: null
+    },
+    'remove-regular': {
+      help: 'Signed by the master seed (or current regular key); no new wallet address is needed. This removes the regular key. Never do this while the master key is disabled unless a signer list remains — the ledger will refuse to remove the last way to sign, and forcing it would lock the account.',
+      secondLabel: '', needsSecond: false, forcedRole: null
+    },
+    'disable-master': {
+      help: 'This MUST be signed by the master seed itself; no new wallet address is needed. Only do it after the regular key is set, tested with a real transaction, and backed up on paper.',
+      secondLabel: '', needsSecond: false, forcedRole: 'master'
+    },
+    'account-delete': {
+      help: 'Close the master account above and merge its remaining XRP into the destination account. The master seed signs — the only seed typed here — and only the destination ADDRESS goes in below. Closing is permanent for this account state: afterwards the account is gone from the ledger (it could only be recreated by funding it again, with a fresh sequence).',
+      secondLabel: 'Destination address — funded account receiving the remaining XRP (starts with r). Its seed does NOT go on this page — only its address.',
+      secondHelp: 'Address only, and it must be a different, already-funded account. The destination’s seed is never typed here.',
+      needsSecond: true, forcedRole: 'master'
+    },
+    're-enable-master': {
+      help: 'The one exception: this is signed by the current regular-key seed, because the disabled master cannot sign. Enter that regular-key seed below — the page checks it is not the master seed, and you should confirm on an explorer that the signer address matches the account’s RegularKey field.',
+      secondLabel: '', needsSecond: false, forcedRole: 'regular'
+    }
+  };
+
+  /* The picker is capped — pinned matches plus the newest fifty —
+     and rebuilt at most a few times a second. Rebuilding it for
+     every match, with every match in it, was one of the things
+     that froze the page once matches piled up. Older unpinned
+     seeds are still on their cards (show older matches, then
+     reveal or copy), and pinning a keeper puts it in the picker. */
+  function rebuildSessionSeedPicker() {
+    if (state.pickerTimerId) { clearTimeout(state.pickerTimerId); state.pickerTimerId = null; }
+    var previous = sessionSeedSelect.value;
+    sessionSeedSelect.replaceChildren();
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '— or type the master seed from paper below —';
+    sessionSeedSelect.appendChild(placeholder);
+    var pinned = state.results.filter(function (result) { return result.pinned; });
+    var recent = state.results.filter(function (result) { return !result.pinned; }).slice(-50);
+    pinned.forEach(function (result) {
+      var option = document.createElement('option');
+      option.value = 'result:' + result.id;
+      option.textContent = 'Pinned master seed — ' + result.address;
+      sessionSeedSelect.appendChild(option);
+    });
+    recent.forEach(function (result) {
+      var option = document.createElement('option');
+      option.value = 'result:' + result.id;
+      option.textContent = 'Match master seed — ' + result.address;
+      sessionSeedSelect.appendChild(option);
+    });
+    if (state.secondKeypair) {
+      var option2 = document.createElement('option');
+      option2.value = 'second';
+      option2.textContent = 'New wallet just generated — only pick this if THIS wallet is the master account — ' + state.secondKeypair.address;
+      sessionSeedSelect.appendChild(option2);
+    }
+    sessionSeedSelect.value = previous;
+    if (sessionSeedSelect.value !== previous) sessionSeedSelect.value = '';
+  }
+  function schedulePickerRebuild(immediate) {
+    if (immediate) { rebuildSessionSeedPicker(); return; }
+    if (state.pickerTimerId) return;
+    state.pickerTimerId = setTimeout(function () {
+      state.pickerTimerId = null;
+      rebuildSessionSeedPicker();
+    }, 300);
+  }
+
+  function hideSecondSeed() {
+    if (state.secondTimerId) { clearInterval(state.secondTimerId); state.secondTimerId = null; }
+    state.secondRevealed = false;
+    var seedText = $('second-seed-text');
+    var note = $('second-seed-note');
+    var btn = $('second-reveal-btn');
+    if (seedText) seedText.textContent = '•••••••••••••••••••••••••••••••';
+    if (note) note.textContent = 'Hidden. Reveal it only when nobody can see your screen.';
+    if (btn) btn.textContent = 'Reveal seed';
+  }
+  function generateSecondKeypair() {
+    if (!state.selfTestPassed) return;
+    if (!window.crypto || !window.crypto.getRandomValues) {
+      secondFeedback.textContent = 'This browser does not offer secure random numbers here, so generating is disabled.';
+      return;
+    }
+    var entropy = new Uint8Array(16);
+    window.crypto.getRandomValues(entropy);
+    var seed = seedFromEntropy(entropy);
+    var address = deriveAddressPure(entropy);
+    state.secondKeypair = { address: address, seed: seed };
+    secondResultBox.replaceChildren();
+    var card = document.createElement('div');
+    card.className = 'result';
+    var addrEl = document.createElement('div');
+    addrEl.className = 'addr mono';
+    addrEl.textContent = address;
+    card.appendChild(addrEl);
+    var seedBox = document.createElement('div');
+    seedBox.className = 'seed-box';
+    var seedLabel = document.createElement('div');
+    seedLabel.className = 'seed-label';
+    seedLabel.textContent = 'New wallet secret seed — write this on paper; do NOT type it into the signing form below';
+    var seedText = document.createElement('div');
+    seedText.className = 'seed-text mono';
+    seedText.id = 'second-seed-text';
+    var note = document.createElement('div');
+    note.className = 'tiny';
+    note.id = 'second-seed-note';
+    seedBox.appendChild(seedLabel);
+    seedBox.appendChild(seedText);
+    seedBox.appendChild(note);
+    card.appendChild(seedBox);
+    var feedback = document.createElement('p');
+    feedback.className = 'feedback';
+    feedback.setAttribute('aria-live', 'polite');
+    var row = document.createElement('div');
+    row.className = 'btn-row';
+    var revealBtn = document.createElement('button');
+    revealBtn.type = 'button';
+    revealBtn.id = 'second-reveal-btn';
+    revealBtn.addEventListener('click', function () {
+      if (state.secondRevealed) { hideSecondSeed(); return; }
+      if (!state.secondKeypair) return;
+      state.secondRevealed = true;
+      seedText.textContent = state.secondKeypair.seed;
+      revealBtn.textContent = 'Hide seed';
+      var secondsLeft = 60;
+      note.textContent = 'Showing for ' + secondsLeft + ' seconds, then it hides itself.';
+      if (state.secondTimerId) clearInterval(state.secondTimerId);
+      state.secondTimerId = setInterval(function () {
+        secondsLeft--;
+        if (secondsLeft <= 0) { hideSecondSeed(); return; }
+        note.textContent = 'Showing for ' + secondsLeft + ' seconds, then it hides itself.';
+      }, 1000);
+    });
+    var copyAddrBtn = document.createElement('button');
+    copyAddrBtn.type = 'button';
+    copyAddrBtn.textContent = 'Copy address';
+    copyAddrBtn.addEventListener('click', function () {
+      if (state.secondKeypair) copyText(state.secondKeypair.address, feedback, 'Address');
+    });
+    var copySeedBtn = document.createElement('button');
+    copySeedBtn.type = 'button';
+    copySeedBtn.textContent = 'Copy seed';
+    copySeedBtn.addEventListener('click', function () {
+      if (state.secondKeypair) copyText(state.secondKeypair.seed, feedback, 'Seed');
+    });
+    var useMasterBtn = document.createElement('button');
+    useMasterBtn.type = 'button';
+    useMasterBtn.textContent = 'Use this as the MASTER account instead (advanced)';
+    useMasterBtn.addEventListener('click', function () {
+      if (!state.secondKeypair) return;
+      masterAddressInput.value = state.secondKeypair.address;
+      updateRekeyPreview();
+      rekeyFeedback.textContent = 'This wallet is now the MASTER account below, so its seed is the master seed. Write it on paper, then generate another new wallet for the minting wallet or regular key — only that new wallet’s address goes in the form.';
+    });
+    row.appendChild(revealBtn);
+    row.appendChild(copyAddrBtn);
+    row.appendChild(copySeedBtn);
+    row.appendChild(useMasterBtn);
+    card.appendChild(row);
+    card.appendChild(feedback);
+    secondResultBox.appendChild(card);
+    hideSecondSeed();
+    secondAddressInput.value = address;
+    rebuildSessionSeedPicker();
+    updateRekeyPreview();
+    secondFeedback.textContent = 'New wallet generated; only its ADDRESS has been filled in below. Write its seed on paper and label it minting wallet or regular key — do not type that seed into the signing form. Import it into Xaman while still offline and confirm Xaman shows this exact address before funding it.';
+    updateStartButton();
+  }
+
+  function parseWholeNumber(input) {
+    var text = input.value.trim();
+    if (!text) return null;
+    if (!/^\d+$/.test(text)) return NaN;
+    return Number(text);
+  }
+
+  function collectRekey(forSigning) {
+    var action = rekeyAction.value;
+    var info = ACTION_INFO[action];
+    var account = masterAddressInput.value.trim();
+    var second = secondAddressInput.value.trim();
+    var destinationTag = parseWholeNumber(destinationTagInput);
+    var sequence = parseWholeNumber(sequenceInput);
+    var fee = parseWholeNumber(feeInput);
+    var lll = parseWholeNumber(lllInput);
+    var errors = [];
+    var warnings = [];
+    if (!account) errors.push('Enter the master account address — the account being changed.');
+    else if (!accountIdFromAddress(account)) {
+      errors.push('The master account address is not a valid classic XRPL address (r…). Check every character — X-addresses are not accepted here.');
+    }
+    if (info.needsSecond) {
+      if (!second) errors.push(action === 'account-delete'
+        ? 'Enter the destination address — the funded account that receives the remaining XRP. Address only — never its seed.'
+        : 'Enter the new wallet address (' + (action === 'authorize-minter' ? 'minting wallet' : 'regular key') + '), or generate a new wallet above. Address only — never its seed.');
+      else if (!accountIdFromAddress(second)) {
+        errors.push((action === 'account-delete' ? 'The destination address' : 'The new wallet address') + ' is not a valid classic XRPL address (r…). Check every character.');
+      } else if (account && second === account) {
+        errors.push(action === 'account-delete'
+          ? 'The destination cannot be the account being closed. Enter a different, funded account to receive the remaining XRP.'
+          : action === 'set-regular'
+            ? 'The new wallet address cannot be the master account’s own address. Generate a different new wallet.'
+            : 'The minting wallet must be a different account from the master account. Generate a separate new wallet.');
+      }
+    }
+    if (action === 'account-delete' && destinationTag !== null &&
+        (!isFinite(destinationTag) || destinationTag > 4294967295)) {
+      errors.push('The destination tag must be a whole number that fits in 32 bits, or left empty.');
+    }
+    if (sequence === null) errors.push('Enter the Sequence — copy it from Guardian’s Rekey fetch (or an explorer) before going offline. It is not 0 for a funded account.');
+    else if (!isFinite(sequence) || sequence > 4294967295) errors.push('The sequence must be a whole number that fits in 32 bits.');
+    else if (sequence === 0) warnings.push('Sequence 0 is almost certainly wrong for a funded account. Double-check it in Guardian’s Rekey fetch or on an explorer.');
+    if (fee === null) errors.push(action === 'account-delete'
+      ? 'Enter a fee in drops (200000 drops = 0.2 XRP for AccountDelete).'
+      : 'Enter a fee in drops (12 is a sensible default).');
+    else if (action === 'account-delete' && isFinite(fee) && fee < 200000) {
+      errors.push('AccountDelete must pay a fee of at least the owner reserve — currently 0.2 XRP (200000 drops). A smaller fee cannot delete the account. The fee field defaults to 200000 for this action.');
+    }
+    else if (!isFinite(fee) || fee < 1) errors.push('The fee must be at least 1 drop. The zero-fee key reset is a special master-only case this tool does not sign.');
+    else if (fee > 100000000) errors.push('That fee is over 100 XRP. Refusing — recheck the number of drops.');
+    else {
+      if (fee < 10) warnings.push('That fee is below the 10-drop base fee and will likely fail. 12 drops is a sensible default.');
+      if (fee > 100000 && !(action === 'account-delete' && fee <= 200000) && forSigning && !feeConfirm.checked) {
+        errors.push('That fee is ' + fee.toLocaleString() + ' drops (' + (fee / 1000000) + ' XRP). Tick the fee confirmation if you really mean it.');
+      }
+    }
+    if (lll !== null && (!isFinite(lll) || lll > 4294967295)) {
+      errors.push('LastLedgerSequence must be a whole number that fits in 32 bits, or left empty.');
+    } else if (lll === null) {
+      warnings.push('No LastLedgerSequence: the signed blob will stay valid indefinitely. Copying it from Guardian’s Rekey fetch is strongly recommended.');
+      if (forSigning && !noLllConfirm.checked) {
+        errors.push('Tick the “blob will never expire” confirmation, or fill in LastLedgerSequence from Guardian’s Rekey fetch.');
+      }
+    } else if (lll < 1000000) {
+      warnings.push('That LastLedgerSequence looks very small for mainnet and has probably already passed. It should be the number Guardian’s Rekey fetch showed (current ledger + about 200).');
+    }
+    if (action === 'account-delete') {
+      warnings.push('Closing is permanent for this account state. The remaining XRP after the 0.2 XRP fee goes to the destination. Tokens and NFTs held here are NOT merged by this — only XRP merges — so move or burn them first.');
+      warnings.push('Check eligibility online first, in Guardian’s Rekey fetch, before signing: the account must be old enough (its Sequence + 255 must be at or below the current ledger), own no deletion blockers (trust lines with balances, escrows, checks, payment channels, or NFT pages — issued NFTs must all be burned), and hold 1000 objects or fewer. The destination must already be funded.');
+      warnings.push('AccountDelete burns at least the owner reserve (currently 0.2 XRP) even if deletion fails, once the transaction is included in a validated ledger. Submit the blob in Guardian with fail_hard, so a failing deletion is not applied and the fee is not burned.');
+      if (forSigning && !deleteConfirm.checked) {
+        errors.push('Tick the confirmation that closing this account is permanent and eligibility was checked online first.');
+      }
+    }
+    if (action === 'disable-master' && forSigning && !disableConfirm.checked) {
+      errors.push('Tick the confirmation that the regular key is set, tested, and backed up before disabling the master key.');
+    }
+    if (action === 'remove-regular') {
+      warnings.push('If the master key is disabled and there is no signer list, removing the regular key would remove the last way to sign — the ledger should refuse, but do not test it with real funds.');
+    }
+    var tx = null;
+    if (account && accountIdFromAddress(account) && (!info.needsSecond || (second && accountIdFromAddress(second)))) {
+      tx = buildRekeyTxJson(action, account, second,
+        action === 'account-delete' ? destinationTag : null);
+      if (tx) {
+        tx.Sequence = (sequence === null || !isFinite(sequence)) ? '(look up on explorer)' : sequence;
+        tx.Fee = (fee === null || !isFinite(fee)) ? '(drops)' : String(fee);
+        if (lll !== null && isFinite(lll)) tx.LastLedgerSequence = lll;
+      }
+    }
+    return { action: action, info: info, account: account, second: second, destinationTag: destinationTag,
+      sequence: sequence, fee: fee, lll: lll, errors: errors, warnings: warnings, tx: tx };
+  }
+
+  function updateRekeyPreview() {
+    /* Any change to the inputs makes a previously signed blob stale;
+       never leave one on screen to be submitted by mistake. */
+    if (state.signedBlob) {
+      state.signedBlob = '';
+      signedBlobInput.value = '';
+      blobWrap.className = 'hidden';
+    }
+    var info = ACTION_INFO[rekeyAction.value];
+    actionHelp.textContent = info.help;
+    secondAddressWrap.className = info.needsSecond ? '' : 'hidden';
+    if (info.needsSecond) secondAddressLabel.textContent = info.secondLabel;
+    secondAddressHelp.textContent = info.secondHelp ||
+      'Address only. The new wallet’s seed stays on your paper for now, and goes into Railway (minting wallet) or Xaman later — never into this form.';
+    destinationTagWrap.className = rekeyAction.value === 'account-delete' ? '' : 'hidden';
+    deleteConfirmWrap.className = rekeyAction.value === 'account-delete' ? 'check-row' : 'check-row hidden';
+    if (info.forcedRole) {
+      signerRoleSelect.value = info.forcedRole;
+      signerRoleSelect.disabled = true;
+    } else {
+      signerRoleSelect.disabled = false;
+    }
+    masterSeedLabel.textContent = signerRoleSelect.value === 'regular'
+      ? 'Current regular-key seed — signs this change (exception: master is disabled); keep it on paper'
+      : 'Master seed — signs this change; the ONLY seed typed on this page; keep it on paper';
+    disableConfirmWrap.className = rekeyAction.value === 'disable-master' ? 'check-row' : 'check-row hidden';
+    var collected = collectRekey(false);
+    noLllWrap.className = collected.lll === null ? 'check-row' : 'check-row hidden';
+    if (collected.fee !== null && isFinite(collected.fee) && collected.fee > 100000 &&
+        !(rekeyAction.value === 'account-delete' && collected.fee <= 200000)) {
+      feeConfirmWrap.className = 'check-row';
+      feeConfirmText.textContent = 'I understand this fee is ' + collected.fee.toLocaleString() +
+        ' drops (' + (collected.fee / 1000000) + ' XRP) and I mean to pay it';
+    } else {
+      feeConfirmWrap.className = 'check-row hidden';
+    }
+    if (collected.tx) {
+      var previewTx = {};
+      Object.keys(collected.tx).forEach(function (key) { previewTx[key] = collected.tx[key]; });
+      previewTx.SigningPubKey = '(added when you sign — the ' +
+        (signerRoleSelect.value === 'regular' ? 'regular key' : 'master key') + ' public key)';
+      rekeyPreview.textContent = JSON.stringify(previewTx, null, 2);
+    } else {
+      rekeyPreview.textContent = 'Fill in the addresses above and the transaction will appear here.';
+    }
+    rekeyWarnings.replaceChildren();
+    collected.warnings.forEach(function (warning) {
+      var box = document.createElement('div');
+      box.className = 'warn-box';
+      box.textContent = warning;
+      rekeyWarnings.appendChild(box);
+    });
+    updateSignButton();
+  }
+
+  function updateSignButton() {
+    signBtn.disabled = !state.selfTestPassed;
+    genSecondBtn.disabled = !state.selfTestPassed;
+  }
+
+  function signRekey() {
+    rekeyFeedback.textContent = '';
+    if (!state.selfTestPassed) {
+      rekeyFeedback.textContent = 'The self-test has not passed, so signing is disabled. Do not use this copy.';
+      return;
+    }
+    var collected = collectRekey(true);
+    var seed = masterSeedInput.value.trim();
+    var entropy = seed ? entropyFromSeed(seed) : null;
+    if (!seed) collected.errors.push('Enter the master seed, or pick the master seed generated or pinned this session.');
+    else if (!entropy) {
+      collected.errors.push('That is not a valid sEd… family seed. Check every character — this tool signs with Ed25519 family seeds only.');
+    }
+    var signerAddress = null;
+    if (entropy) {
+      signerAddress = deriveAddressPure(entropy);
+      if (signerRoleSelect.value === 'master') {
+        if (collected.account && signerAddress !== collected.account) {
+          collected.errors.push('That seed produces ' + signerAddress + ', which does not match the master account above. Refusing to sign — check you typed the MASTER seed, not the new wallet’s seed.');
+        }
+      } else {
+        if (collected.account && signerAddress === collected.account) {
+          collected.errors.push('That is the master seed itself. This transaction must be signed by the current regular key, so enter the regular-key seed instead.');
+        }
+      }
+    }
+    if (collected.errors.length) {
+      rekeyFeedback.textContent = collected.errors.join(' ');
+      updateRekeyPreview();
+      return;
+    }
+    var tx = collected.tx;
+    tx.Sequence = collected.sequence;
+    tx.Fee = String(collected.fee);
+    if (collected.lll === null) delete tx.LastLedgerSequence;
+    else tx.LastLedgerSequence = collected.lll;
+    signBtn.disabled = true;
+    signBtn.textContent = 'Signing…';
+    function done(result, engineName) {
+      state.signedBlob = result.blobHex;
+      signedBlobInput.value = result.blobHex;
+      blobWrap.className = '';
+      signBtn.disabled = false;
+      signBtn.textContent = 'Sign offline';
+      var previewTx = {};
+      Object.keys(tx).forEach(function (key) { previewTx[key] = tx[key]; });
+      previewTx.SigningPubKey = result.signingPubKeyHex;
+      previewTx.TxnSignature = result.signatureHex;
+      rekeyPreview.textContent = JSON.stringify(previewTx, null, 2);
+      rekeyFeedback.textContent = 'Signed offline with the ' + engineName + ' engine. Signer address: ' +
+        result.signerAddress + '. Next: copy the blob, turn airplane mode off, and paste it into NFT Guardian’s Rekey page to submit. The blob is not secret and can only do this one action. Verify the change on an explorer before relying on it.' +
+        (collected.lll !== null ? ' Submit before ledger ' + collected.lll + ' or the blob expires.' : '') +
+        (collected.action === 'account-delete'
+          ? ' Submit it in Guardian with fail_hard, and afterwards confirm on an explorer that the closed account is gone and the destination received the remaining XRP.'
+          : '');
+    }
+    function failed(error) {
+      signBtn.disabled = false;
+      signBtn.textContent = 'Sign offline';
+      rekeyFeedback.textContent = 'Signing failed (' + error.message + '). Nothing was submitted — this page cannot submit. Check the inputs and try the pure JavaScript engine.';
+    }
+    if (effectiveEngine() === 'native') {
+      signRekeyTxNative(entropy, tx).then(function (result) {
+        done(result, 'native WebCrypto');
+      }, function () {
+        try { done(signRekeyTxPure(entropy, tx), 'pure JavaScript'); }
+        catch (error) { failed(error); }
+      });
+    } else {
+      try { done(signRekeyTxPure(entropy, tx), 'pure JavaScript'); }
+      catch (error) { failed(error); }
+    }
+  }
+
+  function wipeRekey() {
+    if (state.secondTimerId) { clearInterval(state.secondTimerId); state.secondTimerId = null; }
+    if (state.secondKeypair) { state.secondKeypair.seed = ''; state.secondKeypair.address = ''; }
+    state.secondKeypair = null;
+    state.secondRevealed = false;
+    state.signedBlob = '';
+    secondResultBox.replaceChildren();
+    masterSeedInput.value = '';
+    masterSeedInput.type = 'password';
+    toggleSeedBtn.textContent = 'Show seed while I check it';
+    sessionSeedSelect.value = '';
+    signedBlobInput.value = '';
+    blobWrap.className = 'hidden';
+    noLllConfirm.checked = false;
+    feeConfirm.checked = false;
+    disableConfirm.checked = false;
+    rebuildSessionSeedPicker();
+    updateRekeyPreview();
+    rekeyFeedback.textContent = 'Rekey secrets wiped from this page: signing seed, generated new wallet, and signed blob are gone. Anything on paper is now the only copy — seeds that were not on paper are gone forever. Vanity results and pins above have their own wipe button.';
+    secondFeedback.textContent = '';
+    updateStartButton();
+  }
+
+  genSecondBtn.addEventListener('click', generateSecondKeypair);
+  signBtn.addEventListener('click', signRekey);
+  wipeRekeyBtn.addEventListener('click', wipeRekey);
+  copyBlobBtn.addEventListener('click', function () {
+    if (state.signedBlob) copyText(state.signedBlob, rekeyFeedback, 'Signed blob');
+  });
+  toggleSeedBtn.addEventListener('click', function () {
+    var showing = masterSeedInput.type === 'text';
+    masterSeedInput.type = showing ? 'password' : 'text';
+    toggleSeedBtn.textContent = showing ? 'Show seed while I check it' : 'Hide seed';
+    if (!showing) {
+      setTimeout(function () {
+        masterSeedInput.type = 'password';
+        toggleSeedBtn.textContent = 'Show seed while I check it';
+      }, 60000);
+    }
+  });
+  sessionSeedSelect.addEventListener('change', function () {
+    var value = sessionSeedSelect.value;
+    if (!value) return;
+    if (value === 'second' && state.secondKeypair) {
+      masterSeedInput.value = state.secondKeypair.seed;
+      if (signerRoleSelect.value === 'master' && !masterAddressInput.value.trim()) {
+        masterAddressInput.value = state.secondKeypair.address;
+      }
+    } else if (value.indexOf('result:') === 0) {
+      var result = state.resultsById[Number(value.slice(7))];
+      if (result) {
+        masterSeedInput.value = getSeed(result);
+        if (signerRoleSelect.value === 'master') masterAddressInput.value = result.address;
+      }
+    }
+    updateRekeyPreview();
+    rekeyFeedback.textContent = 'Signing seed filled in from this session. Check it belongs to the master account above — not the new wallet. It stays masked and is only used to sign on this phone.';
+  });
+  [rekeyAction, masterAddressInput, signerRoleSelect, secondAddressInput,
+   destinationTagInput, sequenceInput, feeInput, lllInput].forEach(function (el) {
+    el.addEventListener('input', updateRekeyPreview);
+    el.addEventListener('change', updateRekeyPreview);
+  });
+
+  /* AccountDelete defaults to the 0.2 XRP owner-reserve fee;
+     switching away restores the ordinary 12-drop default. Only the
+     untouched defaults are swapped — a fee typed by hand stays. */
+  var lastRekeyAction = rekeyAction.value;
+  rekeyAction.addEventListener('change', function () {
+    var nowAction = rekeyAction.value;
+    if (nowAction === 'account-delete' && (feeInput.value.trim() === '12' || feeInput.value.trim() === '')) {
+      feeInput.value = '200000';
+    } else if (lastRekeyAction === 'account-delete' && nowAction !== 'account-delete' &&
+               feeInput.value.trim() === '200000') {
+      feeInput.value = '12';
+    }
+    if (nowAction !== lastRekeyAction) deleteConfirm.checked = false;
+    lastRekeyAction = nowAction;
+    updateRekeyPreview();
+  });
+
+  /* ---------- Save a clean copy of this file ---------- */
+  $('download-btn').addEventListener('click', function () {
+    var clone = document.documentElement.cloneNode(true);
+    function resetText(id, text) {
+      var el = clone.querySelector('#' + id);
+      if (el) el.textContent = text;
+    }
+    /* Matches, pins and older matches never travel into the saved
+       copy — a revealed seed on a card must not leak into the file. */
+    ['results', 'pinned-results', 'older-results'].forEach(function (id) {
+      var el = clone.querySelector('#' + id);
+      if (el) el.replaceChildren();
+    });
+    var cloneNoResults = clone.querySelector('#no-results');
+    if (cloneNoResults) cloneNoResults.removeAttribute('style');
+    var cloneNoPinned = clone.querySelector('#no-pinned');
+    if (cloneNoPinned) cloneNoPinned.removeAttribute('style');
+    resetText('pinned-count', '0 pinned');
+    resetText('pinned-count-live', '0');
+    resetText('total-count', '0 total');
+    resetText('live-status', 'Not searching. Matches will appear in the list below as they are found — pin the ones you like, and press Stop whenever you have enough.');
+    var cloneLiveRow = clone.querySelector('#live-row');
+    if (cloneLiveRow) cloneLiveRow.className = 'live-row';
+    var cloneProgress = clone.querySelector('#progress');
+    if (cloneProgress) cloneProgress.className = 'progress';
+    var cloneOlderBar = clone.querySelector('#older-bar');
+    if (cloneOlderBar) cloneOlderBar.className = 'older-bar hidden';
+    resetText('older-text', '');
+    var cloneWipeConfirm = clone.querySelector('#wipe-confirm-box');
+    if (cloneWipeConfirm) cloneWipeConfirm.className = 'warn-box hidden';
+    var cloneKeepLooking = clone.querySelector('#keep-looking-btn');
+    if (cloneKeepLooking) cloneKeepLooking.className = 'primary hidden';
+    var cloneWipe = clone.querySelector('#wipe-btn');
+    if (cloneWipe) cloneWipe.setAttribute('disabled', '');
+    var clonePill = clone.querySelector('#selftest-pill');
+    if (clonePill) clonePill.className = 'pill';
+    resetText('selftest-text', 'Running self-test…');
+    resetText('selftest-detail', 'Checking the maths in this file against known answers before searching is allowed.');
+    resetText('engine-pill', 'Engine: detecting…');
+    resetText('stat-tried', '0');
+    resetText('stat-speed', '—');
+    resetText('stat-elapsed', '0:00');
+    resetText('stat-found', '0');
+    resetText('global-feedback', '');
+    resetText('found-announce', '');
+    resetText('search-note', initialSearchNote);
+    var cloneBar = clone.querySelector('#progress-bar');
+    if (cloneBar) cloneBar.removeAttribute('style');
+    var cloneEstimate = clone.querySelector('#estimate');
+    if (cloneEstimate) cloneEstimate.replaceChildren();
+    var cloneStart = clone.querySelector('#start-btn');
+    if (cloneStart) {
+      cloneStart.setAttribute('disabled', '');
+      cloneStart.className = 'primary big';
+      cloneStart.textContent = 'Start searching';
+    }
+    clone.querySelectorAll('input, select, button').forEach(function (el) {
+      el.removeAttribute('disabled');
+    });
+    if (cloneStart) cloneStart.setAttribute('disabled', '');
+    if (cloneWipe) cloneWipe.setAttribute('disabled', '');
+    var cloneStop = clone.querySelector('#stop-btn');
+    if (cloneStop) { cloneStop.setAttribute('disabled', ''); cloneStop.textContent = 'Stop'; }
+    /* Keep the pattern settings in the saved copy, but never any result. */
+    var clonePattern = clone.querySelector('#pattern');
+    if (clonePattern) clonePattern.setAttribute('value', currentPattern());
+    var cloneStopAfter = clone.querySelector('#stop-after');
+    if (cloneStopAfter) {
+      if (stopAfterInput.value) cloneStopAfter.setAttribute('value', stopAfterInput.value);
+      else cloneStopAfter.removeAttribute('value');
+    }
+    var cloneExact = clone.querySelector('#exact-case');
+    if (cloneExact) {
+      if (exactInput.checked) cloneExact.setAttribute('checked', '');
+      else cloneExact.removeAttribute('checked');
+    }
+    clone.querySelectorAll('input[name="position"]').forEach(function (radio) {
+      if (radio.value === currentPosition()) radio.setAttribute('checked', '');
+      else radio.removeAttribute('checked');
+    });
+    clone.querySelectorAll('#engine option').forEach(function (option) {
+      if (option.value === engineSelect.value) option.setAttribute('selected', '');
+      else option.removeAttribute('selected');
+    });
+    /* Rekey section: never carry a seed, generated keypair, or blob
+       into the saved copy. Reset it to a clean starting state. */
+    var cloneSecond = clone.querySelector('#second-result');
+    if (cloneSecond) cloneSecond.replaceChildren();
+    resetText('second-feedback', '');
+    resetText('rekey-feedback', '');
+    resetText('action-help', '');
+    resetText('rekey-preview', '');
+    var cloneWarnings = clone.querySelector('#rekey-warnings');
+    if (cloneWarnings) cloneWarnings.replaceChildren();
+    var cloneBlobWrap = clone.querySelector('#blob-wrap');
+    if (cloneBlobWrap) cloneBlobWrap.className = 'hidden';
+    var cloneBlob = clone.querySelector('#signed-blob');
+    if (cloneBlob) { cloneBlob.textContent = ''; cloneBlob.removeAttribute('value'); }
+    ['master-address', 'master-seed', 'second-address', 'destination-tag', 'rekey-sequence', 'rekey-lll'].forEach(function (id) {
+      var el = clone.querySelector('#' + id);
+      if (el) { el.removeAttribute('value'); el.textContent = ''; }
+    });
+    var cloneSeed = clone.querySelector('#master-seed');
+    if (cloneSeed) cloneSeed.setAttribute('type', 'password');
+    resetText('toggle-seed-btn', 'Show seed while I check it');
+    var cloneFee = clone.querySelector('#rekey-fee');
+    if (cloneFee) cloneFee.setAttribute('value', '12');
+    ['no-lll-confirm', 'fee-confirm', 'disable-confirm', 'delete-confirm'].forEach(function (id) {
+      var el = clone.querySelector('#' + id);
+      if (el) el.removeAttribute('checked');
+    });
+    ['no-lll-confirm-wrap', 'fee-confirm-wrap', 'disable-confirm-wrap', 'delete-confirm-wrap'].forEach(function (id) {
+      var el = clone.querySelector('#' + id);
+      if (el) el.className = 'check-row hidden';
+    });
+    var cloneSecondWrap = clone.querySelector('#second-address-wrap');
+    if (cloneSecondWrap) cloneSecondWrap.removeAttribute('class');
+    var cloneTagWrap = clone.querySelector('#destination-tag-wrap');
+    if (cloneTagWrap) cloneTagWrap.className = 'hidden';
+    resetText('second-address-help', 'Address only. The new wallet’s seed stays on your paper for now, and goes into Railway (minting wallet) or Xaman later — never into this form.');
+    resetText('second-address-label', 'New wallet address — the minting wallet being added (starts with r). Its seed does NOT go on this page — only its address.');
+    resetText('master-seed-label', 'Master seed — signs this change; the ONLY seed typed on this page; keep it on paper');
+    var cloneSessionSeed = clone.querySelector('#session-seed');
+    if (cloneSessionSeed) {
+      cloneSessionSeed.replaceChildren();
+      var placeholderOption = document.createElement('option');
+      placeholderOption.value = '';
+      placeholderOption.textContent = '— or type the master seed from paper below —';
+      cloneSessionSeed.appendChild(placeholderOption);
+    }
+    clone.querySelectorAll('#rekey-action option, #signer-role option').forEach(function (option) {
+      if (option.value === 'authorize-minter' || option.value === 'master') option.setAttribute('selected', '');
+      else option.removeAttribute('selected');
+    });
+    var cloneGenSecond = clone.querySelector('#gen-second-btn');
+    if (cloneGenSecond) cloneGenSecond.setAttribute('disabled', '');
+    var cloneSign = clone.querySelector('#sign-btn');
+    if (cloneSign) { cloneSign.setAttribute('disabled', ''); cloneSign.textContent = 'Sign offline'; }
+    clone.querySelectorAll('details').forEach(function (el) { el.removeAttribute('open'); });
+    var html = '<!doctype html>\n' + clone.outerHTML;
+    var blob = new Blob([html], { type: 'text/html' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'xrpl-vanity-address-generator.html';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    globalFeedback.textContent = 'Saved a clean copy with no results in it. Now switch on airplane mode and open that saved file.';
+  });
+
+  window.addEventListener('beforeunload', function (event) {
+    if (state.results.length > 0 || state.secondKeypair || state.signedBlob || masterSeedInput.value) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  });
+
+  [patternInput, exactInput, engineSelect].forEach(function (el) {
+    el.addEventListener('input', function () { updateEnginePill(); updateEstimate(); });
+    el.addEventListener('change', function () { updateEnginePill(); updateEstimate(); });
+  });
+  document.querySelectorAll('input[name="position"]').forEach(function (radio) {
+    radio.addEventListener('change', updateEstimate);
+  });
+
+  /* ---------- Self-test: known answers, both engines ---------- */
+  /* Published XRPL test vectors. These seeds are public examples that
+     anyone can read — never send funds to a test address. */
+  var TEST_VECTORS = [
+    ['sEdSKaCy2JT7JaM7v95H9SxkhP9wS2r', 'rLUEXYuLiQptky37CqLcm9USQpPiz5rkpD'],
+    ['sEd7zwWAu7vXMCBkkzokJHEXiKw2B2s', 'rUYHuEvNGemBkF9LpcStHcGUhf84fbnUcN']
+  ];
+  function runSelfTest() {
+    var abc = new TextEncoder().encode('abc');
+    var checks = [
+      bytesToHex(sha256(abc)) === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+      bytesToHex(sha512(abc)) === 'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f',
+      bytesToHex(ripemd160(abc)) === '8eb208f7e05d987a9b044a8e98c6b087f15a0bfc',
+      /* A longer RIPEMD-160 input too: short inputs leave most message
+         words zero and can hide a table error. */
+      bytesToHex(ripemd160(new TextEncoder().encode(
+        '12345678901234567890123456789012345678901234567890123456789012345678901234567890'
+      ))) === '9b752e45573d4b39f4dbd3323cab82bf63326bfb'
+    ];
+    TEST_VECTORS.forEach(function (vector) {
+      var entropy = entropyFromSeed(vector[0]);
+      checks.push(!!entropy);
+      if (entropy) {
+        checks.push(seedFromEntropy(entropy) === vector[0]);
+        checks.push(deriveAddressPure(entropy) === vector[1]);
+      }
+    });
+    /* RFC 8032 Ed25519 known answer: sign the empty message, verify
+       it, and confirm a different message does not verify. */
+    var rfcSecret = hexToBytes('9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60');
+    var rfcPublic = edPublicKeyPure(rfcSecret);
+    var rfcSignature = edSignPure(rfcSecret, new Uint8Array(0));
+    checks.push(bytesToHex(rfcPublic) ===
+      'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a');
+    checks.push(bytesToHex(rfcSignature) ===
+      'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555' +
+      'fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b');
+    checks.push(edVerifyPure(rfcPublic, new Uint8Array(0), rfcSignature));
+    checks.push(!edVerifyPure(rfcPublic, new Uint8Array([1]), rfcSignature));
+    /* Full signed-transaction known answers, fixed inputs: the first
+       published test seed as master, the second test address as the
+       other key, sequence 42, fee 12 drops (200000 for AccountDelete,
+       with DestinationTag 12345), LastLedgerSequence 100000000.
+       These expected blobs were cross-checked byte-for-byte against
+       xrpl.js during development. */
+    var testEntropy = entropyFromSeed(TEST_VECTORS[0][0]);
+    var expectedBlobs = {
+      'set-regular':
+        '120005240000002A201B05F5E10068400000000000000C7321ED01FA53FA5A7E77798F882ECE20B1ABC00BB358A9E55A202D0D0676BD0CE37A637440C150F2B127A9FCE64F14A3ADB284EC56EE23C9A2B175B6932E7BCE8BD9DD31FF4A6980C000505D40F417C918DEDFEF122D862BF97CA273E5F458FE4C26751F058114D28B177E48D9A8D057E70F7E464B498367281B9888147E9462FCCBAE9AF3A45BBA2025D61CA88A3D90DE',
+      'authorize-minter':
+        '120003240000002A201B05F5E10020210000000A68400000000000000C7321ED01FA53FA5A7E77798F882ECE20B1ABC00BB358A9E55A202D0D0676BD0CE37A63744071051A70A4ACAB4D912A7C0020F643C0300280E5B1045A8883D583DBDD3B07AC4FB0D11C4E80BC840D017F6C0B8ECD429C528C56CC3E6591CFB4F486078112038114D28B177E48D9A8D057E70F7E464B498367281B9889147E9462FCCBAE9AF3A45BBA2025D61CA88A3D90DE',
+      'account-delete':
+        '120015240000002A2E00003039201B05F5E100684000000000030D407321ED01FA53FA5A7E77798F882ECE20B1ABC00BB358A9E55A202D0D0676BD0CE37A637440DC9C425350F5B5ABBE55BDD6B49B88168FEED0FE9AE014A1339003FEA8A1776A80244B5A0E610F819515194395FE627A4DAF84C5670FBE4A281E52A12960F4038114D28B177E48D9A8D057E70F7E464B498367281B9883147E9462FCCBAE9AF3A45BBA2025D61CA88A3D90DE'
+    };
+    function fixedTestTx(action) {
+      var tx = buildRekeyTxJson(action, TEST_VECTORS[0][1], TEST_VECTORS[1][1],
+        action === 'account-delete' ? 12345 : null);
+      tx.Sequence = 42;
+      tx.Fee = action === 'account-delete' ? '200000' : '12';
+      tx.LastLedgerSequence = 100000000;
+      return tx;
+    }
+    Object.keys(expectedBlobs).forEach(function (action) {
+      checks.push(signRekeyTxPure(testEntropy, fixedTestTx(action)).blobHex === expectedBlobs[action]);
+    });
+    var purePassed = checks.every(function (ok) { return ok; });
+    if (!purePassed) return Promise.resolve({ passed: false, native: false });
+    if (!window.crypto || !window.crypto.subtle) {
+      return Promise.resolve({ passed: true, native: false });
+    }
+    var jobs = TEST_VECTORS.map(function (vector) {
+      return deriveAddressNative(entropyFromSeed(vector[0])).then(function (address) {
+        return address === vector[1];
+      });
+    });
+    /* Native signing must produce byte-identical blobs to pure JS. */
+    Object.keys(expectedBlobs).forEach(function (action) {
+      jobs.push(signRekeyTxNative(testEntropy, fixedTestTx(action)).then(function (result) {
+        return result.blobHex === expectedBlobs[action];
+      }));
+    });
+    return Promise.all(jobs).then(function (results) {
+      var nativePassed = results.every(function (ok) { return ok; });
+      return { passed: nativePassed, native: nativePassed };
+    }, function () {
+      /* Native Ed25519 is simply not offered by this browser or context.
+         The pure JavaScript engine has already passed every check. */
+      return { passed: true, native: false };
+    });
+  }
+
+  masterSeedInput.addEventListener('input', updateStartButton);
+  updateEstimate();
+  updateStats(true);
+  updateCounts();
+  rebuildSessionSeedPicker();
+  updateRekeyPreview();
+  runSelfTest().then(function (result) {
+    state.selfTestPassed = result.passed;
+    state.nativeAvailable = result.native;
+    updateEnginePill();
+    if (result.passed) {
+      selftestPill.className = 'pill ok';
+      selftestText.textContent = 'Self-test passed';
+      selftestDetail.textContent = 'SHA-256, SHA-512 and RIPEMD-160 known answers passed, both published seed-to-address test vectors were reproduced, the RFC 8032 Ed25519 sign/verify answer matched, and fixed SetRegularKey, authorize-minter and AccountDelete transactions signed to their expected blobs' +
+        (result.native ? ' — by the pure JavaScript engine and by native WebCrypto, byte for byte.' : ' by the pure JavaScript engine. Native Ed25519 is not available in this browser or context, so the pure JavaScript engine will be used.');
+    } else {
+      selftestPill.className = 'pill fail';
+      selftestText.textContent = 'SELF-TEST FAILED — do not use this copy';
+      selftestDetail.textContent = 'The maths in this file did not reproduce the known answers, so searching and signing are disabled. Delete this copy and save a fresh one from a page you trust.';
+    }
+    updateStartButton();
+    updateSignButton();
+  }, function () {
+    state.selfTestPassed = false;
+    selftestPill.className = 'pill fail';
+    selftestText.textContent = 'SELF-TEST FAILED — do not use this copy';
+    selftestDetail.textContent = 'The self-test could not run, so searching and signing are disabled.';
+    updateStartButton();
+    updateSignButton();
+  });
+})();
+</script>
+</body>
+</html>

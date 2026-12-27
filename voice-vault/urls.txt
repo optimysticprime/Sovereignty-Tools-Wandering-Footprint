@@ -1,0 +1,16 @@
+# urls.txt
+#
+# Paste one X Space URL per line below.
+# Lines starting with # are ignored (this is a comment).
+# Empty lines are ignored.
+#
+# Example:
+#   https://x.com/i/spaces/1AbCdEfGhIjK
+#   https://x.com/i/spaces/1XxXxXxXxXx
+#
+# When you're ready, run:
+#    - Double-click "Run Voice Vault.bat" and choose option 2 (batch mode)
+#    - or, from PowerShell:   .\voice-vault.ps1 -UrlFile urls.txt
+#
+# Lines below this point should be your real URLs:
+

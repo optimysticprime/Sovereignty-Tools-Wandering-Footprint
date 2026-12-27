@@ -1,0 +1,8 @@
+# Never commit login cookies, downloaded audio, or logs
+x-cookies.txt
+cookies.txt
+*.mp3
+logs/
+output/
+yt-dlp.exe
+ffmpeg.exe
